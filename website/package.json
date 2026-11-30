@@ -16,11 +16,11 @@
     "@astrojs/starlight": "0.43.1",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/ibm-plex-sans": "^5.3.0",
-    "astro": "^7.4.12",
+    "astro": "^7.4.13",
     "sharp": "^0.35.5"
   },
   "devDependencies": {
     "starlight-links-validator": "^0.27.0",
-    "wrangler": "^4.162.0"
+    "wrangler": "^4.166.0"
   }
 }
