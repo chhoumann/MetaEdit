@@ -46,7 +46,7 @@ export class KanbanHelper extends OnFileModifyAutomator {
 		await this.updateFilesInBoard(kanbanBoardFileCache.links, targetBoard, file.path, boardLines, laneForLine);
 	}
 
-	private findBoardByName(boardName: string): KanbanProperty {
+	private findBoardByName(boardName: string): KanbanProperty | undefined {
 		return this.boards.find((board) => board.boardName === boardName);
 	}
 

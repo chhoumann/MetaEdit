@@ -23,7 +23,7 @@ export interface AutoPropertyValueModalOptions {
  */
 export default class AutoPropertyValueModal extends Modal {
 	private content: MountedSvelteComponent;
-	private resolvePromise: (value: string | string[] | null) => void;
+	private resolvePromise!: (value: string | string[] | null) => void;
 	private result: string | string[] | null = null;
 	private didSubmit = false;
 	public readonly waitForClose: Promise<string | string[] | null>;

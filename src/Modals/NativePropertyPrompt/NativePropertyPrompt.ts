@@ -32,7 +32,7 @@ export default class NativePropertyPrompt extends Modal {
 
 	private readonly file: TFile;
 	private readonly property: Property;
-	private resolvePromise: (result: NativePropertyPromptResult) => void;
+	private resolvePromise!: (result: NativePropertyPromptResult) => void;
 	private readonly host: NativeWidgetHost;
 	private hostEl: HTMLElement;
 	private typePill: TypePill | null = null;

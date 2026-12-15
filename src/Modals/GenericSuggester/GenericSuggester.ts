@@ -1,7 +1,7 @@
 import { type App, FuzzySuggestModal } from "obsidian";
 
 export default class GenericSuggester extends FuzzySuggestModal<string> {
-	private resolvePromise: (value: string) => void;
+	private resolvePromise!: (value: string) => void;
 	private promise: Promise<string>;
 	private didChoose = false;
 

@@ -4,10 +4,9 @@ import { type MountedSvelteComponent, mountSvelteComponent, unmountSvelteCompone
 
 export default class GenericPrompt extends Modal {
 	private modalContent: MountedSvelteComponent;
-	private resolvePromise: (input: string | null) => void;
-	private input: string;
+	private resolvePromise!: (input: string | null) => void;
+	private input: string | null = null;
 	public waitForClose: Promise<string | null>;
-	private didSubmit: boolean = false;
 
 	public static Prompt(
 		app: App,
@@ -31,7 +30,6 @@ export default class GenericPrompt extends Modal {
 			suggestValues,
 			onSubmit: (input: string) => {
 				this.input = input;
-				this.didSubmit = true;
 				this.close();
 			},
 		});
@@ -60,7 +58,6 @@ export default class GenericPrompt extends Modal {
 
 		// Cancelling (Escape/close without submitting) resolves to null rather than
 		// rejecting, so a normal cancel never surfaces as an unhandled rejection.
-		if (!this.didSubmit) this.resolvePromise(null);
-		else this.resolvePromise(this.input);
+		this.resolvePromise(this.input);
 	}
 }

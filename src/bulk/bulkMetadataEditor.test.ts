@@ -17,20 +17,8 @@ import { BulkMetadataEditor } from "./bulkMetadataEditor";
 import GenericPrompt from "../Modals/GenericPrompt/GenericPrompt";
 import { EditMode } from "../Types/editMode";
 
-/**
- * Proves the deepsec finding `other-write-serialization-race`: bulk frontmatter
- * writes now run through the controller's per-file write queue
- * (`MetaController.enqueueFrontmatterWrite` -> `enqueueFileWrite`), so a bulk
- * `processFrontMatter` write can no longer race - and lose to - a controller
- * `vault.read`+`vault.modify` whole-file write to the SAME note.
- *
- * The race partner is a REAL whole-file controller write (`appendDataviewField`,
- * which Obsidian does not serialize against a bare `processFrontMatter`), not a
- * YAML/`processFrontMatter` path that would already be safe. Each test uses a
- * unique path so the module-level `fileWriteQueues` map never leaks state across
- * tests, and every gate is released so each queue fully drains.
- */
-
+// Use a real controller body write and pause its commit to verify that bulk
+// edits to the same file cannot interleave, even when the vault stub has no lock.
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 // Minimal but faithful frontmatter <-> string round-trip for the in-memory vault:
@@ -65,8 +53,8 @@ type Harness = {
 	files: Map<string, { content: string }>;
 	/** Paths whose `processFrontMatter` callback (the bulk write) has started. */
 	fmStarted: string[];
-	/** Optional hook run before each `vault.modify`, used to gate a controller write. */
-	hooks: { beforeModify?: (file: TFile, content: string) => Promise<void> | void };
+	/** Optional hook run before each `vault.process`, used to gate a controller write. */
+	hooks: { beforeCommit?: (file: TFile, content: string) => Promise<void> | void };
 };
 
 function makeHarness(initial: Record<string, string>): Harness {
@@ -81,9 +69,11 @@ function makeHarness(initial: Record<string, string>): Harness {
 		vault: {
 			read: async (file: TFile) => files.get(file.path)!.content,
 			cachedRead: async (file: TFile) => files.get(file.path)!.content,
-			modify: async (file: TFile, content: string) => {
-				if (hooks.beforeModify) await hooks.beforeModify(file, content);
+			process: async (file: TFile, edit: (content: string) => string) => {
+				const content = edit(files.get(file.path)!.content);
+				if (hooks.beforeCommit) await hooks.beforeCommit(file, content);
 				files.get(file.path)!.content = content;
+				return content;
 			},
 		},
 		fileManager: {
@@ -109,7 +99,7 @@ function makeHarness(initial: Record<string, string>): Harness {
 }
 
 /**
- * Park a controller whole-file write (`appendDataviewField`) at its `vault.modify`
+ * Park a controller whole-file write (`appendDataviewField`) at its `vault.process`
  * step (its stale snapshot already read), then start a bulk frontmatter write to
  * the same note. Snapshot whether the bulk write has begun while the controller is
  * still parked, release the gate, and return the drained result. Uses bounded
@@ -122,8 +112,8 @@ async function runGatedRace(harness: Harness, file: TFile) {
 		releaseModify = resolve;
 	});
 	// One-shot: gate only the first modify (the controller's), then step aside.
-	harness.hooks.beforeModify = async () => {
-		harness.hooks.beforeModify = undefined;
+	harness.hooks.beforeCommit = async () => {
+		harness.hooks.beforeCommit = undefined;
 		await modifyGate;
 	};
 

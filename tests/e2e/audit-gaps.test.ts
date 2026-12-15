@@ -1,5 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { CLOSE_ALL_MODALS_JS, createMetaEditE2EHarness, evalJsonAsync, PLUGIN_ID, WAIT_OPTS } from "./harness";
+import {
+	CLOSE_ALL_MODALS_JS,
+	createMetaEditE2EHarness,
+	evalJsonAsync,
+	PLUGIN_ID,
+	WAIT_OPTS,
+	writeLiveFile,
+} from "./harness";
 
 const getContext = createMetaEditE2EHarness("audit-gaps");
 
@@ -75,41 +82,78 @@ describe("MetaEdit audit gap coverage", () => {
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});
 
-	test("PROG-04: Excalidraw files are skipped by the on-modify automators", async () => {
+	test("PROG-04: coalesces rapid saves after five seconds, skipping Excalidraw and unloaded work", async () => {
 		const { obsidian, sandbox } = getContext();
-		const notePath = sandbox.path("drawing.excalidraw.md");
-		// Drive the automator end-to-end (enable, modify, disable), then read the
-		// file back through the sandbox API.
-		await evalJsonAsync<void>(
+		const drawing = "drawing.excalidraw.md";
+		const pending = "pending.md";
+		const control = "tasks.md";
+		const body = "---\ntaskCount: 0\n---\n- [ ] one\n";
+		await writeLiveFile(obsidian, sandbox.path(pending), body);
+		await writeLiveFile(
+			obsidian,
+			sandbox.path(drawing),
+			body.replace("taskCount", "excalidraw-plugin: parsed\ntaskCount"),
+		);
+		await writeLiveFile(obsidian, sandbox.path(control), body);
+
+		const result = await evalJsonAsync<{ visits: string[]; elapsed: number }>(
 			obsidian,
 			`
 			(async () => {
-				const plugin = app.plugins.plugins.${PLUGIN_ID};
-				const path = ${JSON.stringify(notePath)};
-				let f = app.vault.getAbstractFileByPath(path);
-				const body = "---\\nexcalidraw-plugin: parsed\\ntaskCount: 0\\n---\\n# Tasks\\n- [ ] one\\n- [x] two\\n";
-				if (f) { await app.vault.modify(f, body); } else { f = await app.vault.create(path, body); }
-				await new Promise(r => setTimeout(r, 400));
-				plugin.settings.ProgressProperties.enabled = true;
-				plugin.settings.ProgressProperties.properties = [{ name: "taskCount", type: "Total Tasks" }];
-				plugin.toggleAutomators();
-				await app.vault.modify(f, body + "more body\\n");
-				await new Promise(r => setTimeout(r, 1400));
-				plugin.settings.ProgressProperties.enabled = false;
-				plugin.settings.ProgressProperties.properties = [];
-				plugin.toggleAutomators();
+				function enableProgress() {
+					const plugin = app.plugins.plugins.${PLUGIN_ID};
+					plugin.settings.ProgressProperties = { enabled: true, properties: [{ name: "taskCount", type: "Total Tasks" }] };
+					plugin.toggleAutomators();
+					return plugin;
+				}
+				const old = enableProgress();
+				const pending = app.vault.getFileByPath(${JSON.stringify(sandbox.path(pending))});
+				await app.vault.append(pending, "- [x] two\\n");
+				// Wait for the handler's cachedRead before unloading the real plugin.
+				await old.automatorManager.onFileModify(pending);
+				await app.plugins.disablePlugin("${PLUGIN_ID}");
+				await app.plugins.enablePlugin("${PLUGIN_ID}");
+				const plugin = enableProgress();
+				const controller = plugin.controller;
+				const handle = controller.handleProgressProps;
+				const visits = [];
+				let elapsed;
+				const drawing = app.vault.getFileByPath(${JSON.stringify(sandbox.path(drawing))});
+				const control = app.vault.getFileByPath(${JSON.stringify(sandbox.path(control))});
+				const finished = Promise.withResolvers();
+				let started;
+				controller.handleProgressProps = async function(props, file) {
+					visits.push(file.name);
+					if (file === control) elapsed = performance.now() - started;
+					await handle.call(this, props, file);
+					if (file === control) finished.resolve();
+				};
+				try {
+					await app.vault.append(drawing, "- [x] two\\n");
+					started = performance.now();
+					await app.vault.append(control, "- [x] two\\n");
+					await app.vault.append(control, "- [ ] three\\n");
+					const timeout = setTimeout(() => finished.reject(new Error("No debounced progress update")), ${WAIT_OPTS.timeoutMs});
+					try {
+						await finished.promise;
+					} finally {
+						clearTimeout(timeout);
+					}
+					return { visits, elapsed };
+				} finally {
+					controller.handleProgressProps = handle;
+					plugin.settings.ProgressProperties = { enabled: false, properties: [] };
+					plugin.toggleAutomators();
+				}
 			})()
-		`,
+			`,
 		);
-		// Read the result through the sandbox API (no eval-string construction).
-		const content = await sandbox.waitForContent(
-			"drawing.excalidraw.md",
-			(v) => v.includes("taskCount"),
-			WAIT_OPTS,
-		);
-		// taskCount stays 0: the Excalidraw frontmatter key makes the automator skip it.
-		expect(content).toContain("taskCount: 0");
-		expect(content).not.toMatch(/taskCount: "?2"?/);
+		expect(result.visits).toEqual([control]);
+		expect(Math.ceil(result.elapsed)).toBeGreaterThanOrEqual(5000);
+		expect(await sandbox.read(control)).toMatch(/taskCount: "?3"?/);
+		expect(await sandbox.read(drawing)).toContain("taskCount: 0");
+		expect(await sandbox.read(pending), "unloaded plugin must not write queued progress").toContain("taskCount: 0");
+		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});
 
 	test("YAML-06: updateMultipleInFile writes nested YAML paths without creating new keys", async () => {

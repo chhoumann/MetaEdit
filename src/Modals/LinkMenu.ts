@@ -2,10 +2,8 @@ import type MetaEdit from "../main";
 import { type EventRef, type Menu, type TAbstractFile, TFile, TFolder } from "obsidian";
 
 export class LinkMenu {
-	private targetFile: TFile;
-	private targetFolder: TFolder;
-	private eventRef: EventRef;
-	private filesEventRef: EventRef;
+	private eventRef?: EventRef;
+	private filesEventRef?: EventRef;
 
 	constructor(private plugin: MetaEdit) {}
 
@@ -38,12 +36,10 @@ export class LinkMenu {
 			source == "file-explorer-context-menu";
 		if (bCorrectSource) {
 			if (file instanceof TFile && file.extension === "md") {
-				this.targetFile = file;
-				this.addFileOptions(menu);
+				this.addFileOptions(menu, file);
 			}
 			if (file instanceof TFolder && this.folderHasMarkdown(file)) {
-				this.targetFolder = file;
-				this.addFolderOptions(menu);
+				this.addFolderOptions(menu, file);
 			}
 		}
 	}
@@ -78,22 +74,22 @@ export class LinkMenu {
 		);
 	}
 
-	private addFileOptions(menu: Menu) {
+	private addFileOptions(menu: Menu, file: TFile) {
 		menu.addItem((item) => {
 			item.setIcon("pencil");
 			item.setTitle("Edit Meta");
 			item.onClick(async () => {
-				await this.plugin.runMetaEditForFile(this.targetFile);
+				await this.plugin.runMetaEditForFile(file);
 			});
 		});
 	}
 
-	private addFolderOptions(menu: Menu) {
+	private addFolderOptions(menu: Menu, folder: TFolder) {
 		menu.addItem((item) => {
 			item.setIcon("pencil");
 			item.setTitle("Bulk edit metadata in this folder (and subfolders)");
 			item.onClick(async () => {
-				await this.plugin.runMetaEditForFolder(this.targetFolder);
+				await this.plugin.runMetaEditForFolder(folder);
 			});
 		});
 	}
