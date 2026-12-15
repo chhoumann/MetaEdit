@@ -147,6 +147,30 @@ describe("MetaEdit Edit Meta suggester flows", () => {
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});
 
+	test.each([
+		["delete outside fences", "Delete", "~~~\nstatus:: fake\n~~~\nstatus:: real\n", "~~~\nstatus:: fake\n~~~\n"],
+		["move from prose", "Transform", "prose [status:: real] after", "---\nstatus: real\n---\nprose after"],
+		["keep conflicting values", "Transform", "---\nstatus: keep\n---\nstatus:: real", "---\nstatus: keep\n---\nstatus:: real"],
+	])("inline picker action should %s", async (name, action, original, expected) => {
+		const { obsidian, sandbox } = getContext();
+		const notePath = sandbox.path(name + ".md");
+		const content = await evalJsonAsync<string>(obsidian, `
+			(async () => {
+				${HELPERS}
+				await closeAllModals();
+				const file = await app.vault.create(${JSON.stringify(notePath)}, ${JSON.stringify(original)});
+				await app.plugins.plugins.${PLUGIN_ID}.runMetaEditForFile(file);
+				await waitFor(".suggestion-item", row => itemText(row) === "status");
+				const row = Array.from(document.querySelectorAll(".suggestion-item")).filter(el => itemText(el) === "status").at(-1);
+				row.querySelector('button[aria-label^="${action}"]').click();
+				await waitFor("body", () => !row.isConnected);
+				return await app.vault.read(file);
+			})()
+		`);
+		expect(content).toBe(expected);
+		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
+	});
+
 	test("RUN-07: the transform button converts a YAML property to an inline Dataview field", async () => {
 		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("suggester-transform.md");
@@ -171,7 +195,7 @@ describe("MetaEdit Edit Meta suggester flows", () => {
 				if (!xform.querySelector("svg")) throw new Error("transform button did not render an icon");
 				if ((xform.textContent || "").trim() !== "") throw new Error("transform button still has text content");
 				xform.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-				// Transform deletes the YAML key, then appends the inline field.
+				// Wait until the YAML source has been removed.
 				await waitFor("body", () => !("mover" in (app.metadataCache.getFileCache(f)?.frontmatter ?? {})));
 				await sleep(250);
 				await closeAllModals();

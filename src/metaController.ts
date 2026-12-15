@@ -55,22 +55,7 @@ export default class MetaController {
         // identically to the bulk path's write boundary.
         this.assertWritableKey(propName);
 
-        const settings = this.plugin.settings;
-
-        // A new `tags`/`tag` property is stored as a canonical, `#`-free list.
-        if (isTagsKey(propName)) {
-            propValue = splitFrontmatterTags(propValue);
-        }
-
-        const activeAutoProperty = this.getActiveAutoProperty(propName);
-        const autoPropertyKeepsScalar = !!activeAutoProperty &&
-            !isMultiAutoProperty(activeAutoProperty, settings.EditMode, propName);
-        if (!Array.isArray(propValue) &&
-            !autoPropertyKeepsScalar &&
-            (settings.EditMode.mode === EditMode.AllMulti ||
-            (settings.EditMode.mode === EditMode.SomeMulti && settings.EditMode.properties.contains(propName)))) {
-            propValue = [propValue];
-        }
+		propValue = this.newYamlValue(propName, propValue);
 
         let propertyExists = false;
         await this.enqueueFileWrite(file, async () => {
@@ -88,6 +73,27 @@ export default class MetaController {
             new Notice(`Frontmatter in file '${file.name}' already has property '${propName}'. Will not add.`);
         }
     }
+
+	private newYamlValue(propName: string, propValue: unknown): unknown {
+		const settings = this.plugin.settings;
+
+		// A new `tags`/`tag` property is stored as a canonical, `#`-free list.
+		if (isTagsKey(propName)) {
+			propValue = splitFrontmatterTags(propValue);
+		}
+
+		const activeAutoProperty = this.getActiveAutoProperty(propName);
+		const autoPropertyKeepsScalar = !!activeAutoProperty &&
+			!isMultiAutoProperty(activeAutoProperty, settings.EditMode, propName);
+		if (!Array.isArray(propValue) &&
+			!autoPropertyKeepsScalar &&
+			(settings.EditMode.mode === EditMode.AllMulti ||
+			(settings.EditMode.mode === EditMode.SomeMulti && settings.EditMode.properties.includes(propName)))) {
+			propValue = [propValue];
+		}
+
+		return propValue;
+	}
 
     /**
      * Append a NEW inline `name:: value` field instance, leaving any existing
@@ -112,13 +118,7 @@ export default class MetaController {
 
         await this.enqueueFileWrite(file, async () => {
             const content = await this.app.vault.read(file);
-            // Preserve the file's existing newline so a CRLF note does not gain a stray LF.
-            const newline = content.includes("\r\n") ? "\r\n" : "\n";
-            const lines = content.split(/\r?\n/);
-            const insertIndex = this.parser.computeInlineInsertIndex(content, propName, location);
-            lines.splice(insertIndex, 0, `${propName}:: ${valueStr}`);
-
-            await this.app.vault.modify(file, lines.join(newline));
+			await this.app.vault.modify(file, this.parser.insertInlineField(content, propName, valueStr, location));
         });
     }
 
@@ -326,38 +326,96 @@ export default class MetaController {
             return;
         }
 
-        // Serialize with every other MetaEdit write to this file. The previous
-        // implementation read/modified outside the queue and could race a queued
-        // write (lost update), and the transform-property flow deletes-then-adds.
-        await this.enqueueFileWrite(file, async () => {
-            // A top-level YAML key is removed through the frontmatter primitive so
-            // a multi-line block value (a block list or map) is deleted whole. The
-            // old single-line regex stripped only the `key:` line and orphaned its
-            // `- a` / `- b` continuation lines, corrupting the frontmatter.
-            if (property.type === MetaType.YAML) {
-                await this.processFrontMatter(file, (frontmatter) => {
-                    delete frontmatter[property.key];
-                });
-                return;
-            }
+		await this.enqueueFileWrite(file, async () => {
+			if (property.type === MetaType.YAML) {
+				await this.processFrontMatter(file, frontmatter => {
+					this.assertYamlSelection(frontmatter, property);
+					delete frontmatter[property.key];
+				});
+			} else if (property.type === MetaType.Dataview) {
+				await this.app.vault.process(file, content => {
+					const updated = this.parser.removeInlineField(content, property);
+					if (updated === null) new Notice("The inline field changed. Reopen Edit Meta and try again.");
+					return updated ?? content;
+				});
+			}
+		});
+	}
 
-            // Inline (Dataview) and other line-based fields: remove the matching
-            // line, preserving the file's existing newline so a CRLF note keeps it.
-            const fileContent = await this.app.vault.read(file);
-            const newline = fileContent.includes("\r\n") ? "\r\n" : "\n";
-            const splitContent = fileContent.split(/\r?\n/);
-            // Escape the key (so a key like `c++` is not read as regex) and require
-            // the inline `::` separator, so deleting an inline `key:: value` never
-            // matches a same-named YAML frontmatter `key:` line earlier in the file.
-            const regexp = new RegExp(`^\\s*${this.escapeSpecialCharacters(property.key)}\\s*::`);
+	private assertYamlSelection(frontmatter: Record<string, unknown>, property: Property) {
+		if (!Object.prototype.hasOwnProperty.call(frontmatter, property.key) ||
+			!frontmatterValuesEqual(frontmatter[property.key], property.content)) {
+			throw new Error("The YAML property changed. Reopen Edit Meta and try again.");
+		}
+	}
 
-            const idx = splitContent.findIndex(s => s.match(regexp));
-            if (idx === -1) return;
-            splitContent.splice(idx, 1);
+	/** One queue entry covers both writes. A failed cleanup may leave both copies. */
+	public async transformProperty(property: Property, file: TFile): Promise<void> {
+		if (property.isNested || property.isVirtual || this.isYamlParentContainer(property)) {
+			throw new Error("Only top-level values can be transformed.");
+		}
+		await this.enqueueFileWrite(file, async () => {
+			if (property.type === MetaType.Dataview) await this.inlineToYaml(property, file);
+			else if (property.type === MetaType.YAML) await this.yamlToInline(property, file);
+		});
+	}
 
-            await this.app.vault.modify(file, splitContent.join(newline));
-        });
-    }
+	private async inlineToYaml(property: Property, file: TFile) {
+		const {key} = property;
+		this.assertWritableKey(key);
+		const original = await this.app.vault.read(file);
+		const {frontmatter, bodyStart} = this.parser.readTransformFrontmatter(original);
+		const withoutSource = this.parser.removeInlineField(original, property);
+		if (withoutSource === null) throw new Error("The inline field changed. Reopen Edit Meta and try again.");
+
+		const assertAvailable = (data: Record<string, unknown>) => {
+			if (Object.prototype.hasOwnProperty.call(data, key)) throw new Error("A YAML property with this name already exists.");
+		};
+		assertAvailable(frontmatter);
+		const value = this.newYamlValue(key, property.content);
+		await this.processFrontMatter(file, data => {
+			assertAvailable(data);
+			data[key] = value;
+		});
+
+		// Header serialization moves every body offset. Splice only if the entire
+		// original body still matches and the destination survived serialization.
+		await this.app.vault.process(file, current => {
+			const saved = this.parser.readTransformFrontmatter(current);
+			if (!frontmatterValuesEqual(saved.frontmatter[key], value) ||
+				current.slice(saved.bodyStart) !== original.slice(bodyStart)) {
+				throw new Error("The note changed. Check both fields before retrying.");
+			}
+			return current.slice(0, saved.bodyStart) + withoutSource.slice(bodyStart);
+		});
+	}
+
+	private async yamlToInline(property: Property, file: TFile) {
+		const {key, content} = property;
+		const value = Array.isArray(content) ? content.join(", ") : String(content);
+		let expected: string;
+		await this.app.vault.process(file, current => {
+			this.assertYamlSelection(this.parser.readTransformFrontmatter(current).frontmatter, property);
+			if (this.parser.parseInlineContent(current).some(field => field.key === key)) {
+				throw new Error("An inline field with this name already exists.");
+			}
+			const updated = this.parser.insertInlineField(current, key, value, "end");
+			if (/[\r\n]/.test(key + value) ||
+				!this.parser.parseInlineContent(updated).some(field => field.key === key && field.content === value)) {
+				throw new Error("This property cannot be represented as an inline field.");
+			}
+			expected = updated;
+			return updated;
+		});
+
+		if (await this.app.vault.read(file) !== expected) {
+			throw new Error("The note changed. Check both fields before retrying.");
+		}
+		await this.processFrontMatter(file, frontmatter => {
+			this.assertYamlSelection(frontmatter, property);
+			delete frontmatter[key];
+		});
+	}
 
     private async progressPropHelper(progressProps: ProgressProperty[], meta: Property[], counts: {total: number, complete: number, incomplete: number}) {
         return progressProps.reduce((obj: Property[], el) => {
@@ -651,10 +709,6 @@ export default class MetaController {
         }
 
         await this.app.vault.modify(file, updated);
-    }
-
-    private escapeSpecialCharacters(text: string): string{
-        return text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
     }
 
     /**
