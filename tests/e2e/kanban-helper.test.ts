@@ -1,21 +1,13 @@
 import type { ObsidianClient } from "obsidian-e2e";
 import { describe, expect, test } from "vitest";
-import {
-	createMetaEditE2EHarness,
-	evalJsonAsync,
-	PLUGIN_ID,
-} from "./harness";
+import { createMetaEditE2EHarness, evalJsonAsync, PLUGIN_ID } from "./harness";
 
 const getContext = createMetaEditE2EHarness("kanban-helper");
 const WAIT = { timeoutMs: 25_000, intervalMs: 250 };
 
 // Enable the Kanban helper for one board and attach the automator to the live
 // modify pipeline, mirroring what the settings tab does at runtime.
-async function enableBoard(
-	obsidian: ObsidianClient,
-	boardName: string,
-	property: string,
-): Promise<void> {
+async function enableBoard(obsidian: ObsidianClient, boardName: string, property: string): Promise<void> {
 	await evalJsonAsync<void>(
 		obsidian,
 		`
@@ -31,11 +23,7 @@ async function enableBoard(
 	);
 }
 
-async function writeLiveFile(
-	obsidian: ObsidianClient,
-	path: string,
-	content: string,
-): Promise<void> {
+async function writeLiveFile(obsidian: ObsidianClient, path: string, content: string): Promise<void> {
 	await evalJsonAsync<void>(
 		obsidian,
 		`
@@ -111,10 +99,7 @@ describe("KanbanHelper live board behavior", () => {
 		);
 
 		// Let the metadata cache index the seeded files before the move.
-		await evalJsonAsync<void>(
-			obsidian,
-			`(async () => { await new Promise((r) => setTimeout(r, 1500)); })()`,
-		);
+		await evalJsonAsync<void>(obsidian, `(async () => { await new Promise((r) => setTimeout(r, 1500)); })()`);
 
 		// Simulate the drag: Project A goes Backlog -> In Progress.
 		await modifyLiveFile(
@@ -157,10 +142,7 @@ describe("KanbanHelper live board behavior", () => {
 			[...FRONTMATTER, "## Backlog", "", "## In Progress", "", ""].join("\n"),
 		);
 
-		await evalJsonAsync<void>(
-			obsidian,
-			`(async () => { await new Promise((r) => setTimeout(r, 1500)); })()`,
-		);
+		await evalJsonAsync<void>(obsidian, `(async () => { await new Promise((r) => setTimeout(r, 1500)); })()`);
 
 		// An unresolvable card ([[Missing Note]]) precedes a real one ([[Project B]]).
 		await modifyLiveFile(

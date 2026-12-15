@@ -1,9 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-	createMetaEditE2EHarness,
-	evalJsonAsync,
-	PLUGIN_ID,
-} from "./harness";
+import { createMetaEditE2EHarness, evalJsonAsync, PLUGIN_ID } from "./harness";
 
 const getContext = createMetaEditE2EHarness("metaedit-menu-filter");
 

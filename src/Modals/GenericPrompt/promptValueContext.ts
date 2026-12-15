@@ -1,14 +1,14 @@
-import type {App} from "obsidian";
-import type {MetaType} from "../../Types/metaType";
-import type {TagEditMode} from "../../tagEditing";
+import type { App } from "obsidian";
+import type { MetaType } from "../../Types/metaType";
+import type { TagEditMode } from "../../tagEditing";
 
 export interface PromptValueContext {
-    app: App;
-    key: string;
-    type: MetaType;
-    // For a body-tag edit: which suggestions to source - full tag names for a
-    // rename, leaf segments for a last-segment edit.
-    tagMode?: TagEditMode;
+	app: App;
+	key: string;
+	type: MetaType;
+	// For a body-tag edit: which suggestions to source - full tag names for a
+	// rename, leaf segments for a last-segment edit.
+	tagMode?: TagEditMode;
 }
 
 let pending: PromptValueContext | null = null;
@@ -22,11 +22,11 @@ let pending: PromptValueContext | null = null;
  * stale context can never bleed into a later, unrelated prompt.
  */
 export function setPendingValueContext(context: PromptValueContext | null): void {
-    pending = context;
+	pending = context;
 }
 
 export function consumePendingValueContext(): PromptValueContext | null {
-    const context = pending;
-    pending = null;
-    return context;
+	const context = pending;
+	pending = null;
+	return context;
 }

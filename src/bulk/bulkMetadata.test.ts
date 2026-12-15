@@ -83,15 +83,17 @@ describe("decideBulkWrite - skip policy", () => {
 
 describe("decideBulkWrite - overwrite policy", () => {
 	it("replaces a differing scalar value", () => {
-		expect(
-			decide({ exists: true, currentValue: "draft", rawValue: "published", policy: "overwrite" }),
-		).toEqual({ action: "write", value: "published", outcome: "overwritten" });
+		expect(decide({ exists: true, currentValue: "draft", rawValue: "published", policy: "overwrite" })).toEqual({
+			action: "write",
+			value: "published",
+			outcome: "overwritten",
+		});
 	});
 
 	it("is idempotent: an already-equal value is reported unchanged, no write", () => {
-		expect(
-			decide({ exists: true, currentValue: "published", rawValue: "published", policy: "overwrite" }),
-		).toEqual({ action: "skip", outcome: "unchanged" });
+		expect(decide({ exists: true, currentValue: "published", rawValue: "published", policy: "overwrite" })).toEqual(
+			{ action: "skip", outcome: "unchanged" },
+		);
 	});
 
 	it("treats wrapped scalars as equal under multi-value EditMode", () => {
@@ -107,48 +109,59 @@ describe("decideBulkWrite - overwrite policy", () => {
 	});
 
 	it("flattens an existing list to the new scalar (caller confirms this destructive path)", () => {
-		expect(
-			decide({ exists: true, currentValue: ["a", "b", "c"], rawValue: "x", policy: "overwrite" }),
-		).toEqual({ action: "write", value: "x", outcome: "overwritten" });
+		expect(decide({ exists: true, currentValue: ["a", "b", "c"], rawValue: "x", policy: "overwrite" })).toEqual({
+			action: "write",
+			value: "x",
+			outcome: "overwritten",
+		});
 	});
 });
 
 describe("decideBulkWrite - merge policy", () => {
 	it("appends a new value to an existing list without duplicating", () => {
-		expect(
-			decide({ exists: true, currentValue: ["a", "b"], rawValue: "c", policy: "merge" }),
-		).toEqual({ action: "write", value: ["a", "b", "c"], outcome: "merged" });
+		expect(decide({ exists: true, currentValue: ["a", "b"], rawValue: "c", policy: "merge" })).toEqual({
+			action: "write",
+			value: ["a", "b", "c"],
+			outcome: "merged",
+		});
 	});
 
 	it("is idempotent: appending a value already present reports unchanged, no write", () => {
-		expect(
-			decide({ exists: true, currentValue: ["a", "b"], rawValue: "b", policy: "merge" }),
-		).toEqual({ action: "skip", outcome: "unchanged" });
+		expect(decide({ exists: true, currentValue: ["a", "b"], rawValue: "b", policy: "merge" })).toEqual({
+			action: "skip",
+			outcome: "unchanged",
+		});
 	});
 
 	it("normalizes an existing scalar into a list when merging", () => {
-		expect(
-			decide({ exists: true, currentValue: "a", rawValue: "b", policy: "merge" }),
-		).toEqual({ action: "write", value: ["a", "b"], outcome: "merged" });
+		expect(decide({ exists: true, currentValue: "a", rawValue: "b", policy: "merge" })).toEqual({
+			action: "write",
+			value: ["a", "b"],
+			outcome: "merged",
+		});
 	});
 
 	it("dedupes across types: numeric 5 and string '5' are the same value", () => {
-		expect(
-			decide({ exists: true, currentValue: [5], rawValue: "5", policy: "merge" }),
-		).toEqual({ action: "skip", outcome: "unchanged" });
+		expect(decide({ exists: true, currentValue: [5], rawValue: "5", policy: "merge" })).toEqual({
+			action: "skip",
+			outcome: "unchanged",
+		});
 	});
 
 	it("leaves map-valued properties untouched (cannot append a scalar into a map)", () => {
-		expect(
-			decide({ exists: true, currentValue: { nested: true }, rawValue: "x", policy: "merge" }),
-		).toEqual({ action: "skip", outcome: "skipped" });
+		expect(decide({ exists: true, currentValue: { nested: true }, rawValue: "x", policy: "merge" })).toEqual({
+			action: "skip",
+			outcome: "skipped",
+		});
 	});
 
 	it("preserves existing object elements while appending the new scalar", () => {
 		const current = [{ id: 1 }];
-		expect(
-			decide({ exists: true, currentValue: current, rawValue: "x", policy: "merge" }),
-		).toEqual({ action: "write", value: [{ id: 1 }, "x"], outcome: "merged" });
+		expect(decide({ exists: true, currentValue: current, rawValue: "x", policy: "merge" })).toEqual({
+			action: "write",
+			value: [{ id: 1 }, "x"],
+			outcome: "merged",
+		});
 	});
 });
 
@@ -199,9 +212,7 @@ describe("formatSummary", () => {
 
 	it("lists only non-zero buckets", () => {
 		const summary = withCounts({ total: 5, added: 3, skipped: 2 });
-		expect(formatSummary(summary, "status")).toBe(
-			'MetaEdit bulk "status": 3 added, 2 skipped across 5 notes.',
-		);
+		expect(formatSummary(summary, "status")).toBe('MetaEdit bulk "status": 3 added, 2 skipped across 5 notes.');
 	});
 
 	it("calls out failures and points at the console", () => {

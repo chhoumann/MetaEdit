@@ -1,11 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-	CLOSE_ALL_MODALS_JS,
-	createMetaEditE2EHarness,
-	evalJsonAsync,
-	PLUGIN_ID,
-	WAIT_OPTS,
-} from "./harness";
+import { CLOSE_ALL_MODALS_JS, createMetaEditE2EHarness, evalJsonAsync, PLUGIN_ID, WAIT_OPTS } from "./harness";
 
 const getContext = createMetaEditE2EHarness("metaedit-runtime");
 
@@ -53,11 +47,7 @@ describe("MetaEdit runtime", () => {
 		await writeLiveFile(obsidian, notePath, "# Note\n\nBody text.\n");
 
 		// createYamlProperty adds a brand-new frontmatter key to the file.
-		await callApi(obsidian, "createYamlProperty", [
-			"status",
-			"draft",
-			notePath,
-		]);
+		await callApi(obsidian, "createYamlProperty", ["status", "draft", notePath]);
 
 		const afterCreate = await sandbox.waitForContent(
 			"note.md",
@@ -67,10 +57,7 @@ describe("MetaEdit runtime", () => {
 		expect(afterCreate).toMatch(/^---\n[\s\S]*status: draft[\s\S]*---/);
 
 		// getPropertyValue reads the value MetaEdit parsed back out of the file.
-		const created = await callApi<string>(obsidian, "getPropertyValue", [
-			"status",
-			notePath,
-		]);
+		const created = await callApi<string>(obsidian, "getPropertyValue", ["status", notePath]);
 		expect(String(created)).toBe("draft");
 
 		// update mutates the existing property in place.
@@ -84,10 +71,7 @@ describe("MetaEdit runtime", () => {
 		expect(afterUpdate).toContain("status: published");
 		expect(afterUpdate).not.toContain("status: draft");
 
-		const updated = await callApi<string>(obsidian, "getPropertyValue", [
-			"status",
-			notePath,
-		]);
+		const updated = await callApi<string>(obsidian, "getPropertyValue", ["status", notePath]);
 		expect(String(updated)).toBe("published");
 
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
@@ -97,28 +81,14 @@ describe("MetaEdit runtime", () => {
 		const { obsidian, sandbox } = getContext();
 
 		const notePath = sandbox.path("property-helpers.md");
-		await writeLiveFile(
-			obsidian,
-			notePath,
-			"---\nstatus: draft\n---\nowner:: old\n\nBody text.\n",
-		);
+		await writeLiveFile(obsidian, notePath, "---\nstatus: draft\n---\nowner:: old\n\nBody text.\n");
 
-		await callApi(obsidian, "addOrUpdateProperty", [
-			"priority",
-			1,
-			notePath,
-		]);
-		await callApi(obsidian, "addOrUpdateProperty", [
-			"status",
-			"published",
-			notePath,
-		]);
+		await callApi(obsidian, "addOrUpdateProperty", ["priority", 1, notePath]);
+		await callApi(obsidian, "addOrUpdateProperty", ["status", "published", notePath]);
 
 		const content = await sandbox.waitForContent(
 			"property-helpers.md",
-			(value) =>
-				value.includes("priority: 1") &&
-				value.includes("status: published"),
+			(value) => value.includes("priority: 1") && value.includes("status: published"),
 			WAIT_OPTS,
 		);
 
@@ -299,11 +269,7 @@ describe("MetaEdit runtime", () => {
 		const { obsidian, sandbox } = getContext();
 
 		const notePath = sandbox.path("numeric-frontmatter.md");
-		await writeLiveFile(
-			obsidian,
-			notePath,
-			"---\noutdoor: 0\nreading: 0\n---\n# Baseline\n",
-		);
+		await writeLiveFile(obsidian, notePath, "---\noutdoor: 0\nreading: 0\n---\n# Baseline\n");
 
 		await callApi(obsidian, "update", ["outdoor", 1, notePath]);
 
@@ -430,11 +396,7 @@ describe("MetaEdit runtime", () => {
 			literalPath,
 			"---\nauthor.name: literal old\nauthor:\n  name: YAML Author\n---\nbody\n",
 		);
-		await writeLiveFile(
-			obsidian,
-			inlinePath,
-			"---\nauthor:\n  name: YAML Author\n---\nauthor.name:: inline old\n",
-		);
+		await writeLiveFile(obsidian, inlinePath, "---\nauthor:\n  name: YAML Author\n---\nauthor.name:: inline old\n");
 
 		const result = await evalJsonAsync<{
 			literalCache: Record<string, unknown>;
@@ -768,16 +730,16 @@ describe("MetaEdit runtime", () => {
 	test("sets Auto Properties through the public API without exposing mutable settings", async () => {
 		const { obsidian } = getContext();
 
-			const state = await evalJsonAsync<{
-				returnedChoices: string[];
-				returnedType: string | undefined;
-				returnedDescription: string | undefined;
-				savedChoices: string[];
-				savedType: string | undefined;
-				savedDescription: string | undefined;
-				invalidMessage: string;
-				settingsAfterInvalid: { name: string; choices: string[]; type?: string; description?: string }[];
-			}>(
+		const state = await evalJsonAsync<{
+			returnedChoices: string[];
+			returnedType: string | undefined;
+			returnedDescription: string | undefined;
+			savedChoices: string[];
+			savedType: string | undefined;
+			savedDescription: string | undefined;
+			invalidMessage: string;
+			settingsAfterInvalid: { name: string; choices: string[]; type?: string; description?: string }[];
+		}>(
 			obsidian,
 			`
 			(async () => {
@@ -825,23 +787,23 @@ describe("MetaEdit runtime", () => {
 		`,
 		);
 
-			expect(state.returnedChoices).toEqual(["Draft", "Done"]);
-			expect(state.returnedType).toBe("Single");
-			expect(state.returnedDescription).toBe("Workflow state");
-			expect(state.savedChoices).toEqual(["Draft", "Done"]);
-			expect(state.savedType).toBe("Single");
-			expect(state.savedDescription).toBe("Workflow state");
-			expect(state.invalidMessage).toContain("choices must be an array of strings");
-			expect(state.settingsAfterInvalid).toEqual([
-				{ name: "", choices: [""] },
-				{
-					name: "Status",
-					choices: ["Draft", "Done"],
-					description: "Workflow state",
-					type: "Single",
-				},
-				{ name: "Status", choices: ["Duplicate"] },
-			]);
+		expect(state.returnedChoices).toEqual(["Draft", "Done"]);
+		expect(state.returnedType).toBe("Single");
+		expect(state.returnedDescription).toBe("Workflow state");
+		expect(state.savedChoices).toEqual(["Draft", "Done"]);
+		expect(state.savedType).toBe("Single");
+		expect(state.savedDescription).toBe("Workflow state");
+		expect(state.invalidMessage).toContain("choices must be an array of strings");
+		expect(state.settingsAfterInvalid).toEqual([
+			{ name: "", choices: [""] },
+			{
+				name: "Status",
+				choices: ["Draft", "Done"],
+				description: "Workflow state",
+				type: "Single",
+			},
+			{ name: "Status", choices: ["Duplicate"] },
+		]);
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});
 
@@ -849,11 +811,7 @@ describe("MetaEdit runtime", () => {
 		const { obsidian, sandbox } = getContext();
 
 		const notePath = sandbox.path("metadata-listener.md");
-		await writeLiveFile(
-			obsidian,
-			notePath,
-			"---\nstatus: draft\n---\ninline:: one\n",
-		);
+		await writeLiveFile(obsidian, notePath, "---\nstatus: draft\n---\ninline:: one\n");
 
 		const state = await evalJsonAsync<{
 			events: {
@@ -912,7 +870,7 @@ describe("MetaEdit runtime", () => {
 		`,
 		);
 
-		expect(state.events.some(event => event.status === "done" && event.inline === "one")).toBe(true);
+		expect(state.events.some((event) => event.status === "done" && event.inline === "one")).toBe(true);
 		expect(state.countAfterUnsubscribe).toBe(state.countBeforeUnsubscribe);
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});
@@ -1049,16 +1007,8 @@ describe("MetaEdit runtime", () => {
 
 		await callApi(obsidian, "update", ["status", "reading", notePath]);
 		await callApi(obsidian, "update", ["started", "2026-06-27", notePath]);
-		await callApi(obsidian, "update", [
-			"lastRead",
-			"2026-06-27T12:00:00",
-			notePath,
-		]);
-		await callApi(obsidian, "update", [
-			"updated",
-			"2026-06-27T12:00:00",
-			notePath,
-		]);
+		await callApi(obsidian, "update", ["lastRead", "2026-06-27T12:00:00", notePath]);
+		await callApi(obsidian, "update", ["updated", "2026-06-27T12:00:00", notePath]);
 
 		const content = await sandbox.waitForContent(
 			"sequential-frontmatter.md",
@@ -1099,10 +1049,7 @@ describe("MetaEdit runtime", () => {
 
 		const content = await sandbox.waitForContent(
 			"concurrent-create.md",
-			(value) =>
-				value.includes("AB:") &&
-				value.includes("BB:") &&
-				value.includes("CB:"),
+			(value) => value.includes("AB:") && value.includes("BB:") && value.includes("CB:"),
 			WAIT_OPTS,
 		);
 
@@ -1261,11 +1208,7 @@ describe("MetaEdit runtime", () => {
 		const { obsidian, sandbox } = getContext();
 
 		const notePath = sandbox.path("progress-nested.md");
-		await writeLiveFile(
-			obsidian,
-			notePath,
-			"---\ntasks:\n  total: 0\n---\n# Tasks\n- [ ] one\n- [x] two\n",
-		);
+		await writeLiveFile(obsidian, notePath, "---\ntasks:\n  total: 0\n---\n# Tasks\n- [ ] one\n- [x] two\n");
 
 		const content = await evalJsonAsync<string>(
 			obsidian,

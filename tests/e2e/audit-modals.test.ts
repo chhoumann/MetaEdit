@@ -214,7 +214,13 @@ describe("MetaEdit modal + kanban flows", () => {
 	test("KAN-02/KAN-03: configure a board mapping and display its lane headings", async () => {
 		const { obsidian, sandbox } = getContext();
 		const boardPath = sandbox.path("board.md");
-		const result = await evalJsonAsync<{ boardsListed: boolean; lanes: string; mapped: boolean; property: string; persistedProperty: string }>(
+		const result = await evalJsonAsync<{
+			boardsListed: boolean;
+			lanes: string;
+			mapped: boolean;
+			property: string;
+			persistedProperty: string;
+		}>(
 			obsidian,
 			`
 			(async () => {

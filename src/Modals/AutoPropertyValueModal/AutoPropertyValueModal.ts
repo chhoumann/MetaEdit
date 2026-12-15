@@ -1,13 +1,13 @@
-import {type App, Modal} from "obsidian";
+import { type App, Modal } from "obsidian";
 import AutoPropertyValueModalContent from "./AutoPropertyValueModalContent.svelte";
-import type {AutoProperty} from "../../Types/autoProperty";
-import {type MountedSvelteComponent, mountSvelteComponent, unmountSvelteComponent} from "../../svelteMount";
+import type { AutoProperty } from "../../Types/autoProperty";
+import { type MountedSvelteComponent, mountSvelteComponent, unmountSvelteComponent } from "../../svelteMount";
 
 export interface AutoPropertyValueModalOptions {
-    isMulti: boolean;
-    currentValue?: unknown;
-    /** Persist new values into the auto property's choice list (issue #43). */
-    onSaveChoices: (values: string[]) => void | Promise<void>;
+	isMulti: boolean;
+	currentValue?: unknown;
+	/** Persist new values into the auto property's choice list (issue #43). */
+	onSaveChoices: (values: string[]) => void | Promise<void>;
 }
 
 /**
@@ -22,47 +22,43 @@ export interface AutoPropertyValueModalOptions {
  * the generic suggester, whose concerns (free-text autocomplete) differ.
  */
 export default class AutoPropertyValueModal extends Modal {
-    private content: MountedSvelteComponent;
-    private resolvePromise: (value: string | string[] | null) => void;
-    private result: string | string[] | null = null;
-    private didSubmit = false;
-    public readonly waitForClose: Promise<string | string[] | null>;
+	private content: MountedSvelteComponent;
+	private resolvePromise: (value: string | string[] | null) => void;
+	private result: string | string[] | null = null;
+	private didSubmit = false;
+	public readonly waitForClose: Promise<string | string[] | null>;
 
-    public static Show(
-        app: App,
-        autoProperty: AutoProperty,
-        options: AutoPropertyValueModalOptions,
-    ): Promise<string | string[] | null> {
-        return new AutoPropertyValueModal(app, autoProperty, options).waitForClose;
-    }
+	public static Show(
+		app: App,
+		autoProperty: AutoProperty,
+		options: AutoPropertyValueModalOptions,
+	): Promise<string | string[] | null> {
+		return new AutoPropertyValueModal(app, autoProperty, options).waitForClose;
+	}
 
-    private constructor(app: App, autoProperty: AutoProperty, options: AutoPropertyValueModalOptions) {
-        super(app);
+	private constructor(app: App, autoProperty: AutoProperty, options: AutoPropertyValueModalOptions) {
+		super(app);
 
-        this.waitForClose = new Promise((resolve) => (this.resolvePromise = resolve));
+		this.waitForClose = new Promise((resolve) => (this.resolvePromise = resolve));
 
-        this.content = mountSvelteComponent(
-            AutoPropertyValueModalContent,
-            this.contentEl,
-            {
-                autoProperty,
-                isMulti: options.isMulti,
-                currentValue: options.currentValue ?? null,
-                onSaveChoices: options.onSaveChoices,
-                onSubmit: (value: string | string[]) => {
-                    this.result = value;
-                    this.didSubmit = true;
-                    this.close();
-                },
-            },
-        );
+		this.content = mountSvelteComponent(AutoPropertyValueModalContent, this.contentEl, {
+			autoProperty,
+			isMulti: options.isMulti,
+			currentValue: options.currentValue ?? null,
+			onSaveChoices: options.onSaveChoices,
+			onSubmit: (value: string | string[]) => {
+				this.result = value;
+				this.didSubmit = true;
+				this.close();
+			},
+		});
 
-        this.open();
-    }
+		this.open();
+	}
 
-    onClose() {
-        super.onClose();
-        unmountSvelteComponent(this.content);
-        this.resolvePromise(this.didSubmit ? this.result : null);
-    }
+	onClose() {
+		super.onClose();
+		unmountSvelteComponent(this.content);
+		this.resolvePromise(this.didSubmit ? this.result : null);
+	}
 }

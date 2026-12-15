@@ -1,5 +1,5 @@
-import type {Property} from "../parser";
-import {MetaType} from "../Types/metaType";
+import type { Property } from "../parser";
+import { MetaType } from "../Types/metaType";
 
 /**
  * The controls that decide what the "Edit Meta" menu lists, mirrored from
@@ -7,12 +7,12 @@ import {MetaType} from "../Types/metaType";
  * Obsidian-free function that unit tests can drive directly.
  */
 export interface MenuFilterOptions {
-    /** Master toggle for the whole "Edit Meta menu" filtering feature. */
-    enabled: boolean;
-    /** Property keys to hide by exact match. */
-    ignoredProperties: string[];
-    /** Hide body `#tag` occurrences (MetaType.Tag) as a category. */
-    hideFileTags: boolean;
+	/** Master toggle for the whole "Edit Meta menu" filtering feature. */
+	enabled: boolean;
+	/** Property keys to hide by exact match. */
+	ignoredProperties: string[];
+	/** Hide body `#tag` occurrences (MetaType.Tag) as a category. */
+	hideFileTags: boolean;
 }
 
 /**
@@ -28,14 +28,14 @@ export interface MenuFilterOptions {
  * #46/#90 ask for ("I only want to edit frontmatter, not the file's tags").
  */
 export function filterMenuItems(data: Property[], opts: MenuFilterOptions): Property[] {
-    if (!opts.enabled) return [...data];
+	if (!opts.enabled) return [...data];
 
-    const ignored = new Set(opts.ignoredProperties);
-    return data.filter(item => {
-        if (ignored.has(item.key)) return false;
-        if (opts.hideFileTags && item.type === MetaType.Tag) return false;
-        return true;
-    });
+	const ignored = new Set(opts.ignoredProperties);
+	return data.filter((item) => {
+		if (ignored.has(item.key)) return false;
+		if (opts.hideFileTags && item.type === MetaType.Tag) return false;
+		return true;
+	});
 }
 
 /**
@@ -47,6 +47,6 @@ export function filterMenuItems(data: Property[], opts: MenuFilterOptions): Prop
  * excluded because they cannot be safely deleted as a unit yet.
  */
 export function canStructureEditProperty(property: Pick<Property, "type" | "isNested" | "isVirtual">): boolean {
-    if (property.type === MetaType.Tag) return false;
-    return !property.isNested && !property.isVirtual;
+	if (property.type === MetaType.Tag) return false;
+	return !property.isNested && !property.isVirtual;
 }

@@ -150,11 +150,18 @@ describe("MetaEdit Edit Meta suggester flows", () => {
 	test.each([
 		["delete outside fences", "Delete", "~~~\nstatus:: fake\n~~~\nstatus:: real\n", "~~~\nstatus:: fake\n~~~\n"],
 		["move from prose", "Transform", "prose [status:: real] after", "---\nstatus: real\n---\nprose after"],
-		["keep conflicting values", "Transform", "---\nstatus: keep\n---\nstatus:: real", "---\nstatus: keep\n---\nstatus:: real"],
+		[
+			"keep conflicting values",
+			"Transform",
+			"---\nstatus: keep\n---\nstatus:: real",
+			"---\nstatus: keep\n---\nstatus:: real",
+		],
 	])("inline picker action should %s", async (name, action, original, expected) => {
 		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path(name + ".md");
-		const content = await evalJsonAsync<string>(obsidian, `
+		const content = await evalJsonAsync<string>(
+			obsidian,
+			`
 			(async () => {
 				${HELPERS}
 				await closeAllModals();
@@ -166,7 +173,8 @@ describe("MetaEdit Edit Meta suggester flows", () => {
 				await waitFor("body", () => !row.isConnected);
 				return await app.vault.read(file);
 			})()
-		`);
+		`,
+		);
 		expect(content).toBe(expected);
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});

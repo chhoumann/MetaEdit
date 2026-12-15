@@ -25,7 +25,10 @@ export class BulkOptionModal extends Modal {
 	private resolvePromise!: (value: string | null) => void;
 	private didChoose = false;
 
-	private constructor(app: App, private config: BulkChoiceConfig) {
+	private constructor(
+		app: App,
+		private config: BulkChoiceConfig,
+	) {
 		super(app);
 	}
 

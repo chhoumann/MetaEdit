@@ -1,10 +1,10 @@
-import {DEFAULT_SETTINGS} from "./defaultSettings";
-import type {MetaEditSettings} from "./metaEditSettings";
+import { DEFAULT_SETTINGS } from "./defaultSettings";
+import type { MetaEditSettings } from "./metaEditSettings";
 
 type Loaded = Partial<Record<keyof MetaEditSettings, unknown>> | null | undefined;
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-    return !!value && typeof value === "object" && !Array.isArray(value);
+	return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
 /**
@@ -29,21 +29,19 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
  * own merge logic.
  */
 export function mergeSettings(loaded: Loaded): MetaEditSettings {
-    const defaults = structuredClone(DEFAULT_SETTINGS) as unknown as Record<string, unknown>;
-    const stored = (loaded ?? {}) as Record<string, unknown>;
+	const defaults = structuredClone(DEFAULT_SETTINGS) as unknown as Record<string, unknown>;
+	const stored = (loaded ?? {}) as Record<string, unknown>;
 
-    const merged: Record<string, unknown> = {...stored};
+	const merged: Record<string, unknown> = { ...stored };
 
-    for (const key of Object.keys(defaults)) {
-        const def = defaults[key];
-        const value = stored[key];
+	for (const key of Object.keys(defaults)) {
+		const def = defaults[key];
+		const value = stored[key];
 
-        merged[key] = isPlainObject(def) && isPlainObject(value)
-            ? {...def, ...value}
-            : def;
-    }
+		merged[key] = isPlainObject(def) && isPlainObject(value) ? { ...def, ...value } : def;
+	}
 
-    return merged as unknown as MetaEditSettings;
+	return merged as unknown as MetaEditSettings;
 }
 
 /**
@@ -62,14 +60,14 @@ export function mergeSettings(loaded: Loaded): MetaEditSettings {
  * settings; returns whether the caller should save.
  */
 export function migrateIgnoredProperties(loaded: Loaded, settings: MetaEditSettings): boolean {
-    const rawIgnored = loaded?.IgnoredProperties;
-    const isPreVersionData = isPlainObject(rawIgnored) && rawIgnored.hideFileTags === undefined;
-    if (!isPreVersionData) return false;
+	const rawIgnored = loaded?.IgnoredProperties;
+	const isPreVersionData = isPlainObject(rawIgnored) && rawIgnored.hideFileTags === undefined;
+	if (!isPreVersionData) return false;
 
-    const ignored = settings.IgnoredProperties;
-    if (!ignored.enabled && ignored.properties.length > 0) {
-        ignored.enabled = true;
-    }
+	const ignored = settings.IgnoredProperties;
+	if (!ignored.enabled && ignored.properties.length > 0) {
+		ignored.enabled = true;
+	}
 
-    return true;
+	return true;
 }

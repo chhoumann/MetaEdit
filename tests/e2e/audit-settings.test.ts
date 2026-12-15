@@ -179,7 +179,12 @@ describe("MetaEdit settings tab", () => {
 
 	test("SET-07: Hidden properties edits IgnoredProperties.properties, ignores duplicates, and deletes the clicked rows", async () => {
 		const { obsidian } = getContext();
-		const result = await evalJsonAsync<{ afterAdds: string[]; rows: string[]; afterDeletes: string[]; persisted: string[] }>(
+		const result = await evalJsonAsync<{
+			afterAdds: string[];
+			rows: string[];
+			afterDeletes: string[];
+			persisted: string[];
+		}>(
 			obsidian,
 			`
 			(async () => {
@@ -372,7 +377,12 @@ describe("MetaEdit settings tab", () => {
 	test("MENU-04: the Right-click menu toggle registers and unregisters the Edit Meta file menu", async () => {
 		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("menu-toggle.md");
-		const result = await evalJsonAsync<{ whenOn: boolean; whenOff: boolean; storedOff: boolean; whenBackOn: boolean }>(
+		const result = await evalJsonAsync<{
+			whenOn: boolean;
+			whenOff: boolean;
+			storedOff: boolean;
+			whenBackOn: boolean;
+		}>(
 			obsidian,
 			`
 			(async () => {

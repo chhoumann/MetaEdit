@@ -42,17 +42,11 @@ describe("MetaEdit multi-value editing", () => {
 			action: { kind: "editPill", from: "state/inprogress", to: "state/finished" },
 		});
 
-		expect(result.pills).toEqual([
-			"state/finished",
-			"course-flash/writing-obsidian-plugins",
-		]);
+		expect(result.pills).toEqual(["state/finished", "course-flash/writing-obsidian-plugins"]);
 		expect(result.content).toBe(
 			"---\ntags:\n  - state/finished\n  - course-flash/writing-obsidian-plugins\n---\nbody\n",
 		);
-		expect(result.readBack).toEqual([
-			"state/finished",
-			"course-flash/writing-obsidian-plugins",
-		]);
+		expect(result.readBack).toEqual(["state/finished", "course-flash/writing-obsidian-plugins"]);
 		expect(result.sawLegacySuggester).toBe(false);
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});
@@ -61,11 +55,7 @@ describe("MetaEdit multi-value editing", () => {
 	test("adds a tag to a YAML tags list via the native prompt (#51)", async () => {
 		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("tags-add.md");
-		await writeLiveFile(
-			obsidian,
-			notePath,
-			"---\ntags:\n  - cookingQ\n  - chicken\n---\nbody\n",
-		);
+		await writeLiveFile(obsidian, notePath, "---\ntags:\n  - cookingQ\n  - chicken\n---\nbody\n");
 
 		const result = await driveNativeEdit(obsidian, notePath, {
 			mode: "All Single",
@@ -73,9 +63,7 @@ describe("MetaEdit multi-value editing", () => {
 			action: { kind: "addPill", value: "asia" },
 		});
 
-		expect(result.content).toBe(
-			"---\ntags:\n  - cookingQ\n  - chicken\n  - asia\n---\nbody\n",
-		);
+		expect(result.content).toBe("---\ntags:\n  - cookingQ\n  - chicken\n  - asia\n---\nbody\n");
 		expect(result.readBack).toEqual(["cookingQ", "chicken", "asia"]);
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});
@@ -85,11 +73,7 @@ describe("MetaEdit multi-value editing", () => {
 	test("preserves list elements that contain commas", async () => {
 		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("comma-list.md");
-		await writeLiveFile(
-			obsidian,
-			notePath,
-			"---\nauthors:\n  - Smith, John\n  - Doe, Jane\n---\nbody\n",
-		);
+		await writeLiveFile(obsidian, notePath, "---\nauthors:\n  - Smith, John\n  - Doe, Jane\n---\nbody\n");
 
 		const result = await driveNativeEdit(obsidian, notePath, {
 			mode: "All Single",
@@ -108,11 +92,7 @@ describe("MetaEdit multi-value editing", () => {
 	test("edits a list element whose value contains 'cmd' without collapsing the list", async () => {
 		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("cmd-element.md");
-		await writeLiveFile(
-			obsidian,
-			notePath,
-			"---\nscripts:\n  - cmd:build\n  - test\n---\nbody\n",
-		);
+		await writeLiveFile(obsidian, notePath, "---\nscripts:\n  - cmd:build\n  - test\n---\nbody\n");
 
 		const result = await driveNativeEdit(obsidian, notePath, {
 			mode: "All Single",
@@ -128,11 +108,7 @@ describe("MetaEdit multi-value editing", () => {
 	test("edits a literal add-command sentinel as a normal list element", async () => {
 		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("sentinel-value.md");
-		await writeLiveFile(
-			obsidian,
-			notePath,
-			"---\nscripts:\n  - cmd:addfirst\n  - keep\n---\nbody\n",
-		);
+		await writeLiveFile(obsidian, notePath, "---\nscripts:\n  - cmd:addfirst\n  - keep\n---\nbody\n");
 
 		const result = await driveNativeEdit(obsidian, notePath, {
 			mode: "All Single",
@@ -279,11 +255,7 @@ describe("MetaEdit multi-value editing", () => {
 	test("edits an inline Dataview element equal to the add-command sentinel as a normal element", async () => {
 		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("dataview-sentinel.md");
-		await writeLiveFile(
-			obsidian,
-			notePath,
-			"scripts:: metaedit:multi-value:add-first, keep\nbody\n",
-		);
+		await writeLiveFile(obsidian, notePath, "scripts:: metaedit:multi-value:add-first, keep\nbody\n");
 
 		const result = await driveLegacyListEdit(obsidian, notePath, {
 			mode: "All Multi",

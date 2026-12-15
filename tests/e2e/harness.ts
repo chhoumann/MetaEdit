@@ -79,10 +79,7 @@ export const createMetaEditE2EHarness = createPluginHarness({
 	// MetaEdit exposes its public API on the plugin instance in onload()
 	// (`this.api = new MetaEditApi(this).make()`), the most precise signal that
 	// the plugin finished loading.
-	waitUntilReady: (obsidian) =>
-		obsidian.dev.evalJson<boolean>(
-			`Boolean(app.plugins.plugins.${PLUGIN_ID}?.api)`,
-		),
+	waitUntilReady: (obsidian) => obsidian.dev.evalJson<boolean>(`Boolean(app.plugins.plugins.${PLUGIN_ID}?.api)`),
 	// styles.css is a hand-written release asset shipped alongside main.js, so the
 	// provisioned dev vault symlinks all three artifacts.
 	symlinkArtifacts: ["main.js", "manifest.json", "styles.css"],
@@ -92,9 +89,7 @@ export const createMetaEditE2EHarness = createPluginHarness({
 	// this, a stuck prompt/suggester cascades modal-count-leak assertion
 	// failures into later tests and files (#184).
 	beforeDataRestore: (obsidian) =>
-		obsidian.dev.evalJsonAsync<void>(
-			`(async () => { ${CLOSE_ALL_MODALS_JS} await closeAllModals(); })()`,
-		),
+		obsidian.dev.evalJsonAsync<void>(`(async () => { ${CLOSE_ALL_MODALS_JS} await closeAllModals(); })()`),
 });
 
 /**
@@ -103,10 +98,7 @@ export const createMetaEditE2EHarness = createPluginHarness({
  * Thin adapter over the package's `obsidian.dev.evalJsonAsync` that keeps the
  * `(obsidian, code)` call shape the test bodies use.
  */
-export function evalJsonAsync<T>(
-	obsidian: ObsidianClient,
-	code: string,
-): Promise<T> {
+export function evalJsonAsync<T>(obsidian: ObsidianClient, code: string): Promise<T> {
 	return obsidian.dev.evalJsonAsync<T>(code);
 }
 
@@ -115,11 +107,7 @@ export function evalJsonAsync<T>(
  * cache to index it - including its frontmatter when the content carries a
  * `---` block - so a test can immediately parse/edit its properties.
  */
-export async function writeLiveFile(
-	obsidian: ObsidianClient,
-	path: string,
-	content: string,
-): Promise<void> {
+export async function writeLiveFile(obsidian: ObsidianClient, path: string, content: string): Promise<void> {
 	const needsFrontmatter = content.startsWith("---");
 	await evalJsonAsync<void>(
 		obsidian,

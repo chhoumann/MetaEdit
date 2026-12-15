@@ -1,4 +1,4 @@
-import {Modal, Notice, Setting, type App, type ButtonComponent} from "obsidian";
+import { Modal, Notice, Setting, type App, type ButtonComponent } from "obsidian";
 import {
 	LOCKED_NATIVE_TYPES,
 	NATIVE_TYPE_CHOICES,
@@ -10,21 +10,21 @@ import {
 	type NativeValueSource,
 	type StandardNativePropertyType,
 } from "../../typedProperties/nativePropertyTypes";
-import {isReservedFrontmatterKey} from "../../yamlPath";
-import {NativeWidgetHost} from "../NativeWidgetHost";
-import {TypePill} from "../TypePill";
-import {GenericTextSuggester} from "../GenericPrompt/genericTextSuggester";
+import { isReservedFrontmatterKey } from "../../yamlPath";
+import { NativeWidgetHost } from "../NativeWidgetHost";
+import { TypePill } from "../TypePill";
+import { GenericTextSuggester } from "../GenericPrompt/genericTextSuggester";
 
 export type FluidPropertyCreateResult =
 	| {
-		kind: "submit";
-		key: string;
-		type: StandardNativePropertyType;
-		value: unknown;
-		valueSource: NativeValueSource;
-	}
-	| {kind: "autoProperty"; key: string}
-	| {kind: "cancel"};
+			kind: "submit";
+			key: string;
+			type: StandardNativePropertyType;
+			value: unknown;
+			valueSource: NativeValueSource;
+	  }
+	| { kind: "autoProperty"; key: string }
+	| { kind: "cancel" };
 
 export interface FluidPropertyCreateOptions {
 	sourcePath: string;
@@ -67,7 +67,7 @@ export default class FluidPropertyCreatePrompt extends Modal {
 	private lastSettledKey: string | null = null;
 	private inferredType: StandardNativePropertyType | null = null;
 
-	private result: FluidPropertyCreateResult = {kind: "cancel"};
+	private result: FluidPropertyCreateResult = { kind: "cancel" };
 	private didFinish = false;
 	private didResolve = false;
 
@@ -88,7 +88,7 @@ export default class FluidPropertyCreatePrompt extends Modal {
 		this.contentEl.addClass("metaedit-fluid-create");
 		new Setting(this.contentEl).setHeading().setName("New property");
 
-		const rowEl = this.contentEl.createDiv({cls: "metadata-property metaedit-fluid-create-row"});
+		const rowEl = this.contentEl.createDiv({ cls: "metadata-property metaedit-fluid-create-row" });
 
 		this.typePill = new TypePill({
 			app,
@@ -109,13 +109,15 @@ export default class FluidPropertyCreatePrompt extends Modal {
 		});
 		this.keyInputEl.placeholder = "Property name";
 
-		this.hostEl = rowEl.createDiv({cls: "metadata-property-value metaedit-native-property-host metaedit-fluid-create-value"});
-		this.autoPropertyNoteEl = rowEl.createDiv({cls: "metaedit-fluid-create-autoprop"});
+		this.hostEl = rowEl.createDiv({
+			cls: "metadata-property-value metaedit-native-property-host metaedit-fluid-create-value",
+		});
+		this.autoPropertyNoteEl = rowEl.createDiv({ cls: "metaedit-fluid-create-autoprop" });
 		this.autoPropertyNoteEl.hide();
 
-		this.hintEl = this.contentEl.createDiv({cls: "metaedit-fluid-create-hint"});
+		this.hintEl = this.contentEl.createDiv({ cls: "metaedit-fluid-create-hint" });
 		this.hintEl.hide();
-		this.warningEl = this.contentEl.createDiv({cls: "metaedit-fluid-create-warning"});
+		this.warningEl = this.contentEl.createDiv({ cls: "metaedit-fluid-create-warning" });
 		this.warningEl.hide();
 
 		this.host = new NativeWidgetHost({
@@ -145,26 +147,23 @@ export default class FluidPropertyCreatePrompt extends Modal {
 		this.keySuggester?.close();
 		this.keySuggester = undefined;
 		this.host.destroy();
-		if (!this.didFinish) this.result = {kind: "cancel"};
+		if (!this.didFinish) this.result = { kind: "cancel" };
 		this.resolveOnce();
 	}
 
 	private buildFooter(): void {
 		new Setting(this.contentEl)
-			.addExtraButton(button => button
-				.setIcon("info")
-				.setDisabled(true)
-				.setTooltip("⌘/Ctrl+↵ to add · ⌘/Ctrl+Y to change type"))
-			.addButton(button => {
+			.addExtraButton((button) =>
+				button.setIcon("info").setDisabled(true).setTooltip("⌘/Ctrl+↵ to add · ⌘/Ctrl+Y to change type"),
+			)
+			.addButton((button) => {
 				this.addButton = button;
 				button
 					.setButtonText("Add")
 					.setCta()
 					.onClick(() => this.commit());
 			})
-			.addButton(button => button
-				.setButtonText("Cancel")
-				.onClick(() => this.cancel()));
+			.addButton((button) => button.setButtonText("Cancel").onClick(() => this.cancel()));
 	}
 
 	private registerKeyInput(): void {
@@ -185,18 +184,22 @@ export default class FluidPropertyCreatePrompt extends Modal {
 	private registerKeyboard(): void {
 		// Universal commit + type-switch accelerators, in the capture phase so they
 		// fire regardless of which native widget owns focus.
-		this.contentEl.addEventListener("keydown", (evt) => {
-			if (evt.isComposing) return;
-			if ((evt.metaKey || evt.ctrlKey) && evt.key === "Enter") {
-				evt.preventDefault();
-				this.commit();
-				return;
-			}
-			if ((evt.metaKey || evt.ctrlKey) && (evt.key === "y" || evt.key === "Y")) {
-				evt.preventDefault();
-				this.typePill.openMenu();
-			}
-		}, true);
+		this.contentEl.addEventListener(
+			"keydown",
+			(evt) => {
+				if (evt.isComposing) return;
+				if ((evt.metaKey || evt.ctrlKey) && evt.key === "Enter") {
+					evt.preventDefault();
+					this.commit();
+					return;
+				}
+				if ((evt.metaKey || evt.ctrlKey) && (evt.key === "y" || evt.key === "Y")) {
+					evt.preventDefault();
+					this.typePill.openMenu();
+				}
+			},
+			true,
+		);
 
 		// Plain Enter commits only from a genuinely single-line value editor
 		// (number/date/datetime); in the text longtext or a chip editor Enter
@@ -304,10 +307,13 @@ export default class FluidPropertyCreatePrompt extends Modal {
 			return;
 		}
 		this.inferredType = inferred;
-		const label = NATIVE_TYPE_CHOICES.find(choice => choice.type === inferred)?.label ?? inferred;
+		const label = NATIVE_TYPE_CHOICES.find((choice) => choice.type === inferred)?.label ?? inferred;
 		this.hintEl.empty();
-		this.hintEl.createSpan({text: `Looks like a ${label.toLowerCase()}. `});
-		const acceptEl = this.hintEl.createEl("a", {cls: "metaedit-fluid-create-hint-accept", text: `Change to ${label}`});
+		this.hintEl.createSpan({ text: `Looks like a ${label.toLowerCase()}. ` });
+		const acceptEl = this.hintEl.createEl("a", {
+			cls: "metaedit-fluid-create-hint-accept",
+			text: `Change to ${label}`,
+		});
 		acceptEl.addEventListener("click", (evt) => {
 			evt.preventDefault();
 			if (this.inferredType) this.pickType(this.inferredType);
@@ -345,7 +351,7 @@ export default class FluidPropertyCreatePrompt extends Modal {
 		}
 
 		if (this.autoPropertyKey) {
-			this.finish({kind: "autoProperty", key});
+			this.finish({ kind: "autoProperty", key });
 			return;
 		}
 
@@ -359,7 +365,9 @@ export default class FluidPropertyCreatePrompt extends Modal {
 		this.host.flushFocus();
 
 		if (this.host.valueSource === "native" && this.host.didEditDom && !this.host.didReceiveChange) {
-			new Notice(`MetaEdit did not receive a value from Obsidian's native editor for '${key}'. Nothing was written.`);
+			new Notice(
+				`MetaEdit did not receive a value from Obsidian's native editor for '${key}'. Nothing was written.`,
+			);
 			return;
 		}
 
@@ -379,7 +387,7 @@ export default class FluidPropertyCreatePrompt extends Modal {
 	}
 
 	private cancel(): void {
-		this.finish({kind: "cancel"});
+		this.finish({ kind: "cancel" });
 	}
 
 	private finish(result: FluidPropertyCreateResult): void {

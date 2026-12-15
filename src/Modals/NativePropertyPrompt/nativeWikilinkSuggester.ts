@@ -1,4 +1,4 @@
-import {AbstractInputSuggest, type App, type TFile} from "obsidian";
+import { AbstractInputSuggest, type App, type TFile } from "obsidian";
 
 type LinkSuggestion = {
 	alias?: string;
@@ -24,11 +24,10 @@ export class NativeWikilinkSuggester extends AbstractInputSuggest<LinkSuggestion
 
 		const normalized = (match[1] ?? "").toLowerCase();
 		return this.readLinkSuggestions()
-			.filter(suggestion => {
+			.filter((suggestion) => {
 				const path = suggestion.path ?? suggestion.file?.basename ?? "";
 				const alias = suggestion.alias ?? "";
-				return path.toLowerCase().includes(normalized) ||
-					alias.toLowerCase().includes(normalized);
+				return path.toLowerCase().includes(normalized) || alias.toLowerCase().includes(normalized);
 			})
 			.slice(0, 50);
 	}
@@ -44,12 +43,7 @@ export class NativeWikilinkSuggester extends AbstractInputSuggest<LinkSuggestion
 
 	private acceptSuggestion(suggestion: LinkSuggestion): void {
 		if (!suggestion.file) return;
-		const link = this.app.fileManager.generateMarkdownLink(
-			suggestion.file,
-			this.sourcePath,
-			"",
-			suggestion.alias,
-		);
+		const link = this.app.fileManager.generateMarkdownLink(suggestion.file, this.sourcePath, "", suggestion.alias);
 		this.setValue(link);
 		this.inputEl.focus();
 		this.inputEl.trigger("input");
@@ -61,6 +55,6 @@ export class NativeWikilinkSuggester extends AbstractInputSuggest<LinkSuggestion
 			getLinkSuggestions?: () => LinkSuggestion[];
 		};
 		const suggestions = metadataCache.getLinkSuggestions?.() ?? [];
-		return suggestions.filter(suggestion => suggestion.file);
+		return suggestions.filter((suggestion) => suggestion.file);
 	}
 }

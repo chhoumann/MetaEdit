@@ -1,4 +1,4 @@
-import {mount, unmount, type Component} from "svelte";
+import { mount, unmount, type Component } from "svelte";
 
 export type MountedSvelteComponent = Record<string, unknown>;
 
@@ -7,7 +7,7 @@ export function mountSvelteComponent<Props extends Record<string, any>>(
 	target: HTMLElement,
 	props: NoInfer<Props>,
 ): MountedSvelteComponent {
-	return mount(component, {target, props}) as MountedSvelteComponent;
+	return mount(component, { target, props }) as MountedSvelteComponent;
 }
 
 export function unmountSvelteComponent(component: MountedSvelteComponent | null | undefined): void {
