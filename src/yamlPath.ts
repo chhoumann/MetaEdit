@@ -155,7 +155,7 @@ export function isYamlParentContainerValue(value: unknown): boolean {
 }
 
 function readPathPart(part: string, originalPath: string, segments: YamlPath): void {
-	const keyMatch = part.match(/^([^\[\]]+)/);
+	const keyMatch = part.match(/^([^[\]]+)/);
 	if (!keyMatch) throw new YamlPathError(`Invalid YAML path '${originalPath}'. Bracket paths must follow a property name.`);
 
 	segments.push(keyMatch[1]);

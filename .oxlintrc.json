@@ -1,0 +1,59 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"ignorePatterns": [
+		"website/**",
+		".obsidian-e2e-*/**",
+		"main.js",
+		"**/*.js.map",
+		"**/*.svelte",
+		"audit/**",
+		"scripts/mobile/**"
+	],
+	"jsPlugins": ["svelte-policy/oxlint"],
+	"rules": {
+		"typescript/consistent-type-imports": [
+			"warn",
+			{
+				"fixStyle": "inline-type-imports"
+			}
+		],
+		"no-unused-vars": [
+			"warn",
+			{
+				"argsIgnorePattern": "^_",
+				"varsIgnorePattern": "^_"
+			}
+		],
+		"prefer-const": "warn"
+	},
+	"overrides": [
+		{
+			"files": ["src/**/*.{ts,mts,cts,js}"],
+			"excludeFiles": ["src/**/*.{test,spec}.{ts,mts,cts,js}", "src/tests/**"],
+			"rules": {
+				"no-console": [
+					"error",
+					{
+						"allow": ["debug", "warn", "error"]
+					}
+				],
+				"no-restricted-globals": [
+					"error",
+					"setTimeout",
+					"setInterval",
+					"clearTimeout",
+					"clearInterval",
+					"requestAnimationFrame",
+					"document",
+					"global",
+					"globalThis"
+				],
+				"svelte-policy/restricted-syntax": "error",
+				"svelte-policy/no-svelte-internal": "error",
+				"svelte-policy/runes-only": "error",
+				"svelte-policy/no-svelte-store": "error",
+				"svelte-policy/no-inspect": "error"
+			}
+		}
+	]
+}

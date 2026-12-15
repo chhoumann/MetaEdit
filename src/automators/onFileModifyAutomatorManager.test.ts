@@ -8,7 +8,7 @@ import type {IOnFileModifyAutomator} from "./onFileModifyAutomators/IOnFileModif
 
 const resetLoggers = () => {
     (log.constructor as unknown as {loggers: unknown[]}).loggers = [];
-    Notice.messages = [];
+    Notice.reset();
 };
 
 const automator = (type: OnModifyAutomatorType) => ({type, onFileModify: async () => {}}) as unknown as IOnFileModifyAutomator;

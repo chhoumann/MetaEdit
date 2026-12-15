@@ -1,6 +1,6 @@
 <script lang="ts">
     import {untrack} from "svelte";
-    import {setIcon} from "obsidian";
+    import {icon} from "../icon";
     import type {AutoProperty, AutoPropertyType} from "../../Types/autoProperty";
     import {
         cloneAutoProperty,
@@ -31,16 +31,6 @@
     let autoProperties = $state<EditableAutoProperty[]>(
         untrack(() => createEditableAutoProperties(initialAutoProperties)),
     );
-
-    // Svelte action: render a lucide icon into an element via Obsidian's setIcon.
-    function icon(node: HTMLElement, name: string) {
-        const render = (n: string) => {
-            node.textContent = "";
-            setIcon(node, n);
-        };
-        render(name);
-        return {update: render};
-    }
 
     function indexes<T>(values: T[]): number[] {
         return values.map((_, i) => i);
@@ -182,7 +172,7 @@
                     aria-label="Remove this auto property"
                     onclick={() => removeProperty(entry, propertyIndex)}
                 >
-                    <span use:icon={"trash-2"}></span>
+                    <span {@attach icon("trash-2")}></span>
                 </button>
             </div>
 
@@ -212,12 +202,12 @@
                             aria-label="Remove value"
                             onclick={() => removeChoice(entry, propertyIndex, i)}
                         >
-                            <span use:icon={"x"}></span>
+                            <span {@attach icon("x")}></span>
                         </button>
                     </div>
                 {/each}
                 <button class="metaedit-ap-add-value" onclick={() => addChoice(entry, propertyIndex)}>
-                    <span use:icon={"plus"}></span>
+                    <span {@attach icon("plus")}></span>
                     Add value
                 </button>
             </div>

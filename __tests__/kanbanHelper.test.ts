@@ -15,12 +15,12 @@ const resetRegisteredLoggers = () => {
 
 beforeEach(() => {
   resetRegisteredLoggers();
-  Notice.messages = [];
+  Notice.reset();
 });
 
 afterEach(() => {
   resetRegisteredLoggers();
-  Notice.messages = [];
+  Notice.reset();
 });
 
 type MockApp = {
@@ -30,7 +30,7 @@ type MockApp = {
   };
   vault: {
     getMarkdownFiles: MockFn;
-    getAbstractFileByPath: MockFn;
+    getFileByPath: MockFn;
     cachedRead: MockFn;
   };
 };
@@ -55,7 +55,7 @@ const createApp = (): MockApp => ({
   },
   vault: {
     getMarkdownFiles: vi.fn(),
-    getAbstractFileByPath: vi.fn(),
+    getFileByPath: vi.fn(),
     cachedRead: vi.fn(),
   },
 });
@@ -136,7 +136,7 @@ function setupBoard(board: string, notes: Record<string, NoteSpec>, boardName = 
     return noteFiles[basename] ?? null;
   });
   app.vault.getMarkdownFiles.mockReturnValue(Object.values(noteFiles));
-  app.vault.getAbstractFileByPath.mockImplementation(
+  app.vault.getFileByPath.mockImplementation(
     (p: string) => Object.values(noteFiles).find((f) => f.path === p) ?? null
   );
   plugin.controller.getPropertiesInFile.mockImplementation(async (file: TFile) => {
@@ -186,7 +186,7 @@ describe("KanbanHelper link resolution", () => {
     // path identifies exactly one file, so the direct lookup is unambiguous.
     const targetFile = createTFile("Folder/Note.md");
     app.metadataCache.getFirstLinkpathDest.mockReturnValue(null);
-    app.vault.getAbstractFileByPath.mockImplementation((path: string) => {
+    app.vault.getFileByPath.mockImplementation((path: string) => {
       return path === "Folder/Note.md" ? targetFile : null;
     });
 
@@ -194,13 +194,13 @@ describe("KanbanHelper link resolution", () => {
     const resolved = (helper as any).resolveLinkFile(link, "Board.md");
 
     expect(resolved).toBe(targetFile);
-    expect(app.vault.getAbstractFileByPath).toHaveBeenCalledWith("Folder/Note.md");
+    expect(app.vault.getFileByPath).toHaveBeenCalledWith("Folder/Note.md");
   });
 
   it("does not resolve a bare link via the vault-root path (defers to the unique-basename guard)", () => {
     // The wrong-file-write class the deepsec finding (other-wrong-file-write) describes
     // is wider than the basename fallback: direct path resolution would turn a bare
-    // [[Note]] into getAbstractFileByPath("Note.md") and pick the ROOT note even when
+    // [[Note]] into getFileByPath("Note.md") and pick the ROOT note even when
     // the board displays a folder-local same-named note. A bare link must never resolve
     // by that root guess, so when several "Note" notes exist the helper bails.
     const app = createApp();
@@ -211,7 +211,7 @@ describe("KanbanHelper link resolution", () => {
     const folderNote = createTFile("Areas/Note.md");
     app.metadataCache.getFirstLinkpathDest.mockReturnValue(null);
     // The real vault WOULD return the root file here; the fix must not act on it.
-    app.vault.getAbstractFileByPath.mockImplementation((path: string) =>
+    app.vault.getFileByPath.mockImplementation((path: string) =>
       path === "Note.md" ? rootNote : null
     );
     app.vault.getMarkdownFiles.mockReturnValue([rootNote, folderNote]);
@@ -229,7 +229,7 @@ describe("KanbanHelper link resolution", () => {
 
     const targetFile = createTFile("Folder/Note.md");
     app.metadataCache.getFirstLinkpathDest.mockReturnValue(null);
-    app.vault.getAbstractFileByPath.mockReturnValue(null);
+    app.vault.getFileByPath.mockReturnValue(null);
     app.vault.getMarkdownFiles.mockReturnValue([targetFile]);
 
     const link = {link: "Note", original: "[[Note]]"};
@@ -246,7 +246,7 @@ describe("KanbanHelper link resolution", () => {
     const noteA = createTFile("Areas/Note.md");
     const noteB = createTFile("Archive/Note.md");
     app.metadataCache.getFirstLinkpathDest.mockReturnValue(null);
-    app.vault.getAbstractFileByPath.mockReturnValue(null);
+    app.vault.getFileByPath.mockReturnValue(null);
     app.vault.getMarkdownFiles.mockReturnValue([noteA, noteB]);
 
     const link = {link: "Note", original: "[[Note]]"};
@@ -263,7 +263,7 @@ describe("KanbanHelper link resolution", () => {
 
     const unrelatedFile = createTFile("Other/Note.md");
     app.metadataCache.getFirstLinkpathDest.mockReturnValue(null);
-    app.vault.getAbstractFileByPath.mockReturnValue(null);
+    app.vault.getFileByPath.mockReturnValue(null);
     app.vault.getMarkdownFiles.mockReturnValue([unrelatedFile]);
 
     const link = {link: "Missing/Note", original: "[[Missing/Note]]"};
@@ -538,7 +538,7 @@ describe("KanbanHelper updates linked file properties", () => {
     app.vault.cachedRead.mockResolvedValue(board);
     app.metadataCache.getFirstLinkpathDest.mockReturnValue(null);
     // The real vault returns the root note for "Task.md"; the fix must not act on it.
-    app.vault.getAbstractFileByPath.mockImplementation((p: string) => (p === "Task.md" ? rootTask : null));
+    app.vault.getFileByPath.mockImplementation((p: string) => (p === "Task.md" ? rootTask : null));
     app.vault.getMarkdownFiles.mockReturnValue([rootTask, archiveTask]);
     plugin.controller.getPropertiesInFile.mockResolvedValue([{key: "status", content: "Backlog", type: "YAML"}]);
 
@@ -560,7 +560,7 @@ describe("KanbanHelper updates linked file properties", () => {
     app.metadataCache.getFileCache.mockReturnValue(buildBoardCache(board));
     app.vault.cachedRead.mockResolvedValue(board);
     app.metadataCache.getFirstLinkpathDest.mockReturnValue(null);
-    app.vault.getAbstractFileByPath.mockReturnValue(null);
+    app.vault.getFileByPath.mockReturnValue(null);
     app.vault.getMarkdownFiles.mockReturnValue([note]);
     plugin.controller.getPropertiesInFile.mockResolvedValue([{key: "status", content: "Backlog", type: "YAML"}]);
 

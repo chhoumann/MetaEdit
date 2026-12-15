@@ -1,0 +1,50 @@
+{
+	"rules": {
+		"runes-only": "error",
+		"no-svelte-store": "error",
+		"no-inspect": "error",
+		"no-at-debug-tags": "error"
+	},
+	"restrictedSyntax": [
+		{
+			"selector": "CallExpression > MemberExpression.callee[object.name='activeWindow'][property.name=/^(setTimeout|setInterval|clearTimeout|clearInterval|requestAnimationFrame)$/]",
+			"message": "Use 'window' for timers, not 'activeWindow' (obsidianmd/prefer-window-timers)."
+		},
+		{
+			"selector": "AssignmentExpression[right.type='Literal'][left.object.property.name='style']",
+			"message": "Avoid static inline styles; use CSS classes, or setCssProps with CSS variables (obsidianmd/no-static-styles-assignment)."
+		},
+		{
+			"selector": "CallExpression[callee.property.name='setProperty'][callee.object.property.name='style'][arguments.1.type='Literal']",
+			"message": "Avoid static inline styles; use CSS classes, or setCssProps with CSS variables (obsidianmd/no-static-styles-assignment)."
+		},
+		{
+			"selector": "CallExpression[callee.property.name='setAttribute'][arguments.0.value='style'][arguments.1.type='Literal']",
+			"message": "Avoid static inline styles; use CSS classes, or setCssProps with CSS variables (obsidianmd/no-static-styles-assignment)."
+		},
+		{
+			"selector": "CallExpression[callee.property.name=/^setCss(Props|Styles)$/] > ObjectExpression > Property > Literal.key[value=/^(?!--)/]",
+			"message": "Avoid static inline styles; use CSS classes, or setCssProps with CSS variables (obsidianmd/no-static-styles-assignment)."
+		},
+		{
+			"selector": "MethodDefinition[key.name='onunload'] > FunctionExpression > BlockStatement > ExpressionStatement > CallExpression[callee.property.name='detachLeavesOfType']",
+			"message": "Don't detach leaves in onunload (obsidianmd/detach-leaves)."
+		},
+		{
+			"selector": "ClassDeclaration[superClass.name='PluginSettingTab'] CallExpression[callee.property.name='createEl'][arguments.0.value=/^h[1-6]$/]",
+			"message": "Use new Setting(containerEl).setName(...).setHeading() instead of HTML headings (obsidianmd/settings-tab/no-manual-html-headings)."
+		},
+		{
+			"selector": "ClassDeclaration[superClass.name='PluginSettingTab'] CallExpression[callee.property.name='setHeading'] > MemberExpression > CallExpression[callee.property.name='setName'] > Literal.arguments[value=/settings|options|MetaEdit/i]",
+			"message": "Don't put 'settings', 'options', or the plugin name in settings headings (obsidianmd/settings-tab/no-problematic-settings-headings)."
+		},
+		{
+			"selector": "ClassDeclaration[superClass.name='PluginSettingTab'] CallExpression[callee.property.name='setName'][callee.object.callee.property.name='setHeading'] > Literal.arguments[value=/settings|options|MetaEdit/i]",
+			"message": "Don't put 'settings', 'options', or the plugin name in settings headings (obsidianmd/settings-tab/no-problematic-settings-headings)."
+		},
+		{
+			"selector": "CallExpression[callee.property.name='addCommand'] > ObjectExpression > Property[key.name='name'] > Literal.value[value=/MetaEdit/i]",
+			"message": "Obsidian already prefixes command names with the plugin name (obsidianmd/commands/no-plugin-name-in-command-name)."
+		}
+	]
+}

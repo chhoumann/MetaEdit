@@ -71,7 +71,7 @@ export const createMetaEditE2EHarness = createPluginHarness({
 	reload: {
 		// Plugin-ready sentinel: a command MetaEdit always registers in onload()
 		// (`metaEditRun`). The dev-only `reloadMetaEdit` command is stripped from
-		// production bundles (START.DEVCMD/END.DEVCMD), so it must not be used here.
+		// production bundles, so it must not be used here.
 		readyCommandId: `${PLUGIN_ID}:metaEditRun`,
 		timeoutMs: 30_000,
 		intervalMs: WAIT_OPTS.intervalMs,

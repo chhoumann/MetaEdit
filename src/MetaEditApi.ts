@@ -57,19 +57,8 @@ export class MetaEditApi {
     }
 
     private getFileFromTFileOrPath(file: TFile | string) {
-        let targetFile: TFile;
-
-        if (file instanceof TFile)
-            targetFile = file;
-
-        if (typeof file === "string") {
-            const abstractFile = this.plugin.app.vault.getAbstractFileByPath(file);
-            if (abstractFile instanceof TFile) {
-                targetFile = abstractFile;
-            }
-        }
-
-        return targetFile;
+        if (typeof file === "string") return this.plugin.app.vault.getFileByPath(file);
+        if (file instanceof TFile) return file;
     }
 
     private getGetPropertyValueFunction(): (propertyName: string, file: (TFile | string)) => Promise<any> {

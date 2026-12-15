@@ -20,6 +20,8 @@ import {KanbanHelper} from "./automators/onFileModifyAutomators/kanbanHelper";
 import {ProgressPropertyHelper} from "./automators/onFileModifyAutomators/progressPropertyHelper";
 import {OnModifyAutomatorType} from "./automators/onFileModifyAutomators/onModifyAutomatorType";
 
+declare const __DEV__: boolean;
+
 export default class MetaEdit extends Plugin {
     public settings: MetaEditSettings;
     public linkMenu: LinkMenu;
@@ -43,16 +45,16 @@ export default class MetaEdit extends Plugin {
 
         await this.loadSettings();
 
-        /*START.DEVCMD*/
-        this.addCommand({
-            id: 'reloadMetaEdit',
-            name: 'Reload (dev)',
-            callback: () => { // @ts-expect-error - for this.app.plugins
-                const id: string = this.manifest.id, plugins = this.app.plugins;
-                plugins.disablePlugin(id).then(() => plugins.enablePlugin(id));
-            },
-        });
-        /*END.DEVCMD*/
+        if (__DEV__) {
+            this.addCommand({
+                id: 'reloadMetaEdit',
+                name: 'Reload (dev)',
+                callback: () => { // @ts-expect-error - for this.app.plugins
+                    const id: string = this.manifest.id, plugins = this.app.plugins;
+                    plugins.disablePlugin(id).then(() => plugins.enablePlugin(id));
+                },
+            });
+        }
 
         this.addCommand({
             id: 'metaEditRun',

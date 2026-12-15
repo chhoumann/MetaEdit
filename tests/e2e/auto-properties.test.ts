@@ -135,6 +135,9 @@ describe("Auto Properties value prompt", () => {
 					".metaedit-ap-prompt-row",
 					(el) => el.textContent.includes("Save") && el.textContent.includes("blocked"),
 				);
+				if (modal.querySelectorAll(".metaedit-ap-prompt-row-icon svg").length !== 2) {
+					throw new Error("Expected icons for both Use and Save");
+				}
 				save.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 			`,
 		});

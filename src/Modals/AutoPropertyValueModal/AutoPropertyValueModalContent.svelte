@@ -1,6 +1,6 @@
 <script lang="ts">
     import {untrack} from "svelte";
-    import {setIcon} from "obsidian";
+    import {icon} from "../icon";
     import type {AutoProperty} from "../../Types/autoProperty";
     import {multiSelectOptions, normalizeChoices, toValueArray} from "../../autoProperties";
 
@@ -32,13 +32,6 @@
     let inputEl = $state<HTMLInputElement>();
     let query = $state("");
     let highlight = $state(0);
-
-    // Svelte action for a lucide icon via Obsidian's setIcon.
-    function icon(node: HTMLElement, name: string) {
-        node.textContent = "";
-        setIcon(node, name);
-        return {};
-    }
 
     // --- Single mode ---------------------------------------------------------
     let trimmedQuery = $derived(query.trim());
@@ -193,9 +186,9 @@
                     onmouseenter={() => (highlight = i)}
                 >
                     {#if item.kind === "save"}
-                        <span class="metaedit-ap-prompt-row-icon" use:icon={"plus"}></span>
+                        <span class="metaedit-ap-prompt-row-icon" {@attach icon("plus")}></span>
                     {:else if item.kind === "use"}
-                        <span class="metaedit-ap-prompt-row-icon" use:icon={"corner-down-left"}></span>
+                        <span class="metaedit-ap-prompt-row-icon" {@attach icon("corner-down-left")}></span>
                     {/if}
                     <span class="metaedit-ap-prompt-row-label">{item.label}</span>
                 </button>

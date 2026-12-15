@@ -338,6 +338,11 @@ describe("MetaEdit settings tab", () => {
 				await plugin.api.setAutoProperties([{ name: "status", choices: ["todo", "external"], type: "Single" }]);
 				const afterExternal = plugin.settings.AutoProperties.properties[0].choices.slice();
 
+				for (const selector of [".metaedit-ap-header button", ".metaedit-ap-choice button", ".metaedit-ap-add-value"]) {
+					const button = item.querySelector(selector);
+					if (button.querySelectorAll("svg").length !== 1) throw new Error("Missing or duplicate icon on " + selector);
+				}
+
 				const desc = item.querySelector(".metaedit-ap-description");
 				desc.value = "tab edit";
 				desc.dispatchEvent(new Event("input", { bubbles: true }));

@@ -182,14 +182,14 @@ export class KanbanHelper extends OnFileModifyAutomator {
 
     // Direct path resolution is only safe for links that already name a folder path:
     // an explicit path identifies at most one file. A bare (folder-less) link must NOT
-    // be resolved here, because getAbstractFileByPath would guess the vault-root note of
+    // be resolved here, because getFileByPath would guess the vault-root note of
     // that name - silently picking the root note even when Obsidian would link a
     // folder-local same-named note, and bypassing the strict ambiguity guard in
     // resolveByBasenameCandidates. Bare links fall through to that guard instead.
     private resolveByPathCandidates(candidates: string[]): TFile | null {
         for (const candidate of candidates) {
             if (!candidate.includes("/")) continue;
-            const file = this.app.vault.getAbstractFileByPath(this.ensureMarkdownExtension(candidate));
+            const file = this.app.vault.getFileByPath(this.ensureMarkdownExtension(candidate));
             const markdownFile = abstractFileToMarkdownTFile(file);
             if (markdownFile) return markdownFile;
         }
