@@ -10,7 +10,7 @@
 		"audit/**",
 		"scripts/mobile/**"
 	],
-	"jsPlugins": ["svelte-policy/oxlint"],
+	"jsPlugins": ["svelte-policy/oxlint", "obsidian-policy/oxlint"],
 	"rules": {
 		"typescript/consistent-type-imports": [
 			"warn",
@@ -38,18 +38,22 @@
 						"allow": ["debug", "warn", "error"]
 					}
 				],
-				"no-restricted-globals": [
+				"no-restricted-properties": [
 					"error",
-					"setTimeout",
-					"setInterval",
-					"clearTimeout",
-					"clearInterval",
-					"requestAnimationFrame",
-					"document",
-					"global",
-					"globalThis"
+					{
+						"object": "activeWindow",
+						"property": "requestAnimationFrame",
+						"message": "Use window.requestAnimationFrame() instead."
+					}
 				],
-				"svelte-policy/restricted-syntax": "error",
+				"obsidianmd/commands/no-plugin-name-in-command-name": "error",
+				"obsidianmd/detach-leaves": "error",
+				"obsidianmd/no-global-this": "error",
+				"obsidianmd/no-static-styles-assignment": "error",
+				"obsidianmd/prefer-active-doc": "error",
+				"obsidianmd/prefer-window-timers": "error",
+				"obsidianmd/settings-tab/no-problematic-settings-headings": "error",
+				"obsidianmd/settings-tab/no-manual-html-headings": "error",
 				"svelte-policy/no-svelte-internal": "error",
 				"svelte-policy/runes-only": "error",
 				"svelte-policy/no-svelte-store": "error",
