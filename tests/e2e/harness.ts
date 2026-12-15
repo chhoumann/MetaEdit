@@ -132,11 +132,12 @@ export async function writeLiveFile(obsidian: ObsidianClient, path: string, cont
 			await app.vault.create(path, content);
 			for (let i = 0; i < 40; i++) {
 				const cache = app.metadataCache.getFileCache(app.vault.getAbstractFileByPath(path));
-				if (cache && (!${needsFrontmatter} || cache.frontmatter)) break;
+				if (cache && (!${needsFrontmatter} || cache.frontmatter)) return;
 				const {promise, resolve} = Promise.withResolvers();
 				setTimeout(resolve, 50);
 				await promise;
 			}
+			throw new Error("Metadata cache did not index " + path);
 		})()
 		`,
 	);

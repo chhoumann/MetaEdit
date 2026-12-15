@@ -71,13 +71,22 @@ jobs:
               run: pnpm run lint
 
     e2e:
-        name: E2E (Obsidian)
+        name: E2E (Obsidian ${{ matrix.version }})
         runs-on: ubuntu-latest
         timeout-minutes: 20
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    # Minimum supported app version (manifest.json).
+                    - version: "1.13.4"
+                      sha256: ebac249f949b6894819fbb4bc5657ec8892f006cefed955d34a6c1ffe262f16b
+                    # Stable release, pinned like a dependency.
+                    - version: "1.15.1"
+                      sha256: 09074f0635ecf366307d808d0fec06c01a87a0bcc66da6d34126ceece0eb8519
         env:
-            # Pinned like a dependency: bump deliberately, at least seven days after release.
-            OBSIDIAN_VERSION: 1.14.4
-            OBSIDIAN_SHA256: e70b7cd63787e7f798a84fec453f5c446b91877bd3f612e8fb98e9b76cc81120
+            OBSIDIAN_VERSION: ${{ matrix.version }}
+            OBSIDIAN_SHA256: ${{ matrix.sha256 }}
         steps:
             - name: Harden Runner
               uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
@@ -122,7 +131,7 @@ jobs:
               if: failure()
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
-                  name: e2e-failure-artifacts
+                  name: e2e-failure-artifacts-${{ matrix.version }}
                   path: |
                       .obsidian-e2e-artifacts/
                       /tmp/metaedit-obsidian-e2e/*/obsidian.log
