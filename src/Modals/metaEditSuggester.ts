@@ -22,7 +22,7 @@ export default class MetaEditSuggester extends FuzzySuggestModal<Property> {
 	private readonly data: Property[];
 	private readonly options: Property[];
 	private controller: MetaController;
-	private suggestValues: string[];
+	private readonly suggestValues: string[];
 	// Every property key actually present in the file, BEFORE the ignored/parent
 	// filtering used for the list. Used to keep already-present keys out of the
 	// "new property" name suggestions, even ones hidden by IgnoredProperties.
@@ -43,7 +43,7 @@ export default class MetaEditSuggester extends FuzzySuggestModal<Property> {
 		this.controller = controller;
 		this.options = MAIN_SUGGESTER_OPTIONS;
 
-		this.setSuggestValues();
+		this.suggestValues = this.getSuggestValues();
 
 		this.setInstructions([{ command: "#tag", purpose: "rename in this note · vault-wide: Tag pane" }]);
 	}
@@ -99,7 +99,7 @@ export default class MetaEditSuggester extends FuzzySuggestModal<Property> {
 
 		if (item.type === MetaType.Option && item.key === newDataView) {
 			const newProperty = await this.controller.createNewProperty(this.suggestValues);
-			if (!newProperty) return null;
+			if (!newProperty) return;
 
 			const { propName, propValue } = newProperty;
 			await this.controller.appendDataviewField(propName, propValue, this.file);
@@ -173,7 +173,7 @@ export default class MetaEditSuggester extends FuzzySuggestModal<Property> {
 		return isYamlParentContainerValue(property.content);
 	}
 
-	private setSuggestValues() {
+	private getSuggestValues() {
 		// Exclude every key already in the file (not just the visible rows), so an
 		// ignored-but-present property is never offered as a "new" name and then
 		// rejected with the "already has property" Notice.
@@ -189,6 +189,6 @@ export default class MetaEditSuggester extends FuzzySuggestModal<Property> {
 		// prompt autocompletes known keys instead of free-typing them.
 		for (const name of getKnownPropertyNames(this.app)) names.add(name);
 
-		this.suggestValues = [...names].filter((name) => !existing.has(name));
+		return [...names].filter((name) => !existing.has(name));
 	}
 }

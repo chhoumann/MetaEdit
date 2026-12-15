@@ -23,12 +23,12 @@ import { OnModifyAutomatorType } from "./automators/onFileModifyAutomators/onMod
 declare const __DEV__: boolean;
 
 export default class MetaEdit extends Plugin {
-	public settings: MetaEditSettings;
-	public linkMenu: LinkMenu;
-	public api: IMetaEditApi;
-	public controller: MetaController;
-	public bulkEditor: BulkMetadataEditor;
-	private automatorManager: IAutomatorManager;
+	public settings!: MetaEditSettings;
+	public readonly linkMenu = new LinkMenu(this);
+	public api!: IMetaEditApi;
+	public readonly controller = new MetaController(this.app, this);
+	public readonly bulkEditor = new BulkMetadataEditor(this.app, this);
+	private readonly automatorManager: IAutomatorManager = new OnFileModifyAutomatorManager(this);
 	// Every settings write - the settings tab, the API, and the controller's Auto
 	// Property choice persistence - runs through this one serialization point, so two
 	// concurrent writers can't lost-update a shared in-memory snapshot and two disk
@@ -40,9 +40,6 @@ export default class MetaEdit extends Plugin {
 	private settingsTab: MetaEditSettingsTab | undefined;
 
 	async onload() {
-		this.controller = new MetaController(this.app, this);
-		this.bulkEditor = new BulkMetadataEditor(this.app, this);
-
 		await this.loadSettings();
 
 		if (__DEV__) {
@@ -62,7 +59,7 @@ export default class MetaEdit extends Plugin {
 			id: "metaEditRun",
 			name: "Run",
 			callback: async () => {
-				const file: TFile = getActiveMarkdownFile(this.app);
+				const file = getActiveMarkdownFile(this.app);
 				if (!file) return;
 
 				await this.runMetaEditForFile(file);
@@ -71,7 +68,6 @@ export default class MetaEdit extends Plugin {
 
 		this.settingsTab = new MetaEditSettingsTab(this.app, this);
 		this.addSettingTab(this.settingsTab);
-		this.linkMenu = new LinkMenu(this);
 
 		if (this.settings.UIElements.enabled) {
 			this.linkMenu.registerEvent();
@@ -81,7 +77,7 @@ export default class MetaEdit extends Plugin {
 
 		log.register(new ConsoleErrorLogger()).register(new GuiLogger(this));
 
-		this.automatorManager = new OnFileModifyAutomatorManager(this).startAutomators();
+		this.automatorManager.startAutomators();
 		this.toggleAutomators();
 	}
 
@@ -102,6 +98,7 @@ export default class MetaEdit extends Plugin {
 	}
 
 	onunload() {
+		this.automatorManager.stopAutomators();
 		this.linkMenu.unregisterEvent();
 	}
 

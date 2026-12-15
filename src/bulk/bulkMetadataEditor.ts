@@ -1,4 +1,5 @@
-import { type App, type TAbstractFile, Notice, parseYaml, TFile, TFolder } from "obsidian";
+import { type App, type TAbstractFile, Notice, TFile, TFolder } from "obsidian";
+import { readFrontmatter } from "../frontmatter";
 import type MetaEdit from "../main";
 import { EditMode } from "../Types/editMode";
 import GenericPrompt from "../Modals/GenericPrompt/GenericPrompt";
@@ -18,18 +19,10 @@ import {
  * Drives the bulk "add/update a YAML property across many notes" flow shared by
  * the folder context-menu item and the multi-select (`files-menu`) item.
  *
- * Writes go through `MetaController.enqueueFrontmatterWrite`, which wraps
- * Obsidian's `app.fileManager.processFrontMatter` in the controller's per-file
- * write queue (`enqueueFileWrite`, keyed by normalized path). Routing through the
- * queue is what makes bulk safe: Obsidian only serializes processFrontMatter
- * against another processFrontMatter, so a bare bulk write could otherwise be lost
- * when it raced a controller `vault.read`+`vault.modify` whole-file edit to the
- * same note (a concurrent public-API write, or a user-invoked Edit-Meta command).
- * On the queue, bulk serializes with every other MetaEdit controller/API write to
- * that note (not arbitrary third-party vault writes MetaEdit never sees). The read,
- * the conflict decision, and the write still all happen inside a single
- * processFrontMatter callback per note, so each note's decision is made against its
- * live frontmatter rather than the lazily-updated metadata cache.
+ * Queue each processFrontMatter call with all other MetaEdit writes to the
+ * same note, including both steps of a transform. Recheck conflicts inside
+ * that callback against live YAML, since the prompt may have been open for
+ * some time.
  */
 export class BulkMetadataEditor {
 	constructor(
@@ -194,10 +187,6 @@ export class BulkMetadataEditor {
 
 		let outcome: BulkOutcome = "skipped";
 
-		// Serialize through the controller's per-file write queue so this write is
-		// never lost to a concurrent controller `vault.read`+`vault.modify` edit to
-		// the same note (see the module docstring). The decision is still made
-		// against live frontmatter inside the single processFrontMatter callback.
 		await this.plugin.controller.enqueueFrontmatterWrite(file, (frontmatter: Record<string, unknown>) => {
 			const exists = Object.prototype.hasOwnProperty.call(frontmatter, key);
 			const decision = decideBulkWrite({
@@ -239,30 +228,10 @@ export class BulkMetadataEditor {
 	private async countExisting(files: TFile[], key: string): Promise<number> {
 		let count = 0;
 		for (const file of files) {
-			const frontmatter = await this.readLiveFrontmatter(file);
+			const frontmatter = readFrontmatter(await this.app.vault.cachedRead(file));
 			if (frontmatter && Object.prototype.hasOwnProperty.call(frontmatter, key)) count += 1;
 		}
 		return count;
-	}
-
-	private async readLiveFrontmatter(file: TFile): Promise<Record<string, unknown> | null> {
-		const content = await this.app.vault.cachedRead(file);
-		const lines = content.split(/\r?\n/);
-		const firstLine = (lines[0] ?? "").replace(/^\uFEFF/, "");
-		if (!/^---\s*$/.test(firstLine)) return null;
-
-		const end = lines.findIndex((line, index) => index > 0 && /^(?:---|\.\.\.)\s*$/.test(line));
-		if (end === -1) return null;
-
-		let parsed: unknown;
-		try {
-			parsed = parseYaml(lines.slice(1, end).join("\n"));
-		} catch {
-			return null;
-		}
-		if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
-
-		return parsed as Record<string, unknown>;
 	}
 
 	/**

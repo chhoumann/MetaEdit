@@ -150,10 +150,11 @@ export default class MetaController {
 		const valueStr = Array.isArray(propValue) ? propValue.join(", ") : String(propValue);
 		const location = options.location ?? "afterLastMatch";
 
-		await this.enqueueFileWrite(file, async () => {
-			const content = await this.app.vault.read(file);
-			await this.app.vault.modify(file, this.parser.insertInlineField(content, propName, valueStr, location));
-		});
+		await this.enqueueFileWrite(file, () =>
+			this.app.vault.process(file, (content) =>
+				this.parser.insertInlineField(content, propName, valueStr, location),
+			),
+		);
 	}
 
 	public async editMetaElement(property: Property, meta: Property[], file: TFile): Promise<void> {
@@ -271,7 +272,7 @@ export default class MetaController {
 			const props = await this.progressPropHelper(properties, meta, { total, complete, incomplete });
 			await this.updateMultipleInFile(props, file);
 		} catch (e) {
-			log.logError(e);
+			log.logError(e instanceof Error ? e.message : String(e));
 		}
 	}
 
@@ -437,8 +438,7 @@ export default class MetaController {
 	private async yamlToInline(property: Property, file: TFile) {
 		const { key, content } = property;
 		const value = Array.isArray(content) ? content.join(", ") : String(content);
-		let expected: string;
-		await this.app.vault.process(file, (current) => {
+		const expected = await this.app.vault.process(file, (current) => {
 			this.assertYamlSelection(this.parser.readTransformFrontmatter(current).frontmatter, property);
 			if (this.parser.parseInlineContent(current).some((field) => field.key === key)) {
 				throw new Error("An inline field with this name already exists.");
@@ -450,7 +450,6 @@ export default class MetaController {
 			) {
 				throw new Error("This property cannot be represented as an inline field.");
 			}
-			expected = updated;
 			return updated;
 		});
 
@@ -581,7 +580,7 @@ export default class MetaController {
 
 		if (!selectedOption) return false;
 
-		let tempValue: string;
+		let tempValue: string | null;
 		const parsedSelectedIndex = selectedOption.startsWith(VALUE_SELECTION_PREFIX)
 			? Number(selectedOption.substring(VALUE_SELECTION_PREFIX.length))
 			: -1;
@@ -698,14 +697,15 @@ export default class MetaController {
 	}
 
 	public async updatePropertyInFile(property: Partial<Property>, newValue: unknown, file: TFile): Promise<void> {
-		if (!property.key) return;
+		const { key } = property;
+		if (!key) return;
 
 		// Guard the direct frontmatter key before opening the file. Deeper path
 		// segments (a nested `parent.__proto__` write) are refused by
 		// `setYamlPath` itself; this catches the top-level `frontmatter[key] = `
 		// sink. A reserved `tags`/`tag` key is impossible, so this is harmless
 		// for the tags branch.
-		if (property.type === MetaType.YAML) this.assertWritableKey(property.key);
+		if (property.type === MetaType.YAML) this.assertWritableKey(key);
 
 		await this.enqueueFileWrite(file, async () => {
 			if (property.type === MetaType.YAML) {
@@ -717,15 +717,15 @@ export default class MetaController {
 							expectedValue: property.content,
 							validateExpectedValue: true,
 						});
-					} else if (isTagsKey(property.key)) {
+					} else if (isTagsKey(key)) {
 						// Canonicalise `tags`: strip `#`, drop blanks, store a list.
 						// When the last tag is gone, remove the key (Decision E)
 						// rather than leave a dangling `tags:` / `tags: []`.
 						const tags = splitFrontmatterTags(newValue);
-						if (tags.length === 0) delete frontmatter[property.key!];
-						else frontmatter[property.key!] = tags;
+						if (tags.length === 0) delete frontmatter[key];
+						else frontmatter[key] = tags;
 					} else {
-						frontmatter[property.key!] = newValue;
+						frontmatter[key] = newValue;
 					}
 				});
 				return;
@@ -736,14 +736,10 @@ export default class MetaController {
 				return;
 			}
 
-			if (property.type !== MetaType.Dataview || !property.key) return;
-
-			const fileContent = await this.app.vault.read(file);
-			const newFileContent = this.parser.replaceInlineFieldValuesInContent(fileContent, [
-				{ key: property.key, value: String(newValue) },
-			]);
-
-			await this.app.vault.modify(file, newFileContent);
+			if (property.type !== MetaType.Dataview) return;
+			await this.app.vault.process(file, (content) =>
+				this.parser.replaceInlineFieldValuesInContent(content, [{ key, value: String(newValue) }]),
+			);
 		});
 	}
 
@@ -763,16 +759,17 @@ export default class MetaController {
 			throw new Error(`'${String(newValue)}' is not a valid tag name.`);
 		}
 
-		const content = await this.app.vault.read(file);
-		const updated = spliceTag(content, property.position, property.key ?? "", newToken);
+		await this.app.vault.process(file, (content) => {
+			const updated = spliceTag(content, property.position, property.key ?? "", newToken);
 
-		if (updated === null) {
-			throw new Error(
-				`could not locate the tag '${property.key}' to edit - the note may have changed since it was opened. Reopen and try again.`,
-			);
-		}
+			if (updated === null) {
+				throw new Error(
+					`could not locate the tag '${property.key}' to edit - the note may have changed since it was opened. Reopen and try again.`,
+				);
+			}
 
-		await this.app.vault.modify(file, updated);
+			return updated;
+		});
 	}
 
 	/**
@@ -809,8 +806,7 @@ export default class MetaController {
 		}
 
 		await this.enqueueFileWrite(file, async () => {
-			const yamlProperties = properties.filter((prop) => prop.type === MetaType.YAML && !prop.path);
-			const yamlPathProperties = properties.filter((prop) => prop.type === MetaType.YAML && prop.path);
+			const yamlProperties = properties.filter((prop) => prop.type === MetaType.YAML);
 			const tagProperties = properties.filter((prop) => prop.type === MetaType.Tag);
 			const textProperties = properties.filter((prop) => prop.type === MetaType.Dataview && prop.key);
 
@@ -821,42 +817,51 @@ export default class MetaController {
 			// keeps earlier spans valid as later ones change length; a stale span
 			// is skipped, never forced, so a batch never corrupts prose.
 			if (tagProperties.length > 0) {
-				let content = await this.app.vault.read(file);
-				for (const prop of [...tagProperties].sort(
-					(a, b) => (b.position?.start ?? 0) - (a.position?.start ?? 0),
-				)) {
-					const token = normalizeTagToken(String(prop.content));
-					if (!isValidTagToken(token)) {
-						log.logMessage(
-							`MetaEdit skipped tag '${prop.key}': '${String(prop.content)}' is not a valid tag.`,
-						);
-						continue;
+				await this.app.vault.process(file, (content) => {
+					for (const prop of tagProperties.sort(
+						(a, b) => (b.position?.start ?? 0) - (a.position?.start ?? 0),
+					)) {
+						const token = normalizeTagToken(String(prop.content));
+						if (!isValidTagToken(token)) {
+							log.logMessage(
+								`MetaEdit skipped tag '${prop.key}': '${String(prop.content)}' is not a valid tag.`,
+							);
+							continue;
+						}
+						const updated = spliceTag(content, prop.position, prop.key, token);
+						if (updated === null) {
+							log.logMessage(
+								`MetaEdit skipped tag '${prop.key}': its position no longer matches the note.`,
+							);
+							continue;
+						}
+						content = updated;
 					}
-					const updated = spliceTag(content, prop.position, prop.key, token);
-					if (updated === null) {
-						log.logMessage(`MetaEdit skipped tag '${prop.key}': its position no longer matches the note.`);
-						continue;
-					}
-					content = updated;
-				}
-				await this.app.vault.modify(file, content);
+					return content;
+				});
 			}
 
-			if (yamlProperties.length > 0 || yamlPathProperties.length > 0) {
+			if (yamlProperties.length > 0) {
 				await this.processFrontMatter(file, (frontmatter) => {
+					// Apply roots before paths that may depend on them.
 					for (const prop of yamlProperties) {
-						frontmatter[prop.key] = prop.content;
+						if (!prop.path) frontmatter[prop.key] = prop.content;
 					}
-					for (const prop of yamlPathProperties) {
-						setYamlPath(frontmatter, prop.path, prop.content, { createParents: false, createLeaf: false });
+					for (const prop of yamlProperties) {
+						if (prop.path)
+							setYamlPath(frontmatter, prop.path, prop.content, {
+								createParents: false,
+								createLeaf: false,
+							});
 					}
 				});
 			}
 
 			if (textProperties.length > 0) {
-				const content = await this.app.vault.read(file);
 				const replacements = textProperties.map((prop) => ({ key: prop.key, value: String(prop.content) }));
-				await this.app.vault.modify(file, this.parser.replaceInlineFieldValuesInContent(content, replacements));
+				await this.app.vault.process(file, (content) =>
+					this.parser.replaceInlineFieldValuesInContent(content, replacements),
+				);
 			}
 		});
 	}
@@ -950,13 +955,8 @@ export default class MetaController {
 	}
 
 	/**
-	 * Run a `processFrontMatter` mutation serialized through this file's write
-	 * queue, so it interleaves safely with every other MetaEdit write to the same
-	 * file (the inline/tag `vault.read`+`vault.modify` paths in particular, which
-	 * Obsidian does NOT serialize against a bare `processFrontMatter`). This is the
-	 * queue-aware entry point for collaborators that compute and apply a frontmatter
-	 * change in one callback - e.g. the bulk editor - rather than reimplementing the
-	 * queue.
+	 * Serialize a frontmatter mutation with all other writes to this file,
+	 * including transforms that span more than one vault operation.
 	 *
 	 * Internal: reachable via the public `plugin.controller` but NOT part of the
 	 * `IMetaEditApi` contract; treat it as a controller-internal escape hatch. The

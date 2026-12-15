@@ -3,6 +3,7 @@
 	"include": ["src/**/*.ts", "src/**/*.svelte"],
 	"exclude": ["src/**/*.test.ts", "src/tests/**"],
 	"compilerOptions": {
+		"strict": true,
 		"noEmit": true,
 		"types": ["node", "svelte"]
 	}

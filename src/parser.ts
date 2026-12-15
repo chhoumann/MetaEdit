@@ -1,5 +1,6 @@
-import type { App, CachedMetadata, FrontMatterInfo, TFile } from "obsidian";
+import type { App, CachedMetadata, TFile } from "obsidian";
 import { getFrontMatterInfo, parseYaml } from "obsidian";
+import { findFrontmatter, readFrontmatter } from "./frontmatter";
 import { MetaType } from "./Types/metaType";
 import { formatYamlPath, isPlainYamlObject, isYamlScalarLeaf, type YamlPath } from "./yamlPath";
 import type { TagPosition } from "./tagEditing";
@@ -156,17 +157,13 @@ export default class MetaEditParser {
 	public async parseFrontmatterObject(file: TFile): Promise<Record<string, unknown> | null> {
 		const fileCache = this.app.metadataCache.getFileCache(file);
 		const filecontent = await this.app.vault.cachedRead(file);
-		const parsedYaml = this.parseFrontmatterContent(filecontent);
-		if (this.isFrontmatterObject(parsedYaml)) return parsedYaml;
+		const parsedYaml = readFrontmatter(filecontent);
+		if (parsedYaml) return parsedYaml;
 
 		const frontmatter = fileCache?.frontmatter;
-		if (this.isFrontmatterObject(frontmatter)) return this.omitInternalFrontmatterPosition(frontmatter);
+		if (isPlainYamlObject(frontmatter)) return this.omitInternalFrontmatterPosition(frontmatter);
 
 		return null;
-	}
-
-	private isFrontmatterObject(value: unknown): value is Record<string, unknown> {
-		return isPlainYamlObject(value);
 	}
 
 	private omitInternalFrontmatterPosition(frontmatter: Record<string, unknown>): Record<string, unknown> {
@@ -199,7 +196,7 @@ export default class MetaEditParser {
 		// Frontmatter is only meaningful as a mapping. Malformed YAML (a bare
 		// scalar, a top-level sequence, null) must not be walked with `for..in`,
 		// which would surface array/string indices like `0:value` (#85).
-		if (!this.isFrontmatterObject(parsedYaml)) return [];
+		if (!isPlainYamlObject(parsedYaml)) return [];
 
 		const rootProperties: Property[] = [];
 		const nestedProperties: Property[] = [];
@@ -305,58 +302,15 @@ export default class MetaEditParser {
 
 	/** Transforms must agree with processFrontMatter on the header boundary and never use cached YAML. */
 	public readTransformFrontmatter(content: string): { frontmatter: Record<string, unknown>; bodyStart: number } {
-		const info = this.getFrontmatterInfo(content);
+		const native = getFrontMatterInfo(content);
+		const info = findFrontmatter(content, native);
 		if (!info) return { frontmatter: {}, bodyStart: 0 };
-		if (content.startsWith("...", info.to)) throw new Error("Change the YAML closing delimiter to --- first.");
+		if (content.startsWith("...", info.to) || native.contentStart !== info.contentStart) {
+			throw new Error("Use --- on its own line for both YAML delimiters first.");
+		}
 		const frontmatter = parseYaml(info.frontmatter) ?? {};
 		if (!isPlainYamlObject(frontmatter)) throw new Error("Expected a YAML mapping.");
 		return { frontmatter, bodyStart: info.contentStart };
-	}
-
-	private parseFrontmatterContent(content: string): unknown | null {
-		const frontmatterInfo = this.getFrontmatterInfo(content);
-		if (!frontmatterInfo?.exists) return null;
-
-		// Malformed YAML must not abort the whole note's metadata parse: treat it
-		// as non-parseable so parseFrontmatter falls back (to the cache, then to
-		// an empty result) and inline/tag parsing still runs. Mirrors the bulk
-		// preflight's BulkMetadataEditor.readLiveFrontmatter.
-		try {
-			return parseYaml(frontmatterInfo.frontmatter);
-		} catch {
-			return null;
-		}
-	}
-
-	private getFrontmatterInfo(content: string): FrontMatterInfo | null {
-		const info = getFrontMatterInfo(content);
-		const legacyDotInfo = this.getLegacyDotCloseFrontmatterInfo(content);
-		if (legacyDotInfo && (!info.exists || legacyDotInfo.contentStart < info.contentStart)) return legacyDotInfo;
-
-		if (info.exists) return info;
-
-		return null;
-	}
-
-	private getLegacyDotCloseFrontmatterInfo(content: string): FrontMatterInfo | null {
-		const lines = this.splitContentLines(content);
-		if (!/^---\s*$/.test(lines[0]?.text ?? "")) return null;
-
-		for (let i = 1; i < lines.length; i++) {
-			if (!/^\.\.\.\s*$/.test(lines[i].text)) continue;
-
-			const from = lines[0].nextStart;
-			const to = lines[i].start;
-			return {
-				exists: true,
-				frontmatter: content.slice(from, to),
-				from,
-				to,
-				contentStart: lines[i].nextStart,
-			};
-		}
-
-		return null;
 	}
 
 	private splitContentLines(content: string): ContentLine[] {
@@ -383,7 +337,7 @@ export default class MetaEditParser {
 
 	private *walkInlineContentLines(content: string): IterableIterator<InlineContentLine> {
 		const lines = this.splitContentLines(content);
-		const frontmatterInfo = this.getFrontmatterInfo(content);
+		const frontmatterInfo = findFrontmatter(content);
 		let openFences: readonly OpenFence[] = [];
 
 		for (let index = 0; index < lines.length; index++) {

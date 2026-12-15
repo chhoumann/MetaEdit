@@ -1,8 +1,8 @@
 import { type App, type TAbstractFile, TFile } from "obsidian";
 import { log } from "./logger/logManager";
 
-export function getActiveMarkdownFile(app: App): TFile {
-	const activeFile: TFile = app.workspace.getActiveFile();
+export function getActiveMarkdownFile(app: App): TFile | null {
+	const activeFile = app.workspace.getActiveFile();
 	const activeMarkdownFile = abstractFileToMarkdownTFile(activeFile);
 
 	if (!activeMarkdownFile) {
@@ -16,7 +16,7 @@ export function getActiveMarkdownFile(app: App): TFile {
 	return activeMarkdownFile;
 }
 
-export function abstractFileToMarkdownTFile(file: TAbstractFile): TFile {
+export function abstractFileToMarkdownTFile(file: TAbstractFile | null): TFile | null {
 	if (file instanceof TFile && file.extension === "md") return file;
 
 	return null;

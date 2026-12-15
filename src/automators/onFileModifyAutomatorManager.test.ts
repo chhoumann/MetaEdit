@@ -1,5 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { Notice } from "../../tests/obsidian-stub";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { TFile } from "obsidian";
+import { createTFile, Notice } from "../../tests/obsidian-stub";
 import { log } from "../logger/logManager";
 import { GuiLogger } from "../logger/guiLogger";
 import { OnFileModifyAutomatorManager } from "./onFileModifyAutomatorManager";
@@ -43,5 +44,70 @@ describe("log.logWarning", () => {
 		log.logWarning("file Board not found.");
 
 		expect(Notice.messages).toEqual(["MetaEdit: (WARNING) file Board not found."]);
+	});
+});
+
+describe("on-modify queue", () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+	});
+	afterEach(() => {
+		vi.restoreAllMocks();
+		vi.useRealTimers();
+	});
+
+	function setup() {
+		const cachedRead = vi.fn(async () => "first");
+		const app = { vault: { cachedRead }, metadataCache: { getFileCache: () => ({ frontmatter: {} }) } };
+		const manager = new OnFileModifyAutomatorManager({ app } as never);
+		const visit = vi.fn(async (_file: TFile) => {});
+		manager.attach({ type: OnModifyAutomatorType.ProgressProperties, onFileModify: visit });
+		const save = (file: TFile) => manager["onFileModify"](file);
+		return { manager, cachedRead, visit, save };
+	}
+
+	it("drains in insertion order, without moving or rescheduling a file on repeated saves", async () => {
+		const { cachedRead, visit, save } = setup();
+		const a = createTFile("a.md");
+		const b = createTFile("b.md");
+		// The test kit's debounce uses zero-delay timers. The live test measures the actual delay.
+		const schedule = vi.spyOn(globalThis, "setTimeout");
+		await save(a);
+		await save(b);
+		cachedRead.mockResolvedValue("changed");
+		await save(a);
+		expect(schedule).toHaveBeenCalledTimes(2);
+		expect(visit).not.toHaveBeenCalled();
+		await vi.runAllTimersAsync();
+		expect(visit.mock.calls).toEqual([[a], [b]]);
+
+		await save(a);
+		expect(vi.getTimerCount()).toBe(0);
+	});
+
+	it("allows a changed file to rejoin at the tail while it is being processed", async () => {
+		const { cachedRead, visit, save } = setup();
+		const a = createTFile("a.md");
+		const b = createTFile("b.md");
+		visit.mockImplementationOnce(async (file) => {
+			cachedRead.mockResolvedValue("changed");
+			await save(file);
+		});
+		await save(a);
+		await save(b);
+		await vi.runAllTimersAsync();
+		expect(visit.mock.calls).toEqual([[a], [b], [a]]);
+	});
+
+	it("cancels the timer and prevents a pending read from scheduling work after unload", async () => {
+		const { manager, visit, save } = setup();
+		await save(createTFile("a.md"));
+		expect(vi.getTimerCount()).toBe(1);
+		const reading = save(createTFile("b.md"));
+		manager.stopAutomators();
+		await reading;
+		expect(vi.getTimerCount()).toBe(0);
+		await vi.runAllTimersAsync();
+		expect(visit).not.toHaveBeenCalled();
 	});
 });

@@ -69,6 +69,11 @@ describe("MetaEditParser frontmatter parsing", () => {
 		expect(Array.isArray(props[0].content)).toBe(true);
 	});
 
+	it.each(["---  ", "\uFEFF---"])("recognizes the same padded or BOM header as bulk preflight (%j)", async (open) => {
+		const parser = createParser(null, open + "\r\nstatus: live\r\n---  \r\nBody\n");
+		await expect(parser.parseFrontmatterObject(createTFile("header.md"))).resolves.toEqual({ status: "live" });
+	});
+
 	it("reads frontmatter with CRLF line endings", async () => {
 		const file = createTFile("crlf-frontmatter.md");
 		const parser = createParser(null, "---\r\nstatus: draft\r\n---\r\nfoo:: bar\r\n");

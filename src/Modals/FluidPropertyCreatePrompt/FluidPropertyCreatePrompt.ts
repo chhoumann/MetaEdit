@@ -49,7 +49,7 @@ export default class FluidPropertyCreatePrompt extends Modal {
 	hasInitialInputFocus = false;
 
 	private readonly opts: FluidPropertyCreateOptions;
-	private resolvePromise: (result: FluidPropertyCreateResult) => void;
+	private resolvePromise!: (result: FluidPropertyCreateResult) => void;
 
 	private keyInputEl: HTMLInputElement;
 	private hostEl: HTMLElement;

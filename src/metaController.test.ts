@@ -27,6 +27,10 @@ const setup = (initial: string) => {
 		plugins: { plugins: {} },
 		vault: {
 			read: vi.fn(async () => store.content),
+			process: vi.fn(async (_file: unknown, edit: (content: string) => string) => {
+				store.content = edit(store.content);
+				return store.content;
+			}),
 			modify: vi.fn(async (_file: unknown, data: string) => {
 				store.content = data;
 			}),
@@ -41,6 +45,29 @@ const callUpdateMultiple = (controller: MetaController, props: Property[], file:
 		props,
 		file,
 	);
+
+describe("concurrent vault edits", () => {
+	it.each(["append", "inline", "tag", "batch inline", "batch tag"])(
+		"preserves external text during %s writes",
+		async (mode) => {
+			const initial = "#todo\nstatus:: open\n";
+			const { app, controller, file, store } = setup(initial);
+			// The vault has a newer revision by the time the write lock is acquired.
+			app.vault.read.mockResolvedValueOnce(initial);
+			store.content += "external text\n";
+			const tag = { key: "#todo", type: MetaType.Tag, content: "#done", position: { start: 0, end: 5 } };
+			const inline = { key: "status", type: MetaType.Dataview, content: "closed" };
+
+			if (mode === "append") await controller.appendDataviewField("status", "closed", file);
+			else if (mode === "inline") await controller.updatePropertyInFile(inline, inline.content, file);
+			else if (mode === "tag") await controller.updatePropertyInFile(tag, tag.content, file);
+			else await callUpdateMultiple(controller, [mode === "batch inline" ? inline : tag], file);
+
+			expect(store.content, "external text must survive a concurrent edit").toContain("external text\n");
+			expect(store.content).toContain(mode.endsWith("tag") ? "#done" : "status:: closed");
+		},
+	);
+});
 
 describe("MetaController.appendDataviewField", () => {
 	beforeEach(() => {
@@ -537,10 +564,10 @@ describe("MetaController reserved-key guard", () => {
 		const processFrontMatter = vi.fn(async (_file: unknown, fn: (f: Record<string, unknown>) => void) => {
 			fn(fm);
 		});
-		const vaultModify = vi.fn(async () => {});
+		const vaultProcess = vi.fn(async () => {});
 		const app = {
 			plugins: { plugins: {} },
-			vault: { read: vi.fn(async () => ""), modify: vaultModify },
+			vault: { read: vi.fn(async () => ""), process: vaultProcess },
 			fileManager: { processFrontMatter },
 		};
 		const plugin = {
@@ -550,7 +577,7 @@ describe("MetaController reserved-key guard", () => {
 			},
 		};
 		const controller = new MetaController(app as never, plugin as never);
-		return { controller, file: createTFile("note.md"), fm, processFrontMatter, vaultModify };
+		return { controller, file: createTFile("note.md"), fm, processFrontMatter, vaultProcess };
 	};
 
 	beforeEach(() => {
@@ -607,7 +634,7 @@ describe("MetaController reserved-key guard", () => {
 		];
 
 		await expect(callUpdateMultiple(ctx.controller, batch, ctx.file)).rejects.toThrow(/reserved property name/);
-		expect(ctx.vaultModify).not.toHaveBeenCalled();
+		expect(ctx.vaultProcess).not.toHaveBeenCalled();
 		expect(ctx.processFrontMatter).not.toHaveBeenCalled();
 		expect(ctx.fm).toEqual({ status: "draft" });
 	});
@@ -623,7 +650,7 @@ describe("MetaController reserved-key guard", () => {
 		];
 
 		await expect(callUpdateMultiple(ctx.controller, batch, ctx.file)).rejects.toThrow(/reserved property name/);
-		expect(ctx.vaultModify).not.toHaveBeenCalled();
+		expect(ctx.vaultProcess).not.toHaveBeenCalled();
 		expect(ctx.processFrontMatter).not.toHaveBeenCalled();
 		expect(ctx.fm).toEqual({ safe: { ok: 1 } });
 	});

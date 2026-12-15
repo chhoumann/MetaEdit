@@ -5,4 +5,5 @@ export interface IAutomatorManager {
 	attach(automator: IOnFileModifyAutomator): IAutomatorManager;
 	detach(automatorType: OnModifyAutomatorType): IAutomatorManager;
 	startAutomators(): IAutomatorManager;
+	stopAutomators(): void;
 }
