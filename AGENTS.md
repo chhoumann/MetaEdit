@@ -61,8 +61,9 @@ pnpm run test
 Tab indentation, LF endings, UTF-8 (see `.editorconfig`). Use camelCase for
 variables and functions, PascalCase for classes and Svelte components, and
 kebab-case for directories where practical. Prefer type-only imports and route
-logging through `src/logger`. Oxlint and svelte-policy share Obsidian selectors in
-`svelte-policy.json`. Keep the plugin name there in sync with `manifest.json`.
+logging through `src/logger`. Oxlint uses `obsidian-policy` for plugin source files
+and reads the plugin name from `manifest.json`. For `.svelte` components, keep
+the selectors in `svelte-policy.json` in sync with the plugin name.
 Use Svelte 5 runes in components and `.svelte.ts` or `.svelte.js` modules.
 Run `pnpm exec oxfmt --write` to format plugin sources, tests and tooling.
 

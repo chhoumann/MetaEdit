@@ -4,6 +4,7 @@
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - "obsidian-e2e@0.16.0"
+  - "obsidian-policy@0.1.0"
   - "obsidian-test-kit@0.3.0"
   - "svelte-policy@0.1.1"
 trustPolicy: no-downgrade
