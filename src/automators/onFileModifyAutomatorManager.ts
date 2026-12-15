@@ -59,7 +59,7 @@ export class OnFileModifyAutomatorManager implements IAutomatorManager {
         const metadata = await this.app.metadataCache.getFileCache(outfile);
         if (metadata?.frontmatter != null) {  // Don't try to use frontmatter if it doesn't exist.
             const keys = Object.keys(metadata.frontmatter);
-            if (keys && keys.some(key => key.toLowerCase().contains("excalidraw"))) {
+            if (keys && keys.some(key => key.toLowerCase().includes("excalidraw"))) {
                 return;
             }
 

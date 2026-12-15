@@ -79,7 +79,7 @@ describe("MetaEditParser frontmatter parsing", () => {
             {key: "status", content: "draft", type: MetaType.YAML},
         ]);
         await expect(parser.parseInlineFields(file)).resolves.toEqual([
-            {key: "foo", content: "bar", type: MetaType.Dataview},
+            {key: "foo", content: "bar", type: MetaType.Dataview, position: {start: 25, end: 34, line: 3}},
         ]);
     });
 
@@ -91,7 +91,7 @@ describe("MetaEditParser frontmatter parsing", () => {
             {key: "status", content: "draft", type: MetaType.YAML},
         ]);
         await expect(parser.parseInlineFields(file)).resolves.toEqual([
-            {key: "foo", content: "bar", type: MetaType.Dataview},
+            {key: "foo", content: "bar", type: MetaType.Dataview, position: {start: 22, end: 31, line: 3}},
         ]);
     });
 
@@ -103,8 +103,8 @@ describe("MetaEditParser frontmatter parsing", () => {
             {key: "status", content: "draft", type: MetaType.YAML},
         ]);
         await expect(parser.parseInlineFields(file)).resolves.toEqual([
-            {key: "foo", content: "bar", type: MetaType.Dataview},
-            {key: "bar", content: "baz", type: MetaType.Dataview},
+            {key: "foo", content: "bar", type: MetaType.Dataview, position: {start: 22, end: 31, line: 3}},
+            {key: "bar", content: "baz", type: MetaType.Dataview, position: {start: 36, end: 45, line: 5}},
         ]);
     });
 
@@ -286,14 +286,14 @@ describe("MetaEditParser frontmatter parsing", () => {
     it("still surfaces inline fields when the frontmatter is malformed", async () => {
         const parser = createParser(null, "---\nstatus: : :\n---\nfoo:: bar\n");
         await expect(parser.parseInlineFields(createTFile("malformed-fm.md"))).resolves.toEqual([
-            {key: "foo", content: "bar", type: MetaType.Dataview},
+            {key: "foo", content: "bar", type: MetaType.Dataview, position: {start: 20, end: 29, line: 3}},
         ]);
     });
 
     it("still surfaces inline fields when the malformed frontmatter uses CRLF", async () => {
         const parser = createParser(null, "---\r\nstatus: : :\r\n---\r\nfoo:: bar\r\n");
         await expect(parser.parseInlineFields(createTFile("malformed-crlf.md"))).resolves.toEqual([
-            {key: "foo", content: "bar", type: MetaType.Dataview},
+            {key: "foo", content: "bar", type: MetaType.Dataview, position: {start: 23, end: 32, line: 3}},
         ]);
     });
 });
@@ -307,15 +307,15 @@ describe("MetaEditParser inline field parsing", () => {
         );
 
         await expect(parser.parseInlineFields(file)).resolves.toEqual([
-            {key: "progress (%)", content: "old", type: MetaType.Dataview},
-            {key: "my-key", content: "value", type: MetaType.Dataview},
-            {key: "status", content: "complete", type: MetaType.Dataview},
+            {key: "progress (%)", content: "old", type: MetaType.Dataview, position: {start: 0, end: 18, line: 0}},
+            {key: "my-key", content: "value", type: MetaType.Dataview, position: {start: 20, end: 36, line: 1}},
+            {key: "status", content: "complete", type: MetaType.Dataview, position: {start: 38, end: 57, line: 2}},
         ]);
     });
 
     it("keeps dotted inline keys as exact Dataview keys, not YAML paths", () => {
         expect(new MetaEditParser({} as any).parseInlineContent("author.name:: inline old")).toEqual([
-            {key: "author.name", content: "inline old", type: MetaType.Dataview},
+            {key: "author.name", content: "inline old", type: MetaType.Dataview, position: {start: 0, end: 24, line: 0}},
         ]);
     });
 

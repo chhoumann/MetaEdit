@@ -12,7 +12,7 @@ export type Property = {
 	rootKey?: string,
 	isNested?: boolean,
 	isVirtual?: boolean,
-	// For MetaType.Tag only: the exact span of this body-tag occurrence, so an
+	// The exact span of a tag or inline field occurrence, so a structural
 	// edit rewrites that one token in place instead of guessing by key.
 	position?: TagPosition,
 };
@@ -253,19 +253,50 @@ export default class MetaEditParser {
      * `progress (%)` survive a read/write cycle.
      */
     public parseInlineContent(content: string): Property[] {
-        const properties: Property[] = [];
+		return Array.from(this.inlineOccurrences(content), ({line, field}) => ({
+			key: field.key, content: field.value, type: MetaType.Dataview,
+			position: {start: line.start + field.start, end: line.start + field.end, line: line.index},
+		}));
+	}
 
-        for (const line of this.walkInlineContentLines(content)) {
-            if (!line.readable) continue;
-            if (!line.text.includes("::")) continue;
+	private *inlineOccurrences(content: string) {
+		for (const line of this.walkInlineContentLines(content)) {
+			if (!line.readable || !line.text.includes("::")) continue;
+			for (const field of this.parseLineFields(line.text)) yield {line, field};
+		}
+	}
 
-            for (const field of this.parseLineFields(line.text)) {
-                properties.push({key: field.key, content: field.value, type: MetaType.Dataview});
-            }
-        }
+	/** Reparse the selection against the bytes being edited, including fence state. */
+	public removeInlineField(content: string, selected: Property): string | null {
+		const pos = selected.position;
+		if (!pos) return null;
+		for (const {line, field} of this.inlineOccurrences(content)) {
+			if (line.index !== pos.line || line.start + field.start !== pos.start ||
+				line.start + field.end !== pos.end || field.key !== selected.key || field.value !== selected.content) continue;
 
-        return properties;
-    }
+			const before = line.text.slice(0, field.start);
+			const after = line.text.slice(field.end);
+			if (field.end === field.valueEnd || (!before.trim() && !after.trim())) {
+				// Take the line's own newline, or the preceding one for an unterminated last line.
+				const head = content.slice(0, line.start);
+				return line.nextStart === line.end ? head.replace(/\r?\n$/, "") : head + content.slice(line.nextStart);
+			}
+
+			const joinSpace = before.endsWith(" ") && after.startsWith(" ");
+			return content.slice(0, pos.start) + content.slice(pos.end + (joinSpace ? 1 : 0));
+		}
+		return null;
+	}
+
+	/** Transforms must agree with processFrontMatter on the header boundary and never use cached YAML. */
+	public readTransformFrontmatter(content: string): {frontmatter: Record<string, unknown>, bodyStart: number} {
+		const info = this.getFrontmatterInfo(content);
+		if (!info) return {frontmatter: {}, bodyStart: 0};
+		if (content.startsWith("...", info.to)) throw new Error("Change the YAML closing delimiter to --- first.");
+		const frontmatter = parseYaml(info.frontmatter) ?? {};
+		if (!isPlainYamlObject(frontmatter)) throw new Error("Expected a YAML mapping.");
+		return {frontmatter, bodyStart: info.contentStart};
+	}
 
     private parseFrontmatterContent(content: string): unknown | null {
         const frontmatterInfo = this.getFrontmatterInfo(content);
@@ -516,6 +547,15 @@ export default class MetaEditParser {
 
         return result + content.slice(cursor);
     }
+
+	public insertInlineField(content: string, key: string, value: string, location: InlineFieldInsertLocation): string {
+		const index = this.computeInlineInsertIndex(content, key, location);
+		const line = this.splitContentLines(content)[index];
+		const newline = content.includes("\r\n") ? "\r\n" : "\n";
+		const field = `${key}:: ${value}`;
+		if (!line) return content + newline + field;
+		return content.slice(0, line.start) + field + newline + content.slice(line.start);
+	}
 
     /**
      * Compute the line index at which to splice a new `name:: value` inline field.

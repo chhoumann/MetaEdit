@@ -8,7 +8,7 @@ import type {AutoProperty} from "../Types/autoProperty";
 import {getKnownPropertyNames} from "./GenericPrompt/valueSuggest";
 import {setPendingValueContext} from "./GenericPrompt/promptValueContext";
 import {canStructureEditProperty, filterMenuItems} from "./menuFilter";
-import {isReservedFrontmatterKey, isYamlParentContainerValue} from "../yamlPath";
+import {isYamlParentContainerValue} from "../yamlPath";
 
 const DELETE_PROPERTY_ICON = "trash-2";
 const TRANSFORM_PROPERTY_ICON = "replace";
@@ -53,7 +53,7 @@ export default class MetaEditSuggester extends FuzzySuggestModal<Property> {
     renderSuggestion(item: FuzzyMatch<Property>, el: HTMLElement) {
         super.renderSuggestion(item, el);
 
-        if (Object.values(this.options).find(v => v === item.item)) {
+        if (item.item.type === MetaType.Option) {
             el.classList.add("metaedit-suggester-command");
         } else {
             if (MetaEditSuggester.canStructureEdit(item.item)) {
@@ -85,7 +85,7 @@ export default class MetaEditSuggester extends FuzzySuggestModal<Property> {
     }
 
     async onChooseItem(item: Property, _evt: MouseEvent | KeyboardEvent): Promise<void> {
-        if (item.content === newYaml) {
+        if (item.type === MetaType.Option && item.key === newYaml) {
             // Fluid, type-aware native creation: one keyboard-first modal that
             // mounts Obsidian's own widget for the adopted/chosen type. The
             // controller owns key/type/value resolution, the reserved-key guard,
@@ -94,7 +94,7 @@ export default class MetaEditSuggester extends FuzzySuggestModal<Property> {
             return;
         }
 
-        if (item.content === newDataView) {
+        if (item.type === MetaType.Option && item.key === newDataView) {
             const newProperty = await this.controller.createNewProperty(this.suggestValues);
             if (!newProperty) return null;
 
@@ -124,6 +124,8 @@ export default class MetaEditSuggester extends FuzzySuggestModal<Property> {
             // delete never leaves the suggester stuck open over stale data.
             try {
                 await this.controller.deleteProperty(item.item, this.file);
+			} catch (error) {
+				new Notice(`MetaEdit could not delete '${item.item.key}': ${error instanceof Error ? error.message : error}`);
             } finally {
                 this.close();
             }
@@ -136,44 +138,16 @@ export default class MetaEditSuggester extends FuzzySuggestModal<Property> {
             const {item: property} = item;
             if (!MetaEditSuggester.canStructureEdit(property)) return;
 
-            // Transforming a non-YAML field INTO YAML would create a frontmatter
-            // key. Refuse a reserved key BEFORE toYaml deletes the source field,
-            // so the transform never deletes data it then cannot re-add. The
-            // reverse (YAML -> inline) is allowed: it removes the frontmatter key
-            // and is line-based, so it cannot alias object machinery.
-            if (property.type !== MetaType.YAML && isReservedFrontmatterKey(property.key)) {
-                new Notice(`MetaEdit: "${property.key}" is a reserved property name and can't be a YAML property.`);
-                this.close();
-                return;
-            }
-
-            try {
-                if (property.type === MetaType.YAML) {
-                    await this.toDataview(property);
-                } else {
-                    await this.toYaml(property);
-                }
-            } catch (error) {
-                // A transform deletes then re-adds; if the re-add fails the property
-                // is already gone, so surface it instead of letting the modal close
-                // hide the loss.
-                const reason = error instanceof Error ? error.message : String(error);
-                new Notice(`MetaEdit could not transform '${property.key}': ${reason}. It may have been removed - reopen the note to check.`);
-            } finally {
-                this.close();
-            }
-        }
-    }
-
-    private async toYaml(property: Property) {
-        await this.controller.deleteProperty(property, this.file);
-        await this.controller.addYamlProp(property.key, property.content, this.file);
-    }
-
-    private async toDataview(property: Property) {
-        await this.controller.deleteProperty(property, this.file);
-        await this.controller.appendDataviewField(property.key, property.content, this.file);
-    }
+			try {
+				await this.controller.transformProperty(property, this.file);
+			} catch (error) {
+				const reason = error instanceof Error ? error.message : String(error);
+				new Notice(`MetaEdit could not transform '${property.key}': ${reason}`);
+			} finally {
+				this.close();
+			}
+		}
+	}
 
     private createButton(el: HTMLElement, iconName: string, tooltip: string, callback: (evt: MouseEvent) => void) {
         const itemButton = el.createEl("button");

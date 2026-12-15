@@ -19,10 +19,6 @@
     margin-left: auto;
 }
 
-.metaedit-dataview-empty-header {
-    border: none;
-}
-
 .metaedit-bulk-modal-description {
     color: var(--text-muted);
     margin-top: 0;
