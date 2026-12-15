@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type TFile } from "obsidian";
-import { createTFile } from "../tests/obsidian-stub";
+import { App, createTFile } from "../tests/obsidian-stub";
 
 // The controller transitively imports Svelte-backed modals, which the node test
 // environment cannot transform. The append writer never touches them, so replace the
@@ -383,33 +383,37 @@ describe("MetaController.persistAutoPropertyChoices", () => {
 	});
 });
 
-describe("MetaController native YAML property editing", () => {
-	const setupFrontmatter = (
-		initial: Record<string, unknown> = {},
-		options: { typeManager?: Record<string, unknown> | null } = {},
-	) => {
-		const fm: Record<string, unknown> = { ...initial };
-		const processFrontMatter = vi.fn(async (_file: unknown, fn: (f: Record<string, unknown>) => void) => {
-			fn(fm);
-		});
-		const setType = vi.fn();
-		const app = {
-			plugins: { plugins: {} },
-			vault: { read: vi.fn(async () => ""), modify: vi.fn(async () => {}) },
-			fileManager: { processFrontMatter },
-			// `null` models an Obsidian build without the internal type manager.
-			metadataTypeManager: options.typeManager === null ? undefined : { setType, ...options.typeManager },
-		};
-		const plugin = {
-			settings: {
-				EditMode: { mode: EditMode.AllSingle, properties: [] as string[] },
-				AutoProperties: { enabled: false, properties: [] },
-			},
-		};
-		const controller = new MetaController(app as never, plugin as never);
-		return { controller, file: createTFile("note.md"), fm, processFrontMatter, setType };
+async function setupFrontmatter(
+	initial: Record<string, unknown> = {},
+	{ mode = EditMode.AllSingle, withoutTypeManager = false } = {},
+) {
+	const app = new App();
+	const file = createTFile("note.md");
+	await app.fileManager.processFrontMatter(file, (fm) => Object.assign(fm, initial));
+	const processFrontMatter = vi.spyOn(app.fileManager, "processFrontMatter");
+	const vaultProcess = vi.fn(async () => {});
+	app.vault.process = vaultProcess;
+	const setType = vi.fn();
+	if (!withoutTypeManager) Object.assign(app, { metadataTypeManager: { setType } });
+	const plugin = {
+		settings: {
+			EditMode: { mode, properties: [] },
+			AutoProperties: { enabled: false, properties: [] },
+		},
 	};
+	return {
+		controller: new MetaController(app as never, plugin as never),
+		file,
+		get fm() {
+			return app.metadataCache.getFileCache(file).frontmatter;
+		},
+		processFrontMatter,
+		vaultProcess,
+		setType,
+	};
+}
 
+describe("MetaController native YAML property editing", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		(NativePropertyPrompt.Prompt as ReturnType<typeof vi.fn>).mockReset();
@@ -421,7 +425,7 @@ describe("MetaController native YAML property editing", () => {
 		["false", false],
 		["null", null],
 	])("writes a submitted %s value instead of using truthiness", async (_label, submitted) => {
-		const ctx = setupFrontmatter({ status: "old" });
+		const ctx = await setupFrontmatter({ status: "old" });
 		(NativePropertyPrompt.Prompt as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
 			kind: "submit",
 			changed: true,
@@ -437,7 +441,7 @@ describe("MetaController native YAML property editing", () => {
 	});
 
 	it("does not write when the native modal reports no value change", async () => {
-		const ctx = setupFrontmatter({ status: "old" });
+		const ctx = await setupFrontmatter({ status: "old" });
 		(NativePropertyPrompt.Prompt as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
 			kind: "submit",
 			changed: false,
@@ -454,7 +458,7 @@ describe("MetaController native YAML property editing", () => {
 	});
 
 	it("refuses a stale top-level YAML write inside the processFrontMatter callback", async () => {
-		const ctx = setupFrontmatter({ status: "changed elsewhere" });
+		const ctx = await setupFrontmatter({ status: "changed elsewhere" });
 		(NativePropertyPrompt.Prompt as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
 			kind: "submit",
 			changed: true,
@@ -471,7 +475,7 @@ describe("MetaController native YAML property editing", () => {
 	});
 
 	it("keeps inline Dataview fields on the legacy editor path", async () => {
-		const ctx = setupFrontmatter({ status: "old" });
+		const ctx = await setupFrontmatter({ status: "old" });
 
 		await ctx.controller.editMetaElement({ key: "status", content: "old", type: MetaType.Dataview }, [], ctx.file);
 
@@ -479,7 +483,7 @@ describe("MetaController native YAML property editing", () => {
 	});
 
 	it("writes the reshaped value AND assigns the vault-wide type on a type-changing submit", async () => {
-		const ctx = setupFrontmatter({ status: "old" });
+		const ctx = await setupFrontmatter({ status: "old" });
 		(NativePropertyPrompt.Prompt as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
 			kind: "submit",
 			changed: true,
@@ -497,7 +501,7 @@ describe("MetaController native YAML property editing", () => {
 
 	it("still assigns the type when only the type changed and the value shape did not", async () => {
 		// e.g. text "2026-01-01" switched to Date: same scalar, new widget.
-		const ctx = setupFrontmatter({ due: "2026-01-01" });
+		const ctx = await setupFrontmatter({ due: "2026-01-01" });
 		(NativePropertyPrompt.Prompt as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
 			kind: "submit",
 			changed: false,
@@ -514,7 +518,7 @@ describe("MetaController native YAML property editing", () => {
 	});
 
 	it("does NOT assign the type when the value write is refused as stale", async () => {
-		const ctx = setupFrontmatter({ status: "changed elsewhere" });
+		const ctx = await setupFrontmatter({ status: "changed elsewhere" });
 		(NativePropertyPrompt.Prompt as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
 			kind: "submit",
 			changed: true,
@@ -531,7 +535,7 @@ describe("MetaController native YAML property editing", () => {
 	});
 
 	it("survives an Obsidian build without metadataTypeManager (value still written)", async () => {
-		const ctx = setupFrontmatter({ status: "old" }, { typeManager: null });
+		const ctx = await setupFrontmatter({ status: "old" }, { withoutTypeManager: true });
 		(NativePropertyPrompt.Prompt as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
 			kind: "submit",
 			changed: true,
@@ -557,35 +561,12 @@ describe("MetaController native YAML property editing", () => {
 describe("MetaController reserved-key guard", () => {
 	const RESERVED = ["__proto__", "constructor", "prototype"] as const;
 
-	const setupFrontmatter = (initial: Record<string, unknown> = {}) => {
-		const fm: Record<string, unknown> = { ...initial };
-		// Mirror Obsidian: the callback mutates the frontmatter object in place;
-		// if it throws, the error propagates and the note is left unchanged.
-		const processFrontMatter = vi.fn(async (_file: unknown, fn: (f: Record<string, unknown>) => void) => {
-			fn(fm);
-		});
-		const vaultProcess = vi.fn(async () => {});
-		const app = {
-			plugins: { plugins: {} },
-			vault: { read: vi.fn(async () => ""), process: vaultProcess },
-			fileManager: { processFrontMatter },
-		};
-		const plugin = {
-			settings: {
-				EditMode: { mode: EditMode.AllSingle, properties: [] as string[] },
-				AutoProperties: { enabled: false, properties: [] },
-			},
-		};
-		const controller = new MetaController(app as never, plugin as never);
-		return { controller, file: createTFile("note.md"), fm, processFrontMatter, vaultProcess };
-	};
-
 	beforeEach(() => {
 		vi.clearAllMocks();
 	});
 
 	it("addYamlProp refuses reserved keys before opening the file, and writes ordinary keys", async () => {
-		const ctx = setupFrontmatter();
+		const ctx = await setupFrontmatter();
 
 		for (const key of RESERVED) {
 			await expect(ctx.controller.addYamlProp(key, "x", ctx.file)).rejects.toThrow(/reserved property name/);
@@ -598,7 +579,7 @@ describe("MetaController reserved-key guard", () => {
 	});
 
 	it("updatePropertyInFile refuses a reserved YAML key before opening the file, and updates ordinary keys", async () => {
-		const ctx = setupFrontmatter({ status: "draft" });
+		const ctx = await setupFrontmatter({ status: "draft" });
 
 		for (const key of RESERVED) {
 			await expect(
@@ -613,7 +594,7 @@ describe("MetaController reserved-key guard", () => {
 	});
 
 	it("updateMultipleInFile refuses a batch with any reserved YAML key, atomically", async () => {
-		const ctx = setupFrontmatter({ status: "draft" });
+		const ctx = await setupFrontmatter({ status: "draft" });
 		const batch: Property[] = [
 			{ key: "status", type: MetaType.YAML, content: "done" },
 			{ key: "__proto__", type: MetaType.YAML, content: "x" },
@@ -625,7 +606,7 @@ describe("MetaController reserved-key guard", () => {
 	});
 
 	it("updateMultipleInFile leaves body (tag) edits unwritten when a reserved YAML key is in the batch", async () => {
-		const ctx = setupFrontmatter({ status: "draft" });
+		const ctx = await setupFrontmatter({ status: "draft" });
 		// A tag splice runs BEFORE the frontmatter write today, so the up-front
 		// guard must abort the whole batch before any body edit lands.
 		const batch: Property[] = [
@@ -640,7 +621,7 @@ describe("MetaController reserved-key guard", () => {
 	});
 
 	it("updateMultipleInFile refuses a reserved NESTED path segment before the tag splice (atomic)", async () => {
-		const ctx = setupFrontmatter({ safe: { ok: 1 } });
+		const ctx = await setupFrontmatter({ safe: { ok: 1 } });
 		// A nested property carries its key in `path`; `prop.key` is the dotted
 		// label, which is NOT a reserved literal. The guard must inspect the path
 		// segments, or the tag splice lands before setYamlPath throws later.
@@ -656,7 +637,7 @@ describe("MetaController reserved-key guard", () => {
 	});
 
 	it("updateMultipleInFile writes ordinary YAML keys", async () => {
-		const ctx = setupFrontmatter({ status: "draft" });
+		const ctx = await setupFrontmatter({ status: "draft" });
 
 		await callUpdateMultiple(ctx.controller, [{ key: "status", type: MetaType.YAML, content: "done" }], ctx.file);
 
@@ -664,7 +645,7 @@ describe("MetaController reserved-key guard", () => {
 	});
 
 	it("updateYamlPath/addOrUpdateYamlPath refuse a reserved path segment (the throw inside processFrontMatter leaves the note unchanged)", async () => {
-		const ctx = setupFrontmatter({ safe: { ok: 1 } });
+		const ctx = await setupFrontmatter({ safe: { ok: 1 } });
 
 		await expect(ctx.controller.updateYamlPath(["safe", "__proto__"], "x", ctx.file)).rejects.toThrow(
 			/reserved property name/,
@@ -681,32 +662,12 @@ describe("MetaController reserved-key guard", () => {
 });
 
 describe("MetaController.createNativeYamlProperty (fluid creation write path)", () => {
-	const setupFm = (initial: Record<string, unknown> = {}, mode: EditMode = EditMode.AllSingle) => {
-		const fm: Record<string, unknown> = { ...initial };
-		const processFrontMatter = vi.fn(async (_file: unknown, fn: (f: Record<string, unknown>) => void) => {
-			fn(fm);
-		});
-		const app = {
-			plugins: { plugins: {} },
-			vault: { read: vi.fn(async () => ""), modify: vi.fn(async () => {}) },
-			fileManager: { processFrontMatter },
-		};
-		const plugin = {
-			settings: {
-				EditMode: { mode, properties: [] as string[] },
-				AutoProperties: { enabled: false, properties: [] },
-			},
-		};
-		const controller = new MetaController(app as never, plugin as never);
-		return { controller, file: createTFile("note.md"), fm, processFrontMatter };
-	};
-
 	beforeEach(() => {
 		vi.clearAllMocks();
 	});
 
 	it("refuses reserved keys before opening the file", async () => {
-		const ctx = setupFm();
+		const ctx = await setupFrontmatter();
 		for (const key of ["__proto__", "constructor", "prototype"]) {
 			await expect(ctx.controller.createNativeYamlProperty(key, "x", ctx.file)).rejects.toThrow(
 				/reserved property name/,
@@ -717,7 +678,7 @@ describe("MetaController.createNativeYamlProperty (fluid creation write path)", 
 	});
 
 	it("writes the typed native value directly with NO EditMode multi-wrap, even under AllMulti (chosen type wins)", async () => {
-		const ctx = setupFm({}, EditMode.AllMulti);
+		const ctx = await setupFrontmatter({}, { mode: EditMode.AllMulti });
 
 		await ctx.controller.createNativeYamlProperty("estimate", 5, ctx.file);
 		await ctx.controller.createNativeYamlProperty("status", "in-progress", ctx.file);
@@ -729,7 +690,7 @@ describe("MetaController.createNativeYamlProperty (fluid creation write path)", 
 	});
 
 	it("writes a list value as-is and does NOT canonicalize tags, so create round-trips like native edit", async () => {
-		const ctx = setupFm();
+		const ctx = await setupFrontmatter();
 
 		await ctx.controller.createNativeYamlProperty("related", ["alpha", "beta"], ctx.file);
 		await ctx.controller.createNativeYamlProperty("tags", ["#area/next", "area/test"], ctx.file);
@@ -738,7 +699,7 @@ describe("MetaController.createNativeYamlProperty (fluid creation write path)", 
 	});
 
 	it("create-guard: refuses to clobber a key that already exists (no overwrite)", async () => {
-		const ctx = setupFm({ status: "existing" });
+		const ctx = await setupFrontmatter({ status: "existing" });
 
 		await ctx.controller.createNativeYamlProperty("status", "new", ctx.file);
 
