@@ -21,6 +21,6 @@
   },
   "devDependencies": {
     "starlight-links-validator": "^0.27.1",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.172.0"
   }
 }
