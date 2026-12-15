@@ -8,6 +8,7 @@
 	"ignorePatterns": [
 		"website/**",
 		".obsidian-e2e-*/**",
+		".release-toolkit/**",
 		"main.js",
 		"**/*.js.map",
 		"**/*.md",
