@@ -1,4 +1,4 @@
-import {Menu, setIcon, setTooltip, type App} from "obsidian";
+import { Menu, setIcon, setTooltip, type App } from "obsidian";
 import {
 	NATIVE_TYPE_CHOICES,
 	getNativeWidgetForType,
@@ -51,10 +51,10 @@ export class TypePill {
 
 	constructor(options: TypePillOptions) {
 		this.opts = options;
-		this.buttonEl = options.parentEl.createEl("button", {cls: "metaedit-type-pill"});
+		this.buttonEl = options.parentEl.createEl("button", { cls: "metaedit-type-pill" });
 		this.buttonEl.type = "button";
-		this.iconEl = this.buttonEl.createSpan({cls: "metaedit-type-pill-icon"});
-		this.labelEl = this.buttonEl.createSpan({cls: "metaedit-type-pill-label"});
+		this.iconEl = this.buttonEl.createSpan({ cls: "metaedit-type-pill-icon" });
+		this.labelEl = this.buttonEl.createSpan({ cls: "metaedit-type-pill-label" });
 		this.buttonEl.addEventListener("click", () => this.openMenu());
 	}
 
@@ -76,7 +76,7 @@ export class TypePill {
 
 		const menu = new Menu();
 		for (const choice of NATIVE_TYPE_CHOICES) {
-			menu.addItem(item => {
+			menu.addItem((item) => {
 				item.setTitle(choice.label);
 				item.setIcon(this.iconIdFor(choice.type));
 				item.setChecked(choice.type === this.type);
@@ -86,7 +86,7 @@ export class TypePill {
 		// Anchor the menu under the pill like a dropdown (deterministic position,
 		// independent of the pointer), so click and Cmd/Ctrl+Y open it the same way.
 		const rect = this.buttonEl.getBoundingClientRect();
-		menu.showAtPosition({x: rect.left, y: rect.bottom + 4});
+		menu.showAtPosition({ x: rect.left, y: rect.bottom + 4 });
 	}
 
 	public hide(): void {
@@ -98,7 +98,7 @@ export class TypePill {
 	}
 
 	private labelFor(type: StandardNativePropertyType): string {
-		const label = NATIVE_TYPE_CHOICES.find(choice => choice.type === type)?.label;
+		const label = NATIVE_TYPE_CHOICES.find((choice) => choice.type === type)?.label;
 		if (label) return label;
 		return type.length === 0 ? type : type[0].toUpperCase() + type.slice(1);
 	}

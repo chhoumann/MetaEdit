@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type TFile } from "obsidian";
-import {createTFile} from "../../tests/obsidian-stub";
+import { createTFile } from "../../tests/obsidian-stub";
 
 // MetaController and BulkMetadataEditor transitively import Svelte-backed modals
 // (and BulkOptionModal extends obsidian's Modal), which the node test environment

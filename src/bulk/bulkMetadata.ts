@@ -20,13 +20,7 @@ export type ConflictPolicy = "skip" | "overwrite" | "merge";
 export { isReservedFrontmatterKey } from "../yamlPath";
 
 /** What happened to a single note during a bulk apply. */
-export type BulkOutcome =
-	| "added"
-	| "merged"
-	| "overwritten"
-	| "skipped"
-	| "unchanged"
-	| "failed";
+export type BulkOutcome = "added" | "merged" | "overwritten" | "skipped" | "unchanged" | "failed";
 
 export type BulkDecision =
 	| { action: "write"; value: unknown; outcome: "added" | "merged" | "overwritten" }

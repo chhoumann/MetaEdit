@@ -1,10 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-	CLOSE_ALL_MODALS_JS,
-	createMetaEditE2EHarness,
-	evalJsonAsync,
-	PLUGIN_ID,
-} from "./harness";
+import { CLOSE_ALL_MODALS_JS, createMetaEditE2EHarness, evalJsonAsync, PLUGIN_ID } from "./harness";
 import type { AutoProperty } from "../../src/Types/autoProperty";
 
 const getContext = createMetaEditE2EHarness("metaedit-auto-properties");
@@ -135,6 +130,9 @@ describe("Auto Properties value prompt", () => {
 					".metaedit-ap-prompt-row",
 					(el) => el.textContent.includes("Save") && el.textContent.includes("blocked"),
 				);
+				if (modal.querySelectorAll(".metaedit-ap-prompt-row-icon svg").length !== 2) {
+					throw new Error("Expected icons for both Use and Save");
+				}
 				save.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 			`,
 		});
@@ -177,9 +175,7 @@ describe("Auto Properties value prompt", () => {
 			noteBody: "---\ntags: [work]\n---\n",
 			property: "tags",
 			editMode: "All Single",
-			autoProperties: [
-				{ name: "tags", choices: ["work", "personal", "urgent"], type: "Multi" },
-			],
+			autoProperties: [{ name: "tags", choices: ["work", "personal", "urgent"], type: "Multi" }],
 			interact: `
 				const checks = Array.from(modal.querySelectorAll(".metaedit-ap-prompt-check"));
 				const work = checks.find((c) => c.querySelector(".metaedit-ap-prompt-row-label").textContent === "work");

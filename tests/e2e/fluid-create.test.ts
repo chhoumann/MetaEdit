@@ -1,5 +1,5 @@
-import {describe, expect, test} from "vitest";
-import {CLOSE_ALL_MODALS_JS, createMetaEditE2EHarness, evalJsonAsync, PLUGIN_ID} from "./harness";
+import { describe, expect, test } from "vitest";
+import { CLOSE_ALL_MODALS_JS, createMetaEditE2EHarness, evalJsonAsync, PLUGIN_ID } from "./harness";
 
 const getContext = createMetaEditE2EHarness("fluid-create");
 
@@ -16,7 +16,7 @@ const getContext = createMetaEditE2EHarness("fluid-create");
 // emptyValueForType) is exhaustively unit-tested.
 describe("MetaEdit fluid property creation", () => {
 	test("the create modal renders the default native widget and enforces the key guards", async () => {
-		const {obsidian, sandbox} = getContext();
+		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("fluid-create-modal.md");
 		await writeLiveFile(obsidian, notePath, "---\ntaken: 1\n---\nbody\n");
 
@@ -84,11 +84,11 @@ describe("MetaEdit fluid property creation", () => {
 	// The type pill precedes the key input, so Obsidian 1.13's Modal.open() would
 	// move focus onto it after onOpen() unless the modal opts out.
 	test("the create modal opens with focus in the key input", async () => {
-		const {obsidian, sandbox} = getContext();
+		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("fluid-create-focus.md");
 		await writeLiveFile(obsidian, notePath, "---\n---\nbody\n");
 
-		const result = await evalJsonAsync<{keyInputFocused: boolean}>(
+		const result = await evalJsonAsync<{ keyInputFocused: boolean }>(
 			obsidian,
 			`
 			(async () => {
@@ -108,7 +108,7 @@ describe("MetaEdit fluid property creation", () => {
 	});
 
 	test("layout: no horizontal overflow, compact height, and the floating dropdown never covers the buttons", async () => {
-		const {obsidian, sandbox} = getContext();
+		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("fluid-create-layout.md");
 		await writeLiveFile(obsidian, notePath, "---\n---\nbody\n");
 
@@ -177,11 +177,11 @@ describe("MetaEdit fluid property creation", () => {
 	});
 
 	test("the write path: chosen native type wins over EditMode, tags stay as-is, create-guard holds", async () => {
-		const {obsidian, sandbox} = getContext();
+		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("fluid-create-writepath.md");
 		await writeLiveFile(obsidian, notePath, "---\nexisting: 1\n---\nbody\n");
 
-		const result = await evalJsonAsync<{cache: Record<string, unknown>; content: string}>(
+		const result = await evalJsonAsync<{ cache: Record<string, unknown>; content: string }>(
 			obsidian,
 			`
 			(async () => {

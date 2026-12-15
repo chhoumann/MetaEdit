@@ -1,5 +1,5 @@
-import {Modal, Notice, Setting, type App, type ButtonComponent, type TFile} from "obsidian";
-import type {Property} from "../../parser";
+import { Modal, Notice, Setting, type App, type ButtonComponent, type TFile } from "obsidian";
+import type { Property } from "../../parser";
 import {
 	LOCKED_NATIVE_TYPES,
 	canAssignVaultPropertyType,
@@ -10,9 +10,9 @@ import {
 	type NativePropertyPromptResult,
 	type StandardNativePropertyType,
 } from "../../typedProperties/nativePropertyTypes";
-import {NativeWidgetHost} from "../NativeWidgetHost";
-import {TypePill} from "../TypePill";
-import {isTagsKey} from "../../tagEditing";
+import { NativeWidgetHost } from "../NativeWidgetHost";
+import { TypePill } from "../TypePill";
+import { isTagsKey } from "../../tagEditing";
 
 // Reserved frontmatter keys whose type Obsidian fixes vault-wide; the pill shows
 // the type but never offers a switch (matching Obsidian's own Properties view).
@@ -45,7 +45,7 @@ export default class NativePropertyPrompt extends Modal {
 	// after any switch the untouched fast path is no longer trustworthy and the
 	// submit decision falls through to a value comparison instead.
 	private didSwitchType = false;
-	private result: NativePropertyPromptResult = {kind: "cancel"};
+	private result: NativePropertyPromptResult = { kind: "cancel" };
 	private didFinish = false;
 	private didResolve = false;
 	private saveButton: ButtonComponent | null = null;
@@ -66,11 +66,9 @@ export default class NativePropertyPrompt extends Modal {
 		});
 
 		this.contentEl.addClass("metaedit-native-property-prompt");
-		new Setting(this.contentEl)
-			.setHeading()
-			.setName(`Edit ${property.key}`);
+		new Setting(this.contentEl).setHeading().setName(`Edit ${property.key}`);
 
-		const rowEl = this.contentEl.createDiv({cls: "metadata-property metaedit-native-property-row"});
+		const rowEl = this.contentEl.createDiv({ cls: "metadata-property metaedit-native-property-row" });
 
 		const resolution = resolveNativeProperty(app, property);
 		// The pill exists only when a switch can COMPLETE: native widgets resolve
@@ -87,7 +85,7 @@ export default class NativePropertyPrompt extends Modal {
 			});
 		}
 
-		this.hostEl = rowEl.createDiv({cls: "metadata-property-value metaedit-native-property-host"});
+		this.hostEl = rowEl.createDiv({ cls: "metadata-property-value metaedit-native-property-host" });
 
 		this.host = new NativeWidgetHost({
 			app,
@@ -108,7 +106,7 @@ export default class NativePropertyPrompt extends Modal {
 		}
 
 		new Setting(this.contentEl)
-			.addButton(button => {
+			.addButton((button) => {
 				this.saveButton = button;
 				button
 					.setButtonText("Save")
@@ -116,10 +114,8 @@ export default class NativePropertyPrompt extends Modal {
 					.setDisabled(this.host.renderFailed)
 					.onClick(() => this.submit());
 			})
-			.addButton(button => {
-				button
-					.setButtonText("Cancel")
-					.onClick(() => this.cancel());
+			.addButton((button) => {
+				button.setButtonText("Cancel").onClick(() => this.cancel());
 			});
 
 		this.open();
@@ -134,20 +130,24 @@ export default class NativePropertyPrompt extends Modal {
 		super.onClose();
 		this.host.destroy();
 		this.hostEl.remove();
-		if (!this.didFinish) this.result = {kind: "cancel"};
+		if (!this.didFinish) this.result = { kind: "cancel" };
 		this.resolveOnce();
 	}
 
 	private registerTypeSwitchAccelerator(): void {
 		// Capture phase so the accelerator fires regardless of which native widget
 		// owns focus, mirroring the fluid create modal.
-		this.contentEl.addEventListener("keydown", (evt) => {
-			if (evt.isComposing) return;
-			if ((evt.metaKey || evt.ctrlKey) && (evt.key === "y" || evt.key === "Y")) {
-				evt.preventDefault();
-				this.typePill?.openMenu();
-			}
-		}, true);
+		this.contentEl.addEventListener(
+			"keydown",
+			(evt) => {
+				if (evt.isComposing) return;
+				if ((evt.metaKey || evt.ctrlKey) && (evt.key === "y" || evt.key === "Y")) {
+					evt.preventDefault();
+					this.typePill?.openMenu();
+				}
+			},
+			true,
+		);
 	}
 
 	private pickType(type: StandardNativePropertyType): void {
@@ -163,8 +163,7 @@ export default class NativePropertyPrompt extends Modal {
 	}
 
 	private updateTypePill(): void {
-		const locked = LOCKED_NATIVE_TYPES.has(this.host.type) ||
-			isReservedTypeKey(this.property.key);
+		const locked = LOCKED_NATIVE_TYPES.has(this.host.type) || isReservedTypeKey(this.property.key);
 		this.typePill?.setState(this.host.type, locked);
 	}
 
@@ -172,7 +171,9 @@ export default class NativePropertyPrompt extends Modal {
 		this.host.flushFocus();
 
 		if (this.host.valueSource === "native" && this.host.didEditDom && !this.host.didReceiveChange) {
-			new Notice(`MetaEdit did not receive a value from Obsidian's native editor for '${this.property.key}'. Nothing was written.`);
+			new Notice(
+				`MetaEdit did not receive a value from Obsidian's native editor for '${this.property.key}'. Nothing was written.`,
+			);
 			return;
 		}
 
@@ -219,7 +220,7 @@ export default class NativePropertyPrompt extends Modal {
 	}
 
 	private cancel(): void {
-		this.finish({kind: "cancel"});
+		this.finish({ kind: "cancel" });
 	}
 
 	private finish(result: NativePropertyPromptResult): void {

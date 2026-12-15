@@ -1,4 +1,4 @@
-import {describe, expect, it} from "vitest";
+import { describe, expect, it } from "vitest";
 import {
 	formatYamlPath,
 	getYamlPath,
@@ -18,10 +18,10 @@ describe("YAML path helpers", () => {
 
 	it("reads existing object and array paths", () => {
 		const root = {
-			metadata: {description: "old"},
+			metadata: { description: "old" },
 			contributors: [
-				{name: "Ada", role: "Writer"},
-				{name: "Bob", role: "Editor"},
+				{ name: "Ada", role: "Writer" },
+				{ name: "Bob", role: "Editor" },
 			],
 		};
 
@@ -32,11 +32,11 @@ describe("YAML path helpers", () => {
 
 	it("updates existing paths without replacing siblings", () => {
 		const root = {
-			metadata: {description: "old", scope: "personal"},
-			attributes: {one: "something", two: 12345},
+			metadata: { description: "old", scope: "personal" },
+			attributes: { one: "something", two: 12345 },
 			contributors: [
-				{name: "Ada", role: "Writer"},
-				{name: "Bob", role: "Editor"},
+				{ name: "Ada", role: "Writer" },
+				{ name: "Bob", role: "Editor" },
 			],
 		};
 
@@ -45,11 +45,11 @@ describe("YAML path helpers", () => {
 		setYamlPath(root, ["contributors", 1, "role"], "Proofreader");
 
 		expect(root).toEqual({
-			metadata: {description: "test", scope: "personal"},
-			attributes: {one: "changed", two: 12345},
+			metadata: { description: "test", scope: "personal" },
+			attributes: { one: "changed", two: 12345 },
 			contributors: [
-				{name: "Ada", role: "Writer"},
-				{name: "Bob", role: "Proofreader"},
+				{ name: "Ada", role: "Writer" },
+				{ name: "Bob", role: "Proofreader" },
 			],
 		});
 	});
@@ -59,37 +59,38 @@ describe("YAML path helpers", () => {
 
 		expect(() => setYamlPath(root, "publisher.name", "Meta House")).toThrow(YamlPathError);
 
-		setYamlPath(root, "publisher.name", "Meta House", {createParents: true});
+		setYamlPath(root, "publisher.name", "Meta House", { createParents: true });
 
-		expect(root).toEqual({publisher: {name: "Meta House"}});
+		expect(root).toEqual({ publisher: { name: "Meta House" } });
 	});
 
 	it("can require an existing leaf for update-style writes", () => {
 		const root = {
-			metadata: {description: "old"},
+			metadata: { description: "old" },
 		};
 
-		expect(() => setYamlPath(root, "metadata.descrption", "typo", {createLeaf: false}))
-			.toThrow("does not exist");
+		expect(() => setYamlPath(root, "metadata.descrption", "typo", { createLeaf: false })).toThrow("does not exist");
 
-		setYamlPath(root, "metadata.description", "new", {createLeaf: false});
+		setYamlPath(root, "metadata.description", "new", { createLeaf: false });
 
-		expect(root).toEqual({metadata: {description: "new"}});
+		expect(root).toEqual({ metadata: { description: "new" } });
 	});
 
 	it("rejects stale update-style writes when the current value changed", () => {
 		const root = {
 			contributors: [
-				{name: "Ada", role: "Writer"},
-				{name: "Bob", role: "Editor"},
+				{ name: "Ada", role: "Writer" },
+				{ name: "Bob", role: "Editor" },
 			],
 		};
 
-		expect(() => setYamlPath(root, "contributors[1].role", "Proofreader", {
-			createLeaf: false,
-			expectedValue: "Writer",
-			validateExpectedValue: true,
-		})).toThrow("current value changed");
+		expect(() =>
+			setYamlPath(root, "contributors[1].role", "Proofreader", {
+				createLeaf: false,
+				expectedValue: "Writer",
+				validateExpectedValue: true,
+			}),
+		).toThrow("current value changed");
 
 		expect(root.contributors[1].role).toBe("Editor");
 	});
@@ -97,32 +98,33 @@ describe("YAML path helpers", () => {
 	it("rejects scalar parents and out-of-range array writes", () => {
 		const root = {
 			rating: "4",
-			contributors: [{name: "Ada"}],
+			contributors: [{ name: "Ada" }],
 		};
 
-		expect(() => setYamlPath(root, "rating.stars", 5, {createParents: true}))
-			.toThrow("rating");
-		expect(() => setYamlPath(root, "contributors[1].role", "Editor", {createParents: true}))
-			.toThrow("out of range");
+		expect(() => setYamlPath(root, "rating.stars", 5, { createParents: true })).toThrow("rating");
+		expect(() => setYamlPath(root, "contributors[1].role", "Editor", { createParents: true })).toThrow(
+			"out of range",
+		);
 	});
 
 	it("does not create arrays from missing parents", () => {
 		const root: Record<string, unknown> = {};
 
-		expect(() => setYamlPath(root, "contributors[0].role", "Writer", {createParents: true}))
-			.toThrow("Array creation is not supported");
+		expect(() => setYamlPath(root, "contributors[0].role", "Writer", { createParents: true })).toThrow(
+			"Array creation is not supported",
+		);
 		expect(root).toEqual({});
 	});
 
 	it("supports literal dotted segment names through array paths", () => {
 		const root: Record<string, unknown> = {
-			metadata: {"child.with.dot": "old"},
+			metadata: { "child.with.dot": "old" },
 		};
 
 		setYamlPath(root, ["metadata", "child.with.dot"], "new");
 
 		expect(getYamlPath(root, ["metadata", "child.with.dot"])).toBe("new");
-		expect(root).toEqual({metadata: {"child.with.dot": "new"}});
+		expect(root).toEqual({ metadata: { "child.with.dot": "new" } });
 	});
 });
 
@@ -142,21 +144,23 @@ describe("isReservedFrontmatterKey", () => {
 
 describe("setYamlPath reserved-key guard", () => {
 	it("refuses a reserved leaf segment without mutating the object", () => {
-		const root: Record<string, unknown> = {safe: {}};
+		const root: Record<string, unknown> = { safe: {} };
 
 		for (const reserved of ["__proto__", "constructor", "prototype"]) {
-			expect(() => setYamlPath(root, ["safe", reserved], "x", {createLeaf: true}))
-				.toThrow(/reserved property name/);
+			expect(() => setYamlPath(root, ["safe", reserved], "x", { createLeaf: true })).toThrow(
+				/reserved property name/,
+			);
 		}
 
-		expect(root).toEqual({safe: {}});
+		expect(root).toEqual({ safe: {} });
 	});
 
 	it("refuses a reserved intermediate segment before traversing or creating parents", () => {
 		const root: Record<string, unknown> = {};
 
-		expect(() => setYamlPath(root, "safe.__proto__.x", "y", {createParents: true}))
-			.toThrow(/reserved property name/);
+		expect(() => setYamlPath(root, "safe.__proto__.x", "y", { createParents: true })).toThrow(
+			/reserved property name/,
+		);
 
 		// The guard runs before traversal, so no `safe` parent is created.
 		expect(root).toEqual({});
@@ -165,8 +169,7 @@ describe("setYamlPath reserved-key guard", () => {
 	it("does not pollute the prototype when a reserved object value is written", () => {
 		const root: Record<string, unknown> = {};
 
-		expect(() => setYamlPath(root, "__proto__", {polluted: true}, {createLeaf: true}))
-			.toThrow(YamlPathError);
+		expect(() => setYamlPath(root, "__proto__", { polluted: true }, { createLeaf: true })).toThrow(YamlPathError);
 
 		// No prototype pollution: a fresh object never gains the injected property.
 		expect(({} as Record<string, unknown>).polluted).toBeUndefined();
@@ -174,10 +177,10 @@ describe("setYamlPath reserved-key guard", () => {
 	});
 
 	it("still allows ordinary keys that merely contain a reserved substring", () => {
-		const root: Record<string, unknown> = {meta: {}};
+		const root: Record<string, unknown> = { meta: {} };
 
-		setYamlPath(root, ["meta", "__proto__x"], "ok", {createLeaf: true});
+		setYamlPath(root, ["meta", "__proto__x"], "ok", { createLeaf: true });
 
-		expect(root).toEqual({meta: {__proto__x: "ok"}});
+		expect(root).toEqual({ meta: { __proto__x: "ok" } });
 	});
 });

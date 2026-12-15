@@ -1,11 +1,11 @@
-import {Notice, type App} from "obsidian";
+import { Notice, type App } from "obsidian";
 import {
 	getNativeWidgetForType,
 	type NativePropertyWidget,
 	type NativeValueSource,
 	type StandardNativePropertyType,
 } from "../typedProperties/nativePropertyTypes";
-import {NativeWikilinkSuggester} from "./NativePropertyPrompt/nativeWikilinkSuggester";
+import { NativeWikilinkSuggester } from "./NativePropertyPrompt/nativeWikilinkSuggester";
 
 type WidgetLifecycleOwner = {
 	close?: unknown;
@@ -20,13 +20,7 @@ type WidgetLifecycleOwner = {
 };
 
 const BODY_PORTAL_SELECTOR = ".suggestion-container, .popover, .hover-popover";
-const EDITING_KEYS = new Set([
-	"Backspace",
-	"Delete",
-	"Enter",
-	"Spacebar",
-	" ",
-]);
+const EDITING_KEYS = new Set(["Backspace", "Delete", "Enter", "Spacebar", " "]);
 
 export interface NativeWidgetHostOptions {
 	app: App;
@@ -309,7 +303,14 @@ export class NativeWidgetHost {
 				}
 			}
 
-			for (const key of ["multiselect", "suggest", "suggester", "suggestEl", "hoverPopover", "popover"] as const) {
+			for (const key of [
+				"multiselect",
+				"suggest",
+				"suggester",
+				"suggestEl",
+				"hoverPopover",
+				"popover",
+			] as const) {
 				visit(owner[key]);
 			}
 		};
@@ -337,7 +338,11 @@ export function carryTextFromEditor(editorText: string | null, lastValue: unknow
 
 export function stringifyForCarry(value: unknown): string {
 	if (typeof value === "string") return value;
-	if (Array.isArray(value)) return value.map(item => String(item ?? "")).filter(Boolean).join(", ");
+	if (Array.isArray(value))
+		return value
+			.map((item) => String(item ?? ""))
+			.filter(Boolean)
+			.join(", ");
 	if (typeof value === "number" && Number.isFinite(value)) return String(value);
 	// Both boolean values are real data (an existing `done: false` switched to
 	// Text must carry "false", not silently become empty); only null/undefined

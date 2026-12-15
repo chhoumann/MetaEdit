@@ -179,7 +179,12 @@ describe("MetaEdit settings tab", () => {
 
 	test("SET-07: Hidden properties edits IgnoredProperties.properties, ignores duplicates, and deletes the clicked rows", async () => {
 		const { obsidian } = getContext();
-		const result = await evalJsonAsync<{ afterAdds: string[]; rows: string[]; afterDeletes: string[]; persisted: string[] }>(
+		const result = await evalJsonAsync<{
+			afterAdds: string[];
+			rows: string[];
+			afterDeletes: string[];
+			persisted: string[];
+		}>(
 			obsidian,
 			`
 			(async () => {
@@ -338,6 +343,11 @@ describe("MetaEdit settings tab", () => {
 				await plugin.api.setAutoProperties([{ name: "status", choices: ["todo", "external"], type: "Single" }]);
 				const afterExternal = plugin.settings.AutoProperties.properties[0].choices.slice();
 
+				for (const selector of [".metaedit-ap-header button", ".metaedit-ap-choice button", ".metaedit-ap-add-value"]) {
+					const button = item.querySelector(selector);
+					if (button.querySelectorAll("svg").length !== 1) throw new Error("Missing or duplicate icon on " + selector);
+				}
+
 				const desc = item.querySelector(".metaedit-ap-description");
 				desc.value = "tab edit";
 				desc.dispatchEvent(new Event("input", { bubbles: true }));
@@ -367,7 +377,12 @@ describe("MetaEdit settings tab", () => {
 	test("MENU-04: the Right-click menu toggle registers and unregisters the Edit Meta file menu", async () => {
 		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("menu-toggle.md");
-		const result = await evalJsonAsync<{ whenOn: boolean; whenOff: boolean; storedOff: boolean; whenBackOn: boolean }>(
+		const result = await evalJsonAsync<{
+			whenOn: boolean;
+			whenOff: boolean;
+			storedOff: boolean;
+			whenBackOn: boolean;
+		}>(
 			obsidian,
 			`
 			(async () => {

@@ -1,6 +1,6 @@
-import {MetaType} from "./Types/metaType";
-import {EditMode} from "./Types/editMode";
-import {isTagsKey} from "./tagEditing";
+import { MetaType } from "./Types/metaType";
+import { EditMode } from "./Types/editMode";
+import { isTagsKey } from "./tagEditing";
 
 /**
  * Pure, Obsidian-free helpers for editing multi-value (list) properties. Kept
@@ -9,14 +9,14 @@ import {isTagsKey} from "./tagEditing";
  */
 
 export interface EditModeSettings {
-    mode: EditMode;
-    properties: string[];
+	mode: EditMode;
+	properties: string[];
 }
 
 interface PropertyLike {
-    key?: string;
-    type?: MetaType;
-    content?: unknown;
+	key?: string;
+	type?: MetaType;
+	content?: unknown;
 }
 
 /**
@@ -26,7 +26,7 @@ interface PropertyLike {
  * and destroy element boundaries (commas, `[[wikilinks]]`, types).
  */
 export function isMultiValueYamlProperty(property: PropertyLike): boolean {
-    return property.type === MetaType.YAML && Array.isArray(property.content);
+	return property.type === MetaType.YAML && Array.isArray(property.content);
 }
 
 /**
@@ -36,22 +36,22 @@ export function isMultiValueYamlProperty(property: PropertyLike): boolean {
  * decides (AllMulti, or SomeMulti when the property is opted in).
  */
 export function shouldUseMultiValueEditor(property: PropertyLike, editMode: EditModeSettings): boolean {
-    if (isMultiValueYamlProperty(property)) return true;
-    // Frontmatter `tags`/`tag` is inherently multi-value in Obsidian even when
-    // stored as a scalar or comma/space string, so always edit it as a list.
-    if (property.type === MetaType.YAML && isTagsKey(property.key)) return true;
-    if (editMode.mode === EditMode.AllMulti) return true;
-    if (editMode.mode === EditMode.SomeMulti && !!property.key && editMode.properties.includes(property.key)) {
-        return true;
-    }
-    return false;
+	if (isMultiValueYamlProperty(property)) return true;
+	// Frontmatter `tags`/`tag` is inherently multi-value in Obsidian even when
+	// stored as a scalar or comma/space string, so always edit it as a list.
+	if (property.type === MetaType.YAML && isTagsKey(property.key)) return true;
+	if (editMode.mode === EditMode.AllMulti) return true;
+	if (editMode.mode === EditMode.SomeMulti && !!property.key && editMode.properties.includes(property.key)) {
+		return true;
+	}
+	return false;
 }
 
 export type MultiValueEdit =
-    | {kind: "addFirst"; value: string}
-    | {kind: "prepend"; value: string}
-    | {kind: "append"; value: string}
-    | {kind: "replace"; index: number; value: string};
+	| { kind: "addFirst"; value: string }
+	| { kind: "prepend"; value: string }
+	| { kind: "append"; value: string }
+	| { kind: "replace"; index: number; value: string };
 
 /**
  * Apply a single add/replace edit to a list, returning a NEW list.
@@ -66,18 +66,18 @@ export type MultiValueEdit =
  * the whole list with the single new value, mirroring the prior behaviour.
  */
 export function applyMultiValueEdit(base: readonly unknown[], edit: MultiValueEdit): unknown[] {
-    switch (edit.kind) {
-        case "addFirst":
-            return [edit.value];
-        case "prepend":
-            return [edit.value, ...base];
-        case "append":
-            return [...base, edit.value];
-        case "replace": {
-            if (edit.index < 0 || edit.index >= base.length) return [edit.value];
-            const next = [...base];
-            next[edit.index] = edit.value;
-            return next;
-        }
-    }
+	switch (edit.kind) {
+		case "addFirst":
+			return [edit.value];
+		case "prepend":
+			return [edit.value, ...base];
+		case "append":
+			return [...base, edit.value];
+		case "replace": {
+			if (edit.index < 0 || edit.index >= base.length) return [edit.value];
+			const next = [...base];
+			next[edit.index] = edit.value;
+			return next;
+		}
+	}
 }

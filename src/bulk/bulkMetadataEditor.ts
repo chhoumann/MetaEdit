@@ -32,7 +32,10 @@ import {
  * live frontmatter rather than the lazily-updated metadata cache.
  */
 export class BulkMetadataEditor {
-	constructor(private app: App, private plugin: MetaEdit) {}
+	constructor(
+		private app: App,
+		private plugin: MetaEdit,
+	) {}
 
 	/** Recursively collect markdown files within a folder. */
 	public collectFromFolder(folder: TFolder): TFile[] {
@@ -86,9 +89,7 @@ export class BulkMetadataEditor {
 			return;
 		}
 
-		const rawValue = await GenericPrompt.Prompt(this.app, `Value for "${key}"`, "Value").catch(
-			() => null,
-		);
+		const rawValue = await GenericPrompt.Prompt(this.app, `Value for "${key}"`, "Value").catch(() => null);
 		// Abort on cancel or an empty value rather than writing a blank property
 		// across the whole batch, matching the prior folder command's guard.
 		if (!rawValue) return;
@@ -143,12 +144,7 @@ export class BulkMetadataEditor {
 	}
 
 	/** Apply the property to every note, isolating per-note failures. */
-	public async apply(
-		files: TFile[],
-		key: string,
-		rawValue: string,
-		policy: ConflictPolicy,
-	): Promise<BulkSummary> {
+	public async apply(files: TFile[], key: string, rawValue: string, policy: ConflictPolicy): Promise<BulkSummary> {
 		// Reject a reserved key once for the whole batch, before any note is
 		// touched, so the result never disagrees with what was written. Doing this
 		// here (rather than letting each note fail individually) keeps one invalid

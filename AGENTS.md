@@ -17,8 +17,9 @@ on-modify automators (Kanban helper, progress properties) are under
 `src/Types/`.
 
 Tests live next to the code (`src/**/*.test.ts`), in `__tests__/`, and alongside
-the E2E harness scripts (`scripts/**/*.test.ts`). The shared jsdom-safe Obsidian
-stub is `tests/obsidian-stub.ts`. The live Obsidian E2E suite is under
+the E2E harness scripts (`scripts/**/*.test.ts`). `tests/obsidian-stub.ts` re-exports
+`obsidian-test-kit/stub` and provides the typed `createTFile` adapter.
+The live Obsidian E2E suite is under
 `tests/e2e/`.
 
 Generated artifacts: `main.js` (and its source map) are git-ignored and built
@@ -37,9 +38,10 @@ hand-written, committed release asset.
   merge waiting for self-approval.
 
 ## Build, Test, and Development Commands
-- `pnpm run dev`: watch-mode esbuild build, regenerating `main.js` as you edit.
-- `pnpm run build`: typecheck, then the production esbuild bundle (`main.js`).
-- `pnpm run lint`: ESLint over the TypeScript sources.
+- `pnpm run dev`: Vite watch build in development mode, including `reloadMetaEdit`.
+- `pnpm run build`: typecheck, then build the production CommonJS bundle with Vite.
+  Keep `emptyOutDir: false` because `main.js` and its map go in the repo root.
+- `pnpm run lint`: Oxlint, svelte-policy, svelte-check and Oxfmt. Warnings fail CI.
 - `pnpm run test`: Vitest unit suite (jsdom-free, `node` environment).
 - `pnpm run test:e2e`: build, then run the live Obsidian E2E suite (`tests/e2e/`).
   CI's `E2E (Obsidian)` job runs the same suite headless under Xvfb against the
@@ -59,8 +61,10 @@ pnpm run test
 Tab indentation, LF endings, UTF-8 (see `.editorconfig`). Use camelCase for
 variables and functions, PascalCase for classes and Svelte components, and
 kebab-case for directories where practical. Prefer type-only imports and route
-logging through `src/logger`. ESLint lints TypeScript only; `.svelte` files are
-not linted.
+logging through `src/logger`. Oxlint and svelte-policy share Obsidian selectors in
+`svelte-policy.json`. Keep the plugin name there in sync with `manifest.json`.
+Use Svelte 5 runes in components and `.svelte.ts` or `.svelte.js` modules.
+Run `pnpm exec oxfmt --write` to format plugin sources, tests and tooling.
 
 ## Testing Guidelines
 Vitest runs in the `node` environment and aliases `obsidian` to

@@ -1,12 +1,12 @@
-import {describe, expect, test} from "vitest";
-import {createMetaEditE2EHarness, evalJsonAsync, PLUGIN_ID, writeLiveFile} from "./harness";
-import {NATIVE_PROMPT_HELPERS_JS} from "./nativePromptHelpers";
+import { describe, expect, test } from "vitest";
+import { createMetaEditE2EHarness, evalJsonAsync, PLUGIN_ID, writeLiveFile } from "./harness";
+import { NATIVE_PROMPT_HELPERS_JS } from "./nativePromptHelpers";
 
 const getContext = createMetaEditE2EHarness("native-properties");
 
 describe("MetaEdit native Obsidian property widgets", () => {
 	test("roundtrips standard scalar widgets through processFrontMatter", async () => {
-		const {obsidian, sandbox} = getContext();
+		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("native-scalars.md");
 		await writeLiveFile(
 			obsidian,
@@ -59,7 +59,7 @@ describe("MetaEdit native Obsidian property widgets", () => {
 		expect(result.cache.done).toBe(false);
 		expect(result.cache.due).toBe("");
 		expect(result.cache.stamp).toBe("");
-		expect(result.content).toContain("summary: \"\"");
+		expect(result.content).toContain('summary: ""');
 		expect(result.content).toContain("count:");
 		expect(result.content).toContain("done: false");
 		expect(result.modalCount).toBe(0);
@@ -68,7 +68,7 @@ describe("MetaEdit native Obsidian property widgets", () => {
 	});
 
 	test("roundtrips native list, tags, aliases, and cssclasses widgets", async () => {
-		const {obsidian, sandbox} = getContext();
+		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("native-lists.md");
 		await writeLiveFile(
 			obsidian,
@@ -128,7 +128,7 @@ describe("MetaEdit native Obsidian property widgets", () => {
 	});
 
 	test("native wikilink suggestions work mounted in text, multitext, and aliases widgets", async () => {
-		const {obsidian, sandbox} = getContext();
+		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("native-wikilinks.md");
 		await writeLiveFile(
 			obsidian,
@@ -151,16 +151,21 @@ describe("MetaEdit native Obsidian property widgets", () => {
 		expect(aliases.cacheValue).toHaveLength(2);
 		expect((aliases.cacheValue as string[])[1]).toMatch(/^\[\[.*A, B.*\]\]$/);
 		expect(multitext.pills).toContain("A, B");
-		expect(aliases.pills.some(pill => pill?.includes("A, B"))).toBe(true);
+		expect(aliases.pills.some((pill) => pill?.includes("A, B"))).toBe(true);
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});
 
 	test("refuses a stale native modal write when frontmatter changes before save", async () => {
-		const {obsidian, sandbox} = getContext();
+		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("native-stale.md");
 		await writeLiveFile(obsidian, notePath, "---\ncount: 1\n---\nbody\n");
 
-		const result = await evalJsonAsync<{content?: string; cacheValue?: unknown; error?: string; modalCount?: number}>(
+		const result = await evalJsonAsync<{
+			content?: string;
+			cacheValue?: unknown;
+			error?: string;
+			modalCount?: number;
+		}>(
 			obsidian,
 			`
 			(async () => {
@@ -209,14 +214,18 @@ describe("MetaEdit native Obsidian property widgets", () => {
 	// switch-and-save flow is verified manually in a live vault; this covers the
 	// construction: the pill mounts with the resolved type and reserved keys lock.
 	test("edit modal shows a type pill, locked for reserved keys", async () => {
-		const {obsidian, sandbox} = getContext();
+		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("native-type-pill.md");
-		await writeLiveFile(obsidian, notePath, "---\nsummary: old\ntags:\n  - area/test\ntag:\n  - legacy\n---\nbody\n");
+		await writeLiveFile(
+			obsidian,
+			notePath,
+			"---\nsummary: old\ntags:\n  - area/test\ntag:\n  - legacy\n---\nbody\n",
+		);
 
 		const result = await evalJsonAsync<{
-			summaryPill: {present: boolean; label: string | null; disabled: boolean | null};
-			tagsPill: {present: boolean; label: string | null; disabled: boolean | null};
-			singularTagPill: {present: boolean; label: string | null; disabled: boolean | null};
+			summaryPill: { present: boolean; label: string | null; disabled: boolean | null };
+			tagsPill: { present: boolean; label: string | null; disabled: boolean | null };
+			singularTagPill: { present: boolean; label: string | null; disabled: boolean | null };
 			modalCount: number;
 			content: string;
 		}>(
@@ -269,9 +278,9 @@ describe("MetaEdit native Obsidian property widgets", () => {
 			`,
 		);
 
-		expect(result.summaryPill).toEqual({present: true, label: "Text", disabled: false});
-		expect(result.tagsPill).toEqual({present: true, label: "Tags", disabled: true});
-		expect(result.singularTagPill).toEqual({present: true, label: "Tags", disabled: true});
+		expect(result.summaryPill).toEqual({ present: true, label: "Text", disabled: false });
+		expect(result.tagsPill).toEqual({ present: true, label: "Tags", disabled: true });
+		expect(result.singularTagPill).toEqual({ present: true, label: "Tags", disabled: true });
 		expect(result.modalCount).toBe(0);
 		expect(result.content).toContain("summary: old");
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
@@ -282,12 +291,16 @@ describe("MetaEdit native Obsidian property widgets", () => {
 	// sibling note gives the value autocomplete a suggestion, so the popover the
 	// value editor opened would be left orphaned and swallow the pill's Enter.
 	test("opens the edit prompt focused on the value editor and edits a pill in place", async () => {
-		const {obsidian, sandbox} = getContext();
+		const { obsidian, sandbox } = getContext();
 		const notePath = sandbox.path("native-focus.md");
-		await writeLiveFile(obsidian, sandbox.path("native-focus-sibling.md"), "---\nreviewers:\n  - sibling\n---\nbody\n");
+		await writeLiveFile(
+			obsidian,
+			sandbox.path("native-focus-sibling.md"),
+			"---\nreviewers:\n  - sibling\n---\nbody\n",
+		);
 		await writeLiveFile(obsidian, notePath, "---\nreviewers:\n  - alpha\n  - beta\n---\nbody\n");
 
-		const result = await evalJsonAsync<{focusedValueEditor: boolean; pills: string[]; content: string}>(
+		const result = await evalJsonAsync<{ focusedValueEditor: boolean; pills: string[]; content: string }>(
 			obsidian,
 			`
 			(async () => {
@@ -318,7 +331,7 @@ async function verifyWikilinkSuggestion(
 	key: string,
 	targetText: string,
 	mode: "text" | "pill",
-): Promise<{suggestionText: string | null; cacheValue: unknown; pills: string[]}> {
+): Promise<{ suggestionText: string | null; cacheValue: unknown; pills: string[] }> {
 	return await evalJsonAsync(
 		obsidian,
 		`

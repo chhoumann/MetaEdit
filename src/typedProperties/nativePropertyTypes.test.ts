@@ -1,5 +1,5 @@
-import {describe, expect, it} from "vitest";
-import {MetaType} from "../Types/metaType";
+import { describe, expect, it } from "vitest";
+import { MetaType } from "../Types/metaType";
 import {
 	NATIVE_TYPE_CHOICES,
 	assignVaultPropertyType,
@@ -40,17 +40,21 @@ describe("native property type resolution", () => {
 	it("uses Obsidian reserved widgets for standard reserved keys", () => {
 		const app = appWithManager({});
 
-		expect(resolveNativeProperty(app as never, {key: "tags", content: [], type: MetaType.YAML}))
-			.toMatchObject({kind: "native", type: "tags"});
-		expect(resolveNativeProperty(app as never, {key: "aliases", content: [], type: MetaType.YAML}))
-			.toMatchObject({kind: "native", type: "aliases"});
+		expect(resolveNativeProperty(app as never, { key: "tags", content: [], type: MetaType.YAML })).toMatchObject({
+			kind: "native",
+			type: "tags",
+		});
+		expect(resolveNativeProperty(app as never, { key: "aliases", content: [], type: MetaType.YAML })).toMatchObject(
+			{ kind: "native", type: "aliases" },
+		);
 	});
 
 	it("resolves the singular `tag` key to the tags widget, matching isTagsKey and creation", () => {
 		const app = appWithManager({});
 
-		expect(resolveNativeProperty(app as never, {key: "tag", content: ["legacy"], type: MetaType.YAML}))
-			.toMatchObject({kind: "native", type: "tags"});
+		expect(
+			resolveNativeProperty(app as never, { key: "tag", content: ["legacy"], type: MetaType.YAML }),
+		).toMatchObject({ kind: "native", type: "tags" });
 	});
 
 	it("prefers assigned and expected Obsidian widget types before value-shape inference", () => {
@@ -58,79 +62,113 @@ describe("native property type resolution", () => {
 			getAssignedWidget: () => "number",
 		});
 		const expected = appWithManager({
-			getTypeInfo: () => ({expected: {type: "date"}}),
+			getTypeInfo: () => ({ expected: { type: "date" } }),
 		});
 
-		expect(resolveNativeProperty(assigned as never, {key: "rating", content: "5", type: MetaType.YAML}))
-			.toMatchObject({kind: "native", type: "number"});
-		expect(resolveNativeProperty(expected as never, {key: "due", content: "2026-08-03", type: MetaType.YAML}))
-			.toMatchObject({kind: "native", type: "date"});
+		expect(
+			resolveNativeProperty(assigned as never, { key: "rating", content: "5", type: MetaType.YAML }),
+		).toMatchObject({ kind: "native", type: "number" });
+		expect(
+			resolveNativeProperty(expected as never, { key: "due", content: "2026-08-03", type: MetaType.YAML }),
+		).toMatchObject({ kind: "native", type: "date" });
 	});
 
 	it("falls back to value shape when Obsidian has no assignment", () => {
 		const app = appWithManager({});
 
-		expect(resolveNativeProperty(app as never, {key: "list", content: ["a"], type: MetaType.YAML}))
-			.toMatchObject({kind: "native", type: "multitext"});
-		expect(resolveNativeProperty(app as never, {key: "done", content: false, type: MetaType.YAML}))
-			.toMatchObject({kind: "native", type: "checkbox"});
-		expect(resolveNativeProperty(app as never, {key: "count", content: 0, type: MetaType.YAML}))
-			.toMatchObject({kind: "native", type: "number"});
+		expect(resolveNativeProperty(app as never, { key: "list", content: ["a"], type: MetaType.YAML })).toMatchObject(
+			{ kind: "native", type: "multitext" },
+		);
+		expect(resolveNativeProperty(app as never, { key: "done", content: false, type: MetaType.YAML })).toMatchObject(
+			{ kind: "native", type: "checkbox" },
+		);
+		expect(resolveNativeProperty(app as never, { key: "count", content: 0, type: MetaType.YAML })).toMatchObject({
+			kind: "native",
+			type: "number",
+		});
 	});
 
 	it("infers a UTC-midnight Date as date regardless of the runner's timezone", () => {
 		const app = appWithManager({});
 
 		// parseYaml represents a date-only YAML value (2026-08-03) as UTC midnight.
-		expect(resolveNativeProperty(app as never, {key: "due", content: new Date("2026-08-03T00:00:00.000Z"), type: MetaType.YAML}))
-			.toMatchObject({kind: "native", type: "date"});
-		expect(resolveNativeProperty(app as never, {key: "stamp", content: new Date("2026-08-03T09:30:00.000Z"), type: MetaType.YAML}))
-			.toMatchObject({kind: "native", type: "datetime"});
+		expect(
+			resolveNativeProperty(app as never, {
+				key: "due",
+				content: new Date("2026-08-03T00:00:00.000Z"),
+				type: MetaType.YAML,
+			}),
+		).toMatchObject({ kind: "native", type: "date" });
+		expect(
+			resolveNativeProperty(app as never, {
+				key: "stamp",
+				content: new Date("2026-08-03T09:30:00.000Z"),
+				type: MetaType.YAML,
+			}),
+		).toMatchObject({ kind: "native", type: "datetime" });
 	});
 
 	it("uses the text fallback only when the native registry or selected widget is absent", () => {
-		expect(resolveNativeProperty({} as never, {key: "status", content: "open", type: MetaType.YAML}))
-			.toMatchObject({kind: "fallback", type: "text"});
+		expect(
+			resolveNativeProperty({} as never, { key: "status", content: "open", type: MetaType.YAML }),
+		).toMatchObject({ kind: "fallback", type: "text" });
 
 		const app = appWithManager({
 			registeredTypeWidgets: {
 				text: widget(),
 			},
 		});
-		expect(resolveNativeProperty(app as never, {key: "count", content: 1, type: MetaType.YAML}))
-			.toMatchObject({kind: "fallback", type: "text"});
+		expect(resolveNativeProperty(app as never, { key: "count", content: 1, type: MetaType.YAML })).toMatchObject({
+			kind: "fallback",
+			type: "text",
+		});
 	});
 
 	it("only routes top-level scalar/list YAML properties to the native prompt", () => {
-		expect(isNativeEditableYamlProperty({key: "status", content: "open", type: MetaType.YAML})).toBe(true);
-		expect(isNativeEditableYamlProperty({key: "status", content: "open", type: MetaType.Dataview})).toBe(false);
-		expect(isNativeEditableYamlProperty({key: "meta", content: {status: "open"}, type: MetaType.YAML})).toBe(false);
-		expect(isNativeEditableYamlProperty({key: "items", content: [{name: "A"}], type: MetaType.YAML})).toBe(false);
-		expect(isNativeEditableYamlProperty({key: "meta.status", content: "open", type: MetaType.YAML, path: ["meta", "status"]})).toBe(false);
+		expect(isNativeEditableYamlProperty({ key: "status", content: "open", type: MetaType.YAML })).toBe(true);
+		expect(isNativeEditableYamlProperty({ key: "status", content: "open", type: MetaType.Dataview })).toBe(false);
+		expect(isNativeEditableYamlProperty({ key: "meta", content: { status: "open" }, type: MetaType.YAML })).toBe(
+			false,
+		);
+		expect(isNativeEditableYamlProperty({ key: "items", content: [{ name: "A" }], type: MetaType.YAML })).toBe(
+			false,
+		);
+		expect(
+			isNativeEditableYamlProperty({
+				key: "meta.status",
+				content: "open",
+				type: MetaType.YAML,
+				path: ["meta", "status"],
+			}),
+		).toBe(false);
 	});
 });
 
 describe("native widget value normalization", () => {
 	it("accepts native falsy values without truthiness filtering", () => {
-		expect(normalizeWidgetValue("number", 0, "native")).toEqual({ok: true, value: 0});
-		expect(normalizeWidgetValue("number", null, "native")).toEqual({ok: true, value: null});
-		expect(normalizeWidgetValue("checkbox", false, "native")).toEqual({ok: true, value: false});
-		expect(normalizeWidgetValue("text", "", "native")).toEqual({ok: true, value: ""});
+		expect(normalizeWidgetValue("number", 0, "native")).toEqual({ ok: true, value: 0 });
+		expect(normalizeWidgetValue("number", null, "native")).toEqual({ ok: true, value: null });
+		expect(normalizeWidgetValue("checkbox", false, "native")).toEqual({ ok: true, value: false });
+		expect(normalizeWidgetValue("text", "", "native")).toEqual({ ok: true, value: "" });
 	});
 
 	it("validates each native type shape before write", () => {
 		expect(normalizeWidgetValue("number", "0", "native").ok).toBe(false);
 		expect(normalizeWidgetValue("checkbox", "false", "native").ok).toBe(false);
 		expect(normalizeWidgetValue("date", "next Friday", "native").ok).toBe(false);
-		expect(normalizeWidgetValue("datetime", "2026-08-03T12:34:56", "native"))
-			.toEqual({ok: true, value: "2026-08-03T12:34:56"});
-		expect(normalizeWidgetValue("aliases", ["Alias, One", "[[A, B]]"], "native"))
-			.toEqual({ok: true, value: ["Alias, One", "[[A, B]]"]});
+		expect(normalizeWidgetValue("datetime", "2026-08-03T12:34:56", "native")).toEqual({
+			ok: true,
+			value: "2026-08-03T12:34:56",
+		});
+		expect(normalizeWidgetValue("aliases", ["Alias, One", "[[A, B]]"], "native")).toEqual({
+			ok: true,
+			value: ["Alias, One", "[[A, B]]"],
+		});
 	});
 
 	it("keeps the minimal fallback as a text value", () => {
-		expect(normalizeWidgetValue("number", 42, "fallback")).toEqual({ok: true, value: "42"});
-		expect(normalizeWidgetValue("text", null, "fallback")).toEqual({ok: true, value: ""});
+		expect(normalizeWidgetValue("number", 42, "fallback")).toEqual({ ok: true, value: "42" });
+		expect(normalizeWidgetValue("text", null, "fallback")).toEqual({ ok: true, value: "" });
 	});
 });
 
@@ -151,13 +189,13 @@ describe("creation type resolution (no value-shape inference)", () => {
 	});
 
 	it("adopts an assigned, then property-info, then Obsidian-expected type before defaulting", () => {
-		const assigned = appWithManager({getAssignedWidget: () => "number"});
+		const assigned = appWithManager({ getAssignedWidget: () => "number" });
 		expect(resolveCreationType(assigned as never, "rating")).toBe("number");
 
-		const propertyInfo = appWithManager({getAllProperties: () => ({priority: {widget: "number"}})});
+		const propertyInfo = appWithManager({ getAllProperties: () => ({ priority: { widget: "number" } }) });
 		expect(resolveCreationType(propertyInfo as never, "priority")).toBe("number");
 
-		const expected = appWithManager({getTypeInfo: () => ({expected: {type: "date"}})});
+		const expected = appWithManager({ getTypeInfo: () => ({ expected: { type: "date" } }) });
 		expect(resolveCreationType(expected as never, "due")).toBe("date");
 	});
 
@@ -248,13 +286,29 @@ describe("seedFromRawText across a type switch", () => {
 	});
 
 	it("INVARIANT: every seed is a value normalizeWidgetValue accepts for the target type", () => {
-		const rawSamples = ["", "hello", "3", "3.5", "-1", "007", "3 apples", "true", "false", "2026-07-01", "2026-07-01T09:30", "[[A]], [[B]]", "a, b, c"];
-		const types = NATIVE_TYPE_CHOICES.map(choice => choice.type);
+		const rawSamples = [
+			"",
+			"hello",
+			"3",
+			"3.5",
+			"-1",
+			"007",
+			"3 apples",
+			"true",
+			"false",
+			"2026-07-01",
+			"2026-07-01T09:30",
+			"[[A]], [[B]]",
+			"a, b, c",
+		];
+		const types = NATIVE_TYPE_CHOICES.map((choice) => choice.type);
 		for (const type of types) {
 			for (const raw of rawSamples) {
 				const seed = seedFromRawText(raw, type);
 				const normalized = normalizeWidgetValue(type, seed, "native");
-				expect(normalized.ok, `seed ${JSON.stringify(seed)} for type ${type} from ${JSON.stringify(raw)}`).toBe(true);
+				expect(normalized.ok, `seed ${JSON.stringify(seed)} for type ${type} from ${JSON.stringify(raw)}`).toBe(
+					true,
+				);
 			}
 		}
 	});
@@ -262,14 +316,14 @@ describe("seedFromRawText across a type switch", () => {
 
 describe("assignVaultPropertyType (vault-wide type memory)", () => {
 	it("canAssignVaultPropertyType reflects whether setType exists", () => {
-		expect(canAssignVaultPropertyType(appWithManager({setType: () => undefined}) as never)).toBe(true);
+		expect(canAssignVaultPropertyType(appWithManager({ setType: () => undefined }) as never)).toBe(true);
 		expect(canAssignVaultPropertyType(appWithManager({}) as never)).toBe(false);
 		expect(canAssignVaultPropertyType({} as never)).toBe(false);
 	});
 
 	it("calls metadataTypeManager.setType with the key and widget id", async () => {
 		const calls: unknown[][] = [];
-		const app = appWithManager({setType: (...args: unknown[]) => void calls.push(args)});
+		const app = appWithManager({ setType: (...args: unknown[]) => void calls.push(args) });
 
 		await expect(assignVaultPropertyType(app as never, "status", "multitext")).resolves.toBe(true);
 		expect(calls).toEqual([["status", "multitext"]]);
@@ -281,7 +335,11 @@ describe("assignVaultPropertyType (vault-wide type memory)", () => {
 	});
 
 	it("returns false when setType throws (internal API drift must not crash the edit)", async () => {
-		const app = appWithManager({setType: () => { throw new Error("boom"); }});
+		const app = appWithManager({
+			setType: () => {
+				throw new Error("boom");
+			},
+		});
 		await expect(assignVaultPropertyType(app as never, "status", "number")).resolves.toBe(false);
 	});
 });
@@ -290,8 +348,8 @@ describe("frontmatter value comparison", () => {
 	it("compares arrays and nested objects structurally for stale-write checks", () => {
 		expect(frontmatterValuesEqual(["a", 0, false, null], ["a", 0, false, null])).toBe(true);
 		expect(frontmatterValuesEqual(["a", 0], ["a", "0"])).toBe(false);
-		expect(frontmatterValuesEqual({a: ["b"]}, {a: ["b"]})).toBe(true);
-		expect(frontmatterValuesEqual({a: ["b"]}, {a: ["c"]})).toBe(false);
+		expect(frontmatterValuesEqual({ a: ["b"] }, { a: ["b"] })).toBe(true);
+		expect(frontmatterValuesEqual({ a: ["b"] }, { a: ["c"] })).toBe(false);
 	});
 
 	it("allows Date objects to compare against Obsidian date strings", () => {

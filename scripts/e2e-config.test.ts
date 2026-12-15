@@ -8,8 +8,6 @@ describe("obsidian-e2e.config.mjs", () => {
 		// provisioned vault's data.json, and it fails if a setting is added to
 		// src/Settings/defaultSettings.ts without updating the runner config's
 		// defaultData seed.
-		expect(JSON.parse(JSON.stringify(config.defaultData))).toEqual(
-			JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
-		);
+		expect(JSON.parse(JSON.stringify(config.defaultData))).toEqual(JSON.parse(JSON.stringify(DEFAULT_SETTINGS)));
 	});
 });

@@ -154,11 +154,7 @@ describe("MetaEdit bulk metadata edit", () => {
 		expect(first.merged).toBe(1); // has-list.md
 		expect(first.added).toBe(1); // no-fm.md seeded as a list
 
-		const list = await sandbox.waitForContent(
-			`${dir}/has-list.md`,
-			(c) => c.includes("- z"),
-			WAIT_OPTS,
-		);
+		const list = await sandbox.waitForContent(`${dir}/has-list.md`, (c) => c.includes("- z"), WAIT_OPTS);
 		expect(list).toContain("- x");
 		expect(list).toContain("- y");
 		expect(list).toContain("- z");

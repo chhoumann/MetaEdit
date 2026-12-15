@@ -1,8 +1,8 @@
-import type {App} from "obsidian";
-import type {Property} from "../parser";
-import {MetaType} from "../Types/metaType";
-import {isTagsKey} from "../tagEditing";
-import {isPlainYamlObject, isYamlParentContainerValue} from "../yamlPath";
+import type { App } from "obsidian";
+import type { Property } from "../parser";
+import { MetaType } from "../Types/metaType";
+import { isTagsKey } from "../tagEditing";
+import { isPlainYamlObject, isYamlParentContainerValue } from "../yamlPath";
 
 export const STANDARD_NATIVE_PROPERTY_TYPES = [
 	"text",
@@ -16,7 +16,7 @@ export const STANDARD_NATIVE_PROPERTY_TYPES = [
 	"cssclasses",
 ] as const;
 
-export type StandardNativePropertyType = typeof STANDARD_NATIVE_PROPERTY_TYPES[number];
+export type StandardNativePropertyType = (typeof STANDARD_NATIVE_PROPERTY_TYPES)[number];
 export type NativeValueSource = "native" | "fallback";
 
 // The types a user can pick for a property (creating a new one, or switching an
@@ -24,13 +24,13 @@ export type NativeValueSource = "native" | "fallback";
 // Checkbox, Date, Date & time). Reserved keys (tags/aliases/cssclasses) lock to
 // their widget instead of offering this list. Labels are user-facing; the `type`
 // is the internal widget id.
-export const NATIVE_TYPE_CHOICES: ReadonlyArray<{type: StandardNativePropertyType; label: string}> = [
-	{type: "text", label: "Text"},
-	{type: "multitext", label: "List"},
-	{type: "number", label: "Number"},
-	{type: "checkbox", label: "Checkbox"},
-	{type: "date", label: "Date"},
-	{type: "datetime", label: "Date & time"},
+export const NATIVE_TYPE_CHOICES: ReadonlyArray<{ type: StandardNativePropertyType; label: string }> = [
+	{ type: "text", label: "Text" },
+	{ type: "multitext", label: "List" },
+	{ type: "number", label: "Number" },
+	{ type: "checkbox", label: "Checkbox" },
+	{ type: "date", label: "Date" },
+	{ type: "datetime", label: "Date & time" },
 ];
 
 // Reserved widget types lock the type picker (switching a `tags`/`aliases`
@@ -41,33 +41,31 @@ export const LOCKED_NATIVE_TYPES: ReadonlySet<StandardNativePropertyType> = new 
 
 export type NativePropertyPromptResult =
 	| {
-		kind: "submit";
-		changed: boolean;
-		// The user switched the property's type in the edit prompt. The value is
-		// already reshaped for the new type; the caller still owns updating
-		// Obsidian's vault-wide type memory (assignVaultPropertyType).
-		typeChanged: boolean;
-		type: StandardNativePropertyType;
-		value: unknown;
-		valueSource: NativeValueSource;
-	}
-	| {kind: "cancel"};
+			kind: "submit";
+			changed: boolean;
+			// The user switched the property's type in the edit prompt. The value is
+			// already reshaped for the new type; the caller still owns updating
+			// Obsidian's vault-wide type memory (assignVaultPropertyType).
+			typeChanged: boolean;
+			type: StandardNativePropertyType;
+			value: unknown;
+			valueSource: NativeValueSource;
+	  }
+	| { kind: "cancel" };
 
-export type NormalizedWidgetValue =
-	| {ok: true; value: unknown}
-	| {ok: false; reason: string};
+export type NormalizedWidgetValue = { ok: true; value: unknown } | { ok: false; reason: string };
 
 export type NativePropertyResolution =
 	| {
-		kind: "native";
-		type: StandardNativePropertyType;
-		widget: NativePropertyWidget;
-	}
+			kind: "native";
+			type: StandardNativePropertyType;
+			widget: NativePropertyWidget;
+	  }
 	| {
-		kind: "fallback";
-		reason: string;
-		type: "text";
-	};
+			kind: "fallback";
+			reason: string;
+			type: "text";
+	  };
 
 export interface NativePropertyWidget {
 	name?: unknown;
@@ -88,9 +86,12 @@ export interface NativePropertyWidgetContext {
 
 type MetadataTypeManager = {
 	registeredTypeWidgets?: Record<string, NativePropertyWidget | undefined>;
-	getAllProperties?: () => Record<string, {name?: unknown, widget?: unknown} | undefined>;
+	getAllProperties?: () => Record<string, { name?: unknown; widget?: unknown } | undefined>;
 	getAssignedWidget?: (key: string) => unknown;
-	getTypeInfo?: (key: string, value?: unknown) => {expected?: {type?: unknown}, inferred?: {type?: unknown}} | undefined;
+	getTypeInfo?: (
+		key: string,
+		value?: unknown,
+	) => { expected?: { type?: unknown }; inferred?: { type?: unknown } } | undefined;
 	setType?: (key: string, type: string) => unknown;
 };
 
@@ -99,11 +100,13 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const DATETIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
 
 export function isNativeEditableYamlProperty(property: Property): boolean {
-	return property.type === MetaType.YAML &&
+	return (
+		property.type === MetaType.YAML &&
 		!property.path &&
 		!property.isNested &&
 		!property.isVirtual &&
-		!isYamlParentContainerValue(property.content);
+		!isYamlParentContainerValue(property.content)
+	);
 }
 
 export function resolveNativeProperty(app: App, property: Property): NativePropertyResolution {
@@ -127,7 +130,7 @@ export function resolveNativeProperty(app: App, property: Property): NativePrope
 		};
 	}
 
-	return {kind: "native", type, widget};
+	return { kind: "native", type, widget };
 }
 
 /**
@@ -142,7 +145,11 @@ export function canAssignVaultPropertyType(app: App): boolean {
 	return typeof getMetadataTypeManager(app)?.setType === "function";
 }
 
-export async function assignVaultPropertyType(app: App, key: string, type: StandardNativePropertyType): Promise<boolean> {
+export async function assignVaultPropertyType(
+	app: App,
+	key: string,
+	type: StandardNativePropertyType,
+): Promise<boolean> {
 	const manager = getMetadataTypeManager(app);
 	if (!manager || typeof manager.setType !== "function") return false;
 	try {
@@ -169,41 +176,41 @@ export function normalizeWidgetValue(
 	valueSource: NativeValueSource,
 ): NormalizedWidgetValue {
 	if (valueSource === "fallback") {
-		return {ok: true, value: value === null || value === undefined ? "" : String(value)};
+		return { ok: true, value: value === null || value === undefined ? "" : String(value) };
 	}
 
 	switch (type) {
 		case "text":
-			if (typeof value === "string" || value === null) return {ok: true, value};
+			if (typeof value === "string" || value === null) return { ok: true, value };
 			return invalidType(type, "a string or null");
 
 		case "multitext":
 		case "tags":
 		case "aliases":
 		case "cssclasses":
-			if (typeof value === "string") return {ok: true, value};
-			if (Array.isArray(value) && value.every(item => typeof item === "string")) {
-				return {ok: true, value};
+			if (typeof value === "string") return { ok: true, value };
+			if (Array.isArray(value) && value.every((item) => typeof item === "string")) {
+				return { ok: true, value };
 			}
 			return invalidType(type, "a string or string array");
 
 		case "number":
-			if (value === null) return {ok: true, value};
-			if (typeof value === "number" && Number.isFinite(value)) return {ok: true, value};
+			if (value === null) return { ok: true, value };
+			if (typeof value === "number" && Number.isFinite(value)) return { ok: true, value };
 			return invalidType(type, "a finite number or null");
 
 		case "checkbox":
-			if (typeof value === "boolean") return {ok: true, value};
+			if (typeof value === "boolean") return { ok: true, value };
 			return invalidType(type, "a boolean");
 
 		case "date":
-			if (value === null || value === "") return {ok: true, value};
-			if (typeof value === "string" && DATE_RE.test(value)) return {ok: true, value};
+			if (value === null || value === "") return { ok: true, value };
+			if (typeof value === "string" && DATE_RE.test(value)) return { ok: true, value };
 			return invalidType(type, "an ISO date string, empty string, or null");
 
 		case "datetime":
-			if (value === null || value === "") return {ok: true, value};
-			if (typeof value === "string" && DATETIME_RE.test(value)) return {ok: true, value};
+			if (value === null || value === "") return { ok: true, value };
+			if (typeof value === "string" && DATETIME_RE.test(value)) return { ok: true, value };
 			return invalidType(type, "an ISO datetime string, empty string, or null");
 	}
 }
@@ -283,7 +290,10 @@ export function emptyValueForType(type: StandardNativePropertyType): unknown {
  * never a silent morph. Lists are intentionally never inferred (a text value can
  * legitimately contain commas); the user picks List explicitly.
  */
-export function inferCreationTypeFromText(rawText: string, currentType: StandardNativePropertyType): StandardNativePropertyType | null {
+export function inferCreationTypeFromText(
+	rawText: string,
+	currentType: StandardNativePropertyType,
+): StandardNativePropertyType | null {
 	if (currentType !== "text") return null;
 	const inferred = inferTypeFromText(rawText.trim());
 	return inferred && inferred !== currentType ? inferred : null;
@@ -366,14 +376,16 @@ function readPropertyInfoWidget(manager: MetadataTypeManager, key: string): unkn
 
 function readTypeInfoExpected(manager: MetadataTypeManager, key: string, value: unknown): unknown {
 	try {
-		return manager.getTypeInfo?.(key, value)?.expected?.type ??
-			manager.getTypeInfo?.(key)?.expected?.type;
+		return manager.getTypeInfo?.(key, value)?.expected?.type ?? manager.getTypeInfo?.(key)?.expected?.type;
 	} catch {
 		return null;
 	}
 }
 
-function toStandardType(value: unknown, widgets: Record<string, NativePropertyWidget | undefined>): StandardNativePropertyType | null {
+function toStandardType(
+	value: unknown,
+	widgets: Record<string, NativePropertyWidget | undefined>,
+): StandardNativePropertyType | null {
 	if (typeof value !== "string") return null;
 	if (!STANDARD_TYPE_SET.has(value)) return null;
 	if (value === "cssclasses" && !widgets.cssclasses) return null;
@@ -397,10 +409,12 @@ function hasDateTime(value: Date): boolean {
 	// midnight. Read UTC fields so a date-only value isn't misclassified as
 	// datetime in non-UTC locales (consistent with this module's UTC-based date
 	// handling elsewhere).
-	return value.getUTCHours() !== 0 ||
+	return (
+		value.getUTCHours() !== 0 ||
 		value.getUTCMinutes() !== 0 ||
 		value.getUTCSeconds() !== 0 ||
-		value.getUTCMilliseconds() !== 0;
+		value.getUTCMilliseconds() !== 0
+	);
 }
 
 // A strict decimal literal: optional sign, digits with an optional fractional
@@ -466,9 +480,8 @@ function objectsEqual(left: unknown, right: unknown): boolean {
 	const rightKeys = Object.keys(right);
 	if (leftKeys.length !== rightKeys.length) return false;
 
-	return leftKeys.every(key =>
-		Object.prototype.hasOwnProperty.call(right, key) &&
-		frontmatterValuesEqual(left[key], right[key]),
+	return leftKeys.every(
+		(key) => Object.prototype.hasOwnProperty.call(right, key) && frontmatterValuesEqual(left[key], right[key]),
 	);
 }
 
@@ -478,10 +491,14 @@ function compareDateWithPrimitive(left: unknown, right: unknown): boolean {
 	if (!date || typeof other !== "string") return false;
 
 	if (DATE_RE.test(other)) return date.toISOString().slice(0, 10) === other;
-	if (DATETIME_RE.test(other)) return date.toISOString().replace(/\.\d{3}Z$/, "").startsWith(other);
+	if (DATETIME_RE.test(other))
+		return date
+			.toISOString()
+			.replace(/\.\d{3}Z$/, "")
+			.startsWith(other);
 	return false;
 }
 
 function getMetadataTypeManager(app: App): MetadataTypeManager | null {
-	return (app as unknown as {metadataTypeManager?: MetadataTypeManager}).metadataTypeManager ?? null;
+	return (app as unknown as { metadataTypeManager?: MetadataTypeManager }).metadataTypeManager ?? null;
 }
