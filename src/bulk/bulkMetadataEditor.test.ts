@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type TFile } from "obsidian";
+import { getFrontMatterInfo, parseYaml, type TFile } from "obsidian";
 import { createTFile } from "../../tests/obsidian-stub";
 
 // MetaController and BulkMetadataEditor transitively import Svelte-backed modals
@@ -25,21 +25,6 @@ const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 // `processFrontMatter` mutates the parsed object, the inline/whole-file path edits
 // the raw string, and both share one content store - exactly the two write
 // primitives that race in production.
-function parseContent(content: string): { fm: Record<string, unknown>; body: string } {
-	const match = content.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-	if (!match) return { fm: {}, body: content };
-
-	const fm: Record<string, unknown> = {};
-	for (const line of match[1].split("\n")) {
-		const idx = line.indexOf(":");
-		if (idx === -1) continue;
-		const key = line.slice(0, idx).trim();
-		if (!key) continue;
-		fm[key] = line.slice(idx + 1).trim();
-	}
-	return { fm, body: match[2] };
-}
-
 function serializeContent(fm: Record<string, unknown>, body: string): string {
 	const lines = Object.entries(fm).map(([key, value]) => `${key}: ${String(value)}`);
 	return `---\n${lines.join("\n")}\n---\n${body}`;
@@ -80,9 +65,10 @@ function makeHarness(initial: Record<string, string>): Harness {
 			processFrontMatter: async (file: TFile, fn: (fm: Record<string, unknown>) => void) => {
 				fmStarted.push(file.path);
 				const store = files.get(file.path)!;
-				const { fm, body } = parseContent(store.content);
+				const info = getFrontMatterInfo(store.content);
+				const fm = parseYaml(info.frontmatter);
 				fn(fm);
-				store.content = serializeContent(fm, body);
+				store.content = serializeContent(fm, store.content.slice(info.contentStart));
 			},
 		},
 	};
