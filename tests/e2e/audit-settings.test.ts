@@ -15,6 +15,26 @@ const HELPERS = `
 	};
 	const itemByName = (root, name) => Array.from(root.querySelectorAll(".setting-item"))
 		.find((el) => el.querySelector(".setting-item-name")?.textContent.trim() === name);
+	// DOM dispatch drops the async handler's return value. Capture the tab's
+	// real promise so the next observation follows persistence and UI refresh.
+	const changeControl = async (dispatch) => {
+		const tab = app.setting.activeTab;
+		const set = tab.setControlValue;
+		let pending;
+		tab.setControlValue = (...args) => {
+			pending = set.call(tab, ...args);
+			return pending;
+		};
+		try {
+			dispatch();
+		} finally {
+			tab.setControlValue = set;
+		}
+		if (!pending) throw new Error("Settings control did not dispatch a change");
+		await pending;
+	};
+	const toggleControl = (root, name) =>
+		changeControl(() => itemByName(root, name).querySelector(".checkbox-container").click());
 	const isShown = (el) => Boolean(el && el.offsetParent !== null);
 	const openPage = async (root, name) => {
 		itemByName(root, name).click();
@@ -53,11 +73,7 @@ describe("MetaEdit settings tab", () => {
 				const plugin = app.plugins.plugins.${PLUGIN_ID};
 				const root = await openTab();
 
-				const toggle = async (name) => {
-					const item = itemByName(root, name);
-					item.querySelector(".checkbox-container").click();
-					await sleep(250);
-				};
+				const toggle = (name) => toggleControl(root, name);
 
 				const autoBefore = plugin.settings.AutoProperties.enabled;
 				await toggle("Auto properties");
@@ -104,8 +120,7 @@ describe("MetaEdit settings tab", () => {
 				try {
 					const root = await openTab();
 					const hiddenWhenOff = !isShown(itemByName(root, "Preset values"));
-					itemByName(root, "Auto properties").querySelector(".checkbox-container").click();
-					await sleep(250);
+					await toggleControl(root, "Auto properties");
 					const shownWhenOn = isShown(itemByName(root, "Preset values"));
 					const page = await openPage(root, "Preset values");
 					const editorMounted = Boolean(page.querySelector(".metaedit-auto-properties"));
@@ -146,8 +161,7 @@ describe("MetaEdit settings tab", () => {
 					const hiddenInSingle = !isShown(itemByName(root, "List properties"));
 					const select = itemByName(root, "Edit mode").querySelector("select");
 					select.value = "Some Multi";
-					select.dispatchEvent(new Event("change", { bubbles: true }));
-					await sleep(300);
+					await changeControl(() => select.dispatchEvent(new Event("change", { bubbles: true })));
 					const shownInSomeMulti = isShown(itemByName(root, "List properties"));
 
 					let page = await openPage(root, "List properties");
@@ -247,10 +261,7 @@ describe("MetaEdit settings tab", () => {
 				const attached = () => plugin.automatorManager.automators.map((a) => a.type).sort();
 				try {
 					const root = await openTab();
-					const toggle = async (name) => {
-						itemByName(root, name).querySelector(".checkbox-container").click();
-						await sleep(250);
-					};
+					const toggle = (name) => toggleControl(root, name);
 					await toggle("Progress properties");
 					await toggle("Kanban board helper");
 					const on = attached();
@@ -410,10 +421,7 @@ describe("MetaEdit settings tab", () => {
 				};
 
 				const root = await openTab();
-				const toggle = async () => {
-					itemByName(root, "Right-click menu").querySelector(".checkbox-container").click();
-					await sleep(250);
-				};
+				const toggle = () => toggleControl(root, "Right-click menu");
 				if (!plugin.settings.UIElements.enabled) await toggle();
 				const whenOn = menuHasEditMeta();
 
