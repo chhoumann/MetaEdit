@@ -3,7 +3,7 @@
 # are exempt because they are published from the same release pipeline we audit.
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
-  - "obsidian-e2e@0.16.0"
+  - "obsidian-e2e@0.17.0"
   - "obsidian-policy@0.1.0"
   - "obsidian-test-kit@0.4.0"
   - "svelte-policy@0.1.1"
