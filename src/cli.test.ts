@@ -1,6 +1,5 @@
-import type { CliFlags, CliHandler } from "obsidian";
 import { describe, expect, it, vi } from "vitest";
-import { createExternalFile, createTFile } from "../tests/obsidian-stub";
+import { createExternalFile, createTFile, Plugin } from "../tests/obsidian-stub";
 import { registerCliCommands } from "./cli";
 import { MetaEditApi } from "./MetaEditApi";
 import { MetaType } from "./Types/metaType";
@@ -9,7 +8,6 @@ const path = "Notes/Test.md";
 
 function setup() {
 	const file = createTFile(path);
-	const handlers = new Map<string, CliHandler>();
 	const getFileByPath = vi.fn((target: string) => (target === path ? file : null));
 	const props = [
 		{ key: "published", type: MetaType.YAML, content: false },
@@ -19,17 +17,13 @@ function setup() {
 		{ key: "tags", type: MetaType.YAML, content: ["keep"] },
 	];
 	const controller = { getPropertiesInFile: vi.fn(async () => props), updatePropertyInFile: vi.fn() };
-	const plugin = {
-		app: { vault: { getFileByPath } },
-		controller,
-		registerCliHandler(id: string, _description: string, _flags: CliFlags, handler: CliHandler) {
-			handlers.set(id, handler);
-		},
-	};
-	registerCliCommands({ ...plugin, api: new MetaEditApi(plugin as never).make() } as never);
+	const plugin = Object.assign(new Plugin(), { controller });
+	plugin.app.vault.getFileByPath = getFileByPath;
+	const api = new MetaEditApi(plugin as never).make();
+	registerCliCommands(Object.assign(plugin, { api }) as never);
 	return {
-		read: handlers.get("metaedit:read")!,
-		set: handlers.get("metaedit:set")!,
+		read: plugin.app.cliHandlers.get("metaedit:read")!.handler,
+		set: plugin.app.cliHandlers.get("metaedit:set")!.handler,
 		controller,
 		getFileByPath,
 		file,

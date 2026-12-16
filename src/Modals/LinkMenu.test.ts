@@ -1,21 +1,11 @@
-import { EventEmitter } from "node:events";
 import { describe, expect, it, vi } from "vitest";
-import { createExternalFile, createTFile, Menu } from "../../tests/obsidian-stub";
+import { createExternalFile, createTFile, Menu, Plugin } from "../../tests/obsidian-stub";
 import { MetaType } from "../Types/metaType";
 import { LinkMenu } from "./LinkMenu";
 
 function setup() {
 	const file = createTFile("note.md");
 	const getActiveFile = vi.fn(() => file);
-	const events = new EventEmitter();
-	const workspace = {
-		getActiveFile,
-		on(name: string, handler: () => void) {
-			events.on(name, handler);
-			return () => events.off(name, handler);
-		},
-		offref: (off: () => void) => off(),
-	};
 	const frontmatter = { status: false, hidden: "skip", nested: { value: "skip" } };
 	const property = { key: "status", type: MetaType.YAML, content: "fresh" };
 	const data = [{ ...property, type: MetaType.Dataview }, property];
@@ -23,17 +13,17 @@ function setup() {
 		getPropertiesInFile: vi.fn(async () => data),
 		editMetaElement: vi.fn(),
 	};
-	const plugin = {
-		app: { workspace, metadataCache: { getFileCache: () => ({ frontmatter }) } },
+	const plugin = Object.assign(new Plugin(), {
 		controller,
-		registerEvent: vi.fn(),
 		settings: { IgnoredProperties: { enabled: true, properties: ["hidden"] } },
-	};
+	});
+	const workspace = Object.assign(plugin.app.workspace, { getActiveFile });
+	plugin.app.metadataCache.getFileCache = () => ({ frontmatter });
 	const linkMenu = new LinkMenu(plugin as never);
 	linkMenu.registerEvent();
 	const open = (keys = ["status"], source = "property-editor") => {
 		const menu = new Menu();
-		events.emit("property-menu", menu, keys, source);
+		workspace.trigger("property-menu", menu, keys, source);
 		return menu.items;
 	};
 	return { linkMenu, open, controller, getActiveFile, file, property, data };
