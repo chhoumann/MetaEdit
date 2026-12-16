@@ -9,8 +9,8 @@ import type {
 	MetaEditUnsubscribe,
 } from "./IMetaEditApi";
 import MetaEditParser, { type Property } from "./parser";
-import { TFile } from "obsidian";
-import type { CachedMetadata } from "obsidian";
+import { isMarkdownNote } from "./utility";
+import type { CachedMetadata, TFile } from "obsidian";
 import { MetaType } from "./Types/metaType";
 import type { AutoProperty } from "./Types/autoProperty";
 
@@ -61,8 +61,8 @@ export class MetaEditApi {
 	}
 
 	private getFileFromTFileOrPath(file: TFile | string) {
-		if (typeof file === "string") return this.plugin.app.vault.getFileByPath(file);
-		if (file instanceof TFile) return file;
+		const target = typeof file === "string" ? this.plugin.app.vault.getFileByPath(file) : file;
+		return isMarkdownNote(target) ? target : null;
 	}
 
 	private getGetPropertyValueFunction(): (propertyName: string, file: TFile | string) => Promise<any> {
@@ -239,6 +239,7 @@ export class MetaEditApi {
 				}
 			};
 			const eventRef = this.plugin.app.metadataCache.on("changed", (file, data, cache) => {
+				if (!isMarkdownNote(file)) return;
 				const previousTask = eventQueues.get(file.path) ?? Promise.resolve();
 				const queuedTask = previousTask.catch(() => undefined).then(() => handleChange(file, data, cache));
 
@@ -254,7 +255,7 @@ export class MetaEditApi {
 				eventQueues.delete(file.path);
 			});
 			const renameEventRef = this.plugin.app.vault.on("rename", (file, oldPath) => {
-				if (!(file instanceof TFile)) return;
+				if (!isMarkdownNote(file)) return;
 
 				const previousProperties = previousPropertiesByPath.get(oldPath);
 				previousPropertiesByPath.delete(oldPath);

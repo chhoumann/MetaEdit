@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type TFile } from "obsidian";
-import { App, createTFile } from "../tests/obsidian-stub";
+import { App, createExternalFile, createTFile } from "../tests/obsidian-stub";
 
 // The controller transitively imports Svelte-backed modals, which the node test
 // environment cannot transform. The append writer never touches them, so replace the
@@ -47,6 +47,14 @@ const callUpdateMultiple = (controller: MetaController, props: Property[], file:
 	);
 
 describe("concurrent vault edits", () => {
+	it("refuses external Markdown at the queued write boundary", async () => {
+		const { controller, app } = setup("body");
+		await expect(
+			controller.appendDataviewField("status", "draft", createExternalFile("outside.md")),
+		).rejects.toThrow(/vault Markdown/);
+		expect(app.vault.process).not.toHaveBeenCalled();
+	});
+
 	it.each(["append", "inline", "tag", "batch inline", "batch tag"])(
 		"preserves external text during %s writes",
 		async (mode) => {

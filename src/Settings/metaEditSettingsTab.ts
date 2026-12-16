@@ -208,7 +208,7 @@ export class MetaEditSettingsTab extends PluginSettingTab {
 				items: [
 					{
 						name: "Right-click menu",
-						desc: "Show Edit Meta when you right-click a note or link.",
+						desc: "Show Edit Meta when you right-click a note, link, or note property.",
 						control: { type: "toggle", key: "UIElements.enabled" },
 					},
 					{

@@ -1,11 +1,10 @@
-import { type App, type TAbstractFile, TFile } from "obsidian";
+import { type App, type TAbstractFile, TExternalFile, TFile } from "obsidian";
 import { log } from "./logger/logManager";
 
 export function getActiveMarkdownFile(app: App): TFile | null {
 	const activeFile = app.workspace.getActiveFile();
-	const activeMarkdownFile = abstractFileToMarkdownTFile(activeFile);
 
-	if (!activeMarkdownFile) {
+	if (!isMarkdownNote(activeFile)) {
 		// No active markdown file: log and return null so the caller (the Run
 		// command) cleanly no-ops. This was `this.logError(...)`, but a plain
 		// exported function has no `this`, so it threw a TypeError instead.
@@ -13,11 +12,14 @@ export function getActiveMarkdownFile(app: App): TFile | null {
 		return null;
 	}
 
-	return activeMarkdownFile;
+	return activeFile;
 }
 
-export function abstractFileToMarkdownTFile(file: TAbstractFile | null): TFile | null {
-	if (file instanceof TFile && file.extension === "md") return file;
-
-	return null;
+export function isMarkdownNote(file: TAbstractFile | null): file is TFile {
+	// TExternalFile extends TFile and is absent before Obsidian 1.14.4.
+	return (
+		file instanceof TFile &&
+		file.extension === "md" &&
+		!(typeof TExternalFile === "function" && file instanceof TExternalFile)
+	);
 }

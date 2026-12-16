@@ -23,7 +23,7 @@ See [commands and menus](/reference/commands-and-menus/) for every way to open t
 - The file is not a markdown note. "Edit Meta" only appears for `.md` files.
 - You right-clicked somewhere MetaEdit does not attach to. The item appears on file explorer entries, internal links in notes, and Calendar plugin days - not on tab headers or editor text selections.
 
-**Fix:** open Settings, go to the MetaEdit tab, and turn on "Right-click menu" in the "Menu" group (its description reads "Show Edit Meta when you right-click a note or link.", and it also controls the bulk items). The change applies immediately, no restart needed.
+**Fix:** open Settings, go to the MetaEdit tab, and turn on "Right-click menu" in the "Menu" group (its description reads "Show Edit Meta when you right-click a note, link, or note property.", and it also controls the bulk items). The change applies immediately, no restart needed.
 
 See the [settings reference](/reference/settings/#right-click-menu) for details.
 

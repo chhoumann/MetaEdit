@@ -1,6 +1,7 @@
 import MetaEditParser, { type InlineFieldInsertLocation, type Property } from "./parser";
 import type { App, TFile } from "obsidian";
 import type MetaEdit from "./main";
+import { isMarkdownNote } from "./utility";
 import GenericPrompt from "./Modals/GenericPrompt/GenericPrompt";
 import { EditMode } from "./Types/editMode";
 import GenericSuggester from "./Modals/GenericSuggester/GenericSuggester";
@@ -73,6 +74,7 @@ export default class MetaController {
 	}
 
 	public async getPropertiesInFile(file: TFile): Promise<Property[]> {
+		if (!isMarkdownNote(file)) return [];
 		const yaml = await this.parser.parseFrontmatter(file);
 		const inlineFields = await this.parser.parseInlineFields(file);
 		const tags = await this.parser.getTagsForFile(file);
@@ -696,7 +698,12 @@ export default class MetaController {
 		}
 	}
 
-	public async updatePropertyInFile(property: Partial<Property>, newValue: unknown, file: TFile): Promise<void> {
+	public async updatePropertyInFile(
+		property: Partial<Property>,
+		newValue: unknown,
+		file: TFile,
+		validateTopLevelValue?: (current: unknown) => void,
+	): Promise<void> {
 		const { key } = property;
 		if (!key) return;
 
@@ -717,7 +724,14 @@ export default class MetaController {
 							expectedValue: property.content,
 							validateExpectedValue: true,
 						});
-					} else if (isTagsKey(key)) {
+						return;
+					}
+
+					// The key may have appeared or changed type while this write was queued.
+					if (validateTopLevelValue && Object.prototype.hasOwnProperty.call(frontmatter, key)) {
+						validateTopLevelValue(frontmatter[key]);
+					}
+					if (isTagsKey(key)) {
 						// Canonicalise `tags`: strip `#`, drop blanks, store a list.
 						// When the last tag is gone, remove the key (Decision E)
 						// rather than leave a dangling `tags:` / `tags: []`.
@@ -917,6 +931,7 @@ export default class MetaController {
 
 	public async getYamlPath(path: string | readonly YamlPathSegment[], file: TFile): Promise<unknown> {
 		const resolvedPath = parseYamlPath(path);
+		if (!isMarkdownNote(file)) return undefined;
 		const frontmatter = await this.parser.parseFrontmatterObject(file);
 		if (!frontmatter) return undefined;
 
@@ -987,7 +1002,12 @@ export default class MetaController {
 	private async enqueueFileWrite<T>(file: TFile, task: () => Promise<T>): Promise<T> {
 		const key = normalizePath(file.path);
 		const previous = fileWriteQueues.get(key) ?? Promise.resolve();
-		const queued = previous.catch(() => undefined).then(task);
+		const queued = previous
+			.catch(() => undefined)
+			.then(() => {
+				if (!isMarkdownNote(file)) throw new Error("MetaEdit can only write vault Markdown notes.");
+				return task();
+			});
 
 		fileWriteQueues.set(key, queued);
 

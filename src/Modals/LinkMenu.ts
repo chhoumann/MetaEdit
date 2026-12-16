@@ -1,32 +1,62 @@
+import { isMarkdownNote } from "../utility";
 import type MetaEdit from "../main";
-import { type EventRef, type Menu, type TAbstractFile, TFile, TFolder } from "obsidian";
+import { isNativeEditableYamlProperty } from "../typedProperties/nativePropertyTypes";
+import { isYamlParentContainerValue } from "../yamlPath";
+import { Notice, type EventRef, type Menu, type TAbstractFile, type TFile, TFolder } from "obsidian";
 
 export class LinkMenu {
-	private eventRef?: EventRef;
-	private filesEventRef?: EventRef;
+	private readonly eventRefs: EventRef[] = [];
 
 	constructor(private plugin: MetaEdit) {}
 
 	public registerEvent(): void {
-		this.eventRef = this.plugin.app.workspace.on("file-menu", (menu, file, source) =>
-			this.onMenuOpenCallback(menu, file, source),
+		if (this.eventRefs.length) return;
+		const { workspace } = this.plugin.app;
+		this.eventRefs.push(
+			workspace.on("file-menu", (menu, file, source) => this.onMenuOpenCallback(menu, file, source)),
+			workspace.on("files-menu", (menu, files, source) => this.onFilesMenuOpenCallback(menu, files, source)),
+			// Earlier versions accept the subscription but never emit this event.
+			workspace.on("property-menu", (menu, properties, source) => this.onPropertyMenu(menu, properties, source)),
 		);
-		this.plugin.registerEvent(this.eventRef);
-
-		// 'files-menu' fires for a multi-selection in the file explorer.
-		this.filesEventRef = this.plugin.app.workspace.on("files-menu", (menu, files, source) =>
-			this.onFilesMenuOpenCallback(menu, files, source),
-		);
-		this.plugin.registerEvent(this.filesEventRef);
+		for (const ref of this.eventRefs) this.plugin.registerEvent(ref);
 	}
 
 	public unregisterEvent(): void {
-		if (this.eventRef) {
-			this.plugin.app.workspace.offref(this.eventRef);
-		}
-		if (this.filesEventRef) {
-			this.plugin.app.workspace.offref(this.filesEventRef);
-		}
+		for (const ref of this.eventRefs) this.plugin.app.workspace.offref(ref);
+		this.eventRefs.length = 0;
+	}
+
+	private onPropertyMenu(menu: Menu, properties: string[], source: string) {
+		const { workspace, metadataCache } = this.plugin.app;
+		if (source !== "property-editor" || properties.length !== 1) return;
+		const file = workspace.getActiveFile();
+		if (!isMarkdownNote(file)) return;
+
+		const [key] = properties;
+		const ignored = this.plugin.settings.IgnoredProperties;
+		if (ignored.enabled && ignored.properties.includes(key)) return;
+		const frontmatter = metadataCache.getFileCache(file)?.frontmatter;
+		if (
+			!frontmatter ||
+			!Object.prototype.hasOwnProperty.call(frontmatter, key) ||
+			isYamlParentContainerValue(frontmatter[key])
+		)
+			return;
+
+		menu.addItem((item) => {
+			item.setIcon("pencil").setTitle("Edit Meta");
+			item.onClick(async () => {
+				try {
+					const data = await this.plugin.controller.getPropertiesInFile(file);
+					const property = data.find((p) => p.key === key && isNativeEditableYamlProperty(p));
+					if (property && workspace.getActiveFile() === file) {
+						await this.plugin.controller.editMetaElement(property, data, file);
+					}
+				} catch (error) {
+					new Notice(`MetaEdit could not edit '${key}': ${error instanceof Error ? error.message : error}`);
+				}
+			});
+		});
 	}
 
 	private onMenuOpenCallback(menu: Menu, file: TAbstractFile, source: string) {
@@ -35,7 +65,7 @@ export class LinkMenu {
 			source === "calendar-context-menu" ||
 			source == "file-explorer-context-menu";
 		if (bCorrectSource) {
-			if (file instanceof TFile && file.extension === "md") {
+			if (isMarkdownNote(file)) {
 				this.addFileOptions(menu, file);
 			}
 			if (file instanceof TFolder && this.folderHasMarkdown(file)) {
@@ -48,9 +78,7 @@ export class LinkMenu {
 		if (source !== "file-explorer-context-menu") return;
 		if (!Array.isArray(files) || files.length === 0) return;
 
-		const hasMarkdown = files.some(
-			(f) => (f instanceof TFile && f.extension === "md") || (f instanceof TFolder && this.folderHasMarkdown(f)),
-		);
+		const hasMarkdown = files.some((f) => isMarkdownNote(f) || (f instanceof TFolder && this.folderHasMarkdown(f)));
 		if (!hasMarkdown) return;
 
 		menu.addItem((item) => {
@@ -67,9 +95,7 @@ export class LinkMenu {
 	private folderHasMarkdown(folder: TFolder): boolean {
 		return (
 			folder.children?.some(
-				(child) =>
-					(child instanceof TFile && child.extension === "md") ||
-					(child instanceof TFolder && this.folderHasMarkdown(child)),
+				(child) => isMarkdownNote(child) || (child instanceof TFolder && this.folderHasMarkdown(child)),
 			) ?? false
 		);
 	}

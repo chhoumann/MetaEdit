@@ -1,16 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getFrontMatterInfo, parseYaml, type TFile } from "obsidian";
-import { createTFile } from "../../tests/obsidian-stub";
+import { createExternalFile, createTFile } from "../../tests/obsidian-stub";
 
-// MetaController and BulkMetadataEditor transitively import Svelte-backed modals
-// (and BulkOptionModal extends obsidian's Modal), which the node test environment
-// cannot transform. None of those are touched by the write paths under test, so
-// replace the modal modules with light stubs to keep this suite jsdom-free
-// (mirrors metaController.test.ts).
+// Stub Svelte-backed modals so these controller tests can run without a DOM.
 vi.mock("../Modals/GenericPrompt/GenericPrompt", () => ({ default: { Prompt: vi.fn() } }));
 vi.mock("../Modals/GenericSuggester/GenericSuggester", () => ({ default: { Suggest: vi.fn() } }));
 vi.mock("../Modals/AutoPropertyValueModal/AutoPropertyValueModal", () => ({ default: { Show: vi.fn() } }));
-vi.mock("./BulkOptionModal", () => ({ BulkOptionModal: { Choose: vi.fn() } }));
 
 import MetaController from "../metaController";
 import { BulkMetadataEditor } from "./bulkMetadataEditor";
@@ -125,6 +120,16 @@ async function runGatedRace(harness: Harness, file: TFile) {
 describe("BulkMetadataEditor serialization through the controller write queue", () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
+	});
+
+	it("excludes external Markdown files from bulk selection and direct writes", async () => {
+		const file = createExternalFile("outside.md");
+		const harness = makeHarness({ [file.path]: "untouched" });
+		const selected = harness.bulkEditor.collectFromSelection([file]);
+		const result = await harness.bulkEditor.apply([file], "status", "draft", "overwrite");
+		expect(harness.fmStarted).toEqual([]);
+		expect(result.skipped).toBe(1);
+		expect(selected).toEqual([]);
 	});
 
 	it("queues the bulk frontmatter write behind an in-flight controller write to the same note", async () => {

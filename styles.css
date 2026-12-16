@@ -19,6 +19,10 @@
     margin-left: auto;
 }
 
+.metaedit-bulk-modal .setting-items {
+    padding: var(--size-4-4);
+}
+
 .metaedit-bulk-modal-description {
     color: var(--text-muted);
     margin-top: 0;

@@ -89,7 +89,7 @@ describe("MetaEdit bulk metadata edit", () => {
 					valueInput.dispatchEvent(new Event("input", { bubbles: true }));
 					valueInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
 
-					const conflictTitle = (await waitFor(".metaedit-bulk-modal h3")).textContent;
+					const conflictTitle = (await waitFor(".metaedit-bulk-modal .setting-item-name")).textContent;
 					const overwrite = await waitFor(
 						".metaedit-bulk-option",
 						(el) => el.textContent.includes("Overwrite existing values"),
@@ -97,7 +97,7 @@ describe("MetaEdit bulk metadata edit", () => {
 					overwrite.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 
 					const confirm = await waitFor(
-						".metaedit-bulk-option",
+						".modal button.mod-cta",
 						(el) => el.textContent.trim() === "Overwrite",
 					);
 					confirm.dispatchEvent(new MouseEvent("click", { bubbles: true }));
