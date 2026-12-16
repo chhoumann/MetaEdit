@@ -399,8 +399,7 @@ async function setupFrontmatter(
 	const file = createTFile("note.md");
 	await app.fileManager.processFrontMatter(file, (fm) => Object.assign(fm, initial));
 	const processFrontMatter = vi.spyOn(app.fileManager, "processFrontMatter");
-	const vaultProcess = vi.fn(async () => {});
-	app.vault.process = vaultProcess;
+	const vaultProcess = vi.spyOn(app.vault, "process");
 	const setType = vi.fn();
 	if (!withoutTypeManager) Object.assign(app, { metadataTypeManager: { setType } });
 	const plugin = {

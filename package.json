@@ -34,7 +34,7 @@
 		"obsidian": "1.16.0",
 		"obsidian-e2e": "^0.16.0",
 		"obsidian-policy": "^0.1.0",
-		"obsidian-test-kit": "^0.3.0",
+		"obsidian-test-kit": "^0.4.0",
 		"oxfmt": "^0.82.0",
 		"oxlint": "^1.97.0",
 		"svelte": "^5.60.2",

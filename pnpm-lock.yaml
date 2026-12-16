@@ -182,8 +182,8 @@ importers:
         specifier: ^0.1.0
         version: 0.1.0
       obsidian-test-kit:
-        specifier: ^0.3.0
-        version: 0.3.0(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7)(yaml@2.9.1)))
+        specifier: ^0.4.0
+        version: 0.4.0(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7)(yaml@2.9.1)))
       oxfmt:
         specifier: ^0.82.0
         version: 0.82.0(svelte@5.60.2)
@@ -836,8 +836,8 @@ packages:
     resolution: {integrity: sha512-W7ZgxOU/nfZOWhAuoPfax6hx54L+5hLr4V8e2fIMfxui0fF4H2m7Rb1g+mKQrwknN5KfIUx0Uq0uO3e2DCAQzA==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
-  obsidian-test-kit@0.3.0:
-    resolution: {integrity: sha512-zFzAwsu3MEaJGdR07jZtbE4rJIa/OGTeMRngSlj7bMwoqb8dacDNIfnaUeqRjxlU1NUc/7EhFBqGIhlMeNPZog==}
+  obsidian-test-kit@0.4.0:
+    resolution: {integrity: sha512-PtFtMB25hdZB01GmNYiHgwSS8C1UaYu91vwndg1R6orotTW9N7jgzCYVy4CpE87DAbGxVEHiQ9NARZSmffZ9vQ==}
     engines: {node: '>=22'}
     peerDependencies:
       '@testing-library/jest-dom': '>=6.0.0'
@@ -1448,7 +1448,7 @@ snapshots:
 
   obsidian-policy@0.1.0: {}
 
-  obsidian-test-kit@0.3.0(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7)(yaml@2.9.1))):
+  obsidian-test-kit@0.4.0(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7)(yaml@2.9.1))):
     optionalDependencies:
       vitest: 5.1.2(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7)(yaml@2.9.1))
 
