@@ -1,9 +1,10 @@
-import { type App, type TAbstractFile, Notice, TFile, TFolder } from "obsidian";
+import { type App, type TAbstractFile, Notice, type TFile, TFolder } from "obsidian";
+import { isMarkdownNote } from "../utility";
 import { readFrontmatter } from "../frontmatter";
 import type MetaEdit from "../main";
 import { EditMode } from "../Types/editMode";
 import GenericPrompt from "../Modals/GenericPrompt/GenericPrompt";
-import { BulkOptionModal } from "./BulkOptionModal";
+import { chooseConflictPolicy, confirmOverwrite } from "./BulkOptionModal";
 import {
 	type BulkOutcome,
 	type BulkSummary,
@@ -43,8 +44,8 @@ export class BulkMetadataEditor {
 	public collectFromSelection(files: TAbstractFile[]): TFile[] {
 		const collected: TFile[] = [];
 		for (const file of files) {
-			if (file instanceof TFile) {
-				if (file.extension === "md") collected.push(file);
+			if (isMarkdownNote(file)) {
+				collected.push(file);
 			} else if (file instanceof TFolder) {
 				collected.push(...this.markdownFilesIn(file));
 			}
@@ -58,6 +59,7 @@ export class BulkMetadataEditor {
 	 * destructive overwrites, apply, and report a single summary Notice.
 	 */
 	public async run(files: TFile[], scopeLabel: string): Promise<void> {
+		files = files.filter(isMarkdownNote);
 		if (files.length === 0) {
 			new Notice("MetaEdit: no markdown notes to edit here.");
 			return;
@@ -93,7 +95,7 @@ export class BulkMetadataEditor {
 		if (conflicts > 0) {
 			const conflictWord = conflicts === 1 ? "note" : "notes";
 			const conflictVerb = conflicts === 1 ? "has" : "have";
-			const choice = await BulkOptionModal.Choose(this.app, {
+			const choice = await chooseConflictPolicy(this.app, {
 				title: `${conflicts} ${conflictWord} already ${conflictVerb} "${key}"`,
 				description: "Choose how to handle notes that already define this property.",
 				options: [
@@ -115,20 +117,14 @@ export class BulkMetadataEditor {
 				],
 			});
 			if (!choice) return;
-			policy = choice as ConflictPolicy;
+			policy = choice;
 
 			if (policy === "overwrite") {
 				// The confirmation is framed against the authoritative selection size,
 				// not the cache-derived conflict count, so the stated blast radius can
 				// never understate what the live apply will overwrite.
-				const confirm = await BulkOptionModal.Choose(this.app, {
-					title: `Overwrite "${key}" across ${files.length} ${noteWord}?`,
-					description:
-						"Existing values will be replaced wherever the property is present. Bulk edits cannot be undone with Ctrl+Z.",
-					danger: true,
-					options: [{ key: "yes", label: "Overwrite" }],
-				});
-				if (confirm !== "yes") return;
+				const title = `Overwrite "${key}" across ${files.length} ${noteWord}?`;
+				if (!(await confirmOverwrite(this.app, title))) return;
 			}
 		}
 
@@ -185,6 +181,7 @@ export class BulkMetadataEditor {
 		// `frontmatter[key] = ...` assignment below.
 		this.assertWritableKey(key);
 
+		if (!isMarkdownNote(file)) return "skipped";
 		let outcome: BulkOutcome = "skipped";
 
 		await this.plugin.controller.enqueueFrontmatterWrite(file, (frontmatter: Record<string, unknown>) => {
@@ -208,8 +205,8 @@ export class BulkMetadataEditor {
 	private markdownFilesIn(folder: TFolder): TFile[] {
 		const files: TFile[] = [];
 		for (const child of folder.children) {
-			if (child instanceof TFile) {
-				if (child.extension === "md") files.push(child);
+			if (isMarkdownNote(child)) {
+				files.push(child);
 			} else if (child instanceof TFolder) {
 				files.push(...this.markdownFilesIn(child));
 			}

@@ -8,7 +8,7 @@ import {
 } from "obsidian";
 import type MetaEdit from "../../main";
 import type { KanbanProperty } from "../../Types/kanbanProperty";
-import { abstractFileToMarkdownTFile } from "../../utility";
+import { isMarkdownNote } from "../../utility";
 import { log } from "../../logger/logManager";
 import type { Property } from "../../parser";
 import { OnFileModifyAutomator } from "./onFileModifyAutomator";
@@ -33,6 +33,7 @@ export class KanbanHelper extends OnFileModifyAutomator {
 	}
 
 	public async onFileModify(file: TFile): Promise<void> {
+		if (!isMarkdownNote(file)) return;
 		const targetBoard = this.findBoardByName(file.basename);
 		if (!targetBoard) return;
 
@@ -69,7 +70,7 @@ export class KanbanHelper extends OnFileModifyAutomator {
 				if (!lane) continue;
 
 				const linkFile = this.resolveLinkFile(link, sourcePath);
-				if (!this.isMarkdownFile(linkFile)) {
+				if (!isMarkdownNote(linkFile)) {
 					log.logMessage(`${link.link} is not updatable for the KanbanHelper.`);
 					continue;
 				}
@@ -197,8 +198,7 @@ export class KanbanHelper extends OnFileModifyAutomator {
 		for (const candidate of candidates) {
 			if (!candidate.includes("/")) continue;
 			const file = this.app.vault.getFileByPath(this.ensureMarkdownExtension(candidate));
-			const markdownFile = abstractFileToMarkdownTFile(file);
-			if (markdownFile) return markdownFile;
+			if (file) return file;
 		}
 		return null;
 	}
@@ -222,9 +222,5 @@ export class KanbanHelper extends OnFileModifyAutomator {
 			if (matches.length > 1) return null;
 		}
 		return null;
-	}
-
-	private isMarkdownFile(file: TFile | null): file is TFile {
-		return !!file && file.extension === "md";
 	}
 }

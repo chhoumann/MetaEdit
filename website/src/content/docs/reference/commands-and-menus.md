@@ -1,11 +1,11 @@
 ---
 title: Commands and menus
-description: "Every MetaEdit entry point: the MetaEdit: Run command, the three right-click menu items and their visibility rules, and the property picker."
+description: Use MetaEdit from the command palette, the Obsidian CLI, or a right-click menu.
 sidebar:
   order: 1
 ---
 
-MetaEdit has exactly one command and three context-menu items, all leading to the same two flows: the property picker for a single note, and the [bulk edit](/guides/bulk-edit/) flow for many notes. This page lists each entry point with its exact label and the conditions under which it appears.
+Use the property picker to edit a vault Markdown note, or select files and folders for a [bulk edit](/guides/bulk-edit/). You can also read and set properties from the Obsidian CLI.
 
 ## Command palette
 
@@ -23,6 +23,20 @@ app.commands.executeCommandById("metaedit:metaEditRun");
 If the active file is not a markdown note (a PDF or canvas is focused, or no file is open), the command silently does nothing. The only trace is a developer-console message: "MetaEdit: no active markdown file." No notice is shown.
 :::
 
+## Obsidian CLI
+
+With MetaEdit enabled, use a vault-relative path including `.md`. If you have multiple vaults open, put `vault="My Vault"` before the command.
+
+```sh
+obsidian metaedit:read path="Books/Dune.md"
+obsidian metaedit:read path="Books/Dune.md" name=status
+obsidian metaedit:set path="Books/Dune.md" name=status value="In progress"
+```
+
+- `metaedit:read` returns a JSON array with each property's name, type, and value. Pass `name` to read one JSON value, including `false`, `0`, or `null`. A missing name in the note returns an error.
+- `metaedit:set` updates a text field or creates a missing key in frontmatter. A matching YAML key takes priority over an inline field. For repeated inline fields, the command updates every occurrence. It refuses to overwrite numbers, booleans, lists, objects, and body tags with text. Success returns the note path and property name as JSON.
+- Both commands report an error for missing notes, external files, and attachments. Check the command output for an `Error:` message before parsing JSON.
+
 ## Context menu items
 
 MetaEdit adds up to three items to Obsidian's right-click menus, all with a pencil icon.
@@ -32,12 +46,15 @@ MetaEdit adds up to three items to Obsidian's right-click menus, all with a penc
 | Menu item | Where it appears | Visible when |
 | --- | --- | --- |
 | "Edit Meta" | Right-click on a file in the file explorer, on an internal link in a note, or on a day in the Calendar plugin | The target is a single `.md` file |
+| "Edit Meta" | Right-click a single property in the active note on Obsidian 1.16+ | The property is editable and visible in MetaEdit |
 | "Bulk edit metadata in this folder (and subfolders)" | Right-click on a folder in the file explorer | The folder contains at least one markdown file at any depth |
 | "Bulk edit metadata in selected notes" | Right-click on a multi-selection in the file explorer | The selection contains at least one `.md` file, or a folder containing markdown at any depth |
 
 ### "Edit Meta"
 
-Opens the [property picker](#the-property-picker) for the clicked file, which does not have to be the note you have open. It appears for exactly three menu sources: the file explorer, internal links, and the Calendar plugin's day menu. Other menus (tab headers, editor selections) do not get the item, and it never appears for non-markdown files.
+From a file, link, or calendar day, this opens the [property picker](#the-property-picker) for the clicked note. The note can be closed.
+
+On Obsidian 1.16 and later, right-click one property in the active note and choose "Edit Meta" to open its editor directly. The action stays hidden for multiple properties, Bases columns, and [hidden rows](#rows-that-are-hidden).
 
 ### "Bulk edit metadata in this folder (and subfolders)"
 
@@ -48,12 +65,12 @@ Collects every `.md` file in the folder, recursing into subfolders, and starts t
 Select multiple files or folders in the file explorer (Ctrl/Cmd-click or Shift-click), then right-click the selection. Selected folders are expanded recursively, non-markdown files are ignored, and duplicates are edited once. The scope label in the first prompt is the note's name when exactly one note resolves, otherwise `<N> selected items`.
 
 :::caution[All three items share one toggle]
-The ["Right-click menu" setting](/reference/settings/#right-click-menu) gates all three context-menu items, even though its description only mentions "Edit Meta": "Show Edit Meta when you right-click a note or link." Turning it off removes the bulk items too. The change takes effect immediately, no restart needed.
+Turning off the ["Right-click menu" setting](/reference/settings/#right-click-menu) immediately removes all MetaEdit actions from context menus, including both bulk items.
 :::
 
 ## The property picker
 
-Both "MetaEdit: Run" and "Edit Meta" open the property picker, a fuzzy-search modal over everything editable in the note.
+Both "MetaEdit: Run" and the file menu’s "Edit Meta" action open the property picker, a fuzzy-search modal over everything editable in the note.
 
 ![The property picker over a note, with bold "New YAML property" and "New Dataview field" rows, property rows with trash and transform icons on the right, and the tag-rename footer hint](../../../assets/media/suggester-row-actions.png)
 
@@ -89,7 +106,7 @@ Standard fuzzy-modal keys apply: type to filter, Up/Down to move, Enter to choos
 
 ## What MetaEdit deliberately does not add
 
-- **No ribbon icon.** The command palette, a hotkey, or the right-click menu are the only triggers.
+- **No ribbon icon.** Open the picker from the command palette, a hotkey, or a file menu.
 - **No bulk edit command.** Bulk edit is context-menu only - right-click a folder or a selection.
 - **No vault-wide tag rename.** Tag edits touch one occurrence in one note; use Obsidian's Tag pane for the whole vault.
 

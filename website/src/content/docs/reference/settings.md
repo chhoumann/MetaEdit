@@ -87,7 +87,7 @@ If a save fails, the change is rolled back and a notice appears: "MetaEdit could
 
 ### Right-click menu
 
-- **Description:** "Show Edit Meta when you right-click a note or link."
+- **Description:** "Show Edit Meta when you right-click a note, link, or note property."
 - **Default:** on.
 
 Gates all three context-menu items - "Edit Meta" plus both bulk edit items - even though the description mentions only "Edit Meta". Turning it off unregisters the menu handlers immediately; turning it on brings them back, no restart needed. See [commands and menus](/reference/commands-and-menus/#context-menu-items).

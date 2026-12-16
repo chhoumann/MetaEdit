@@ -1,3 +1,4 @@
+import { isMarkdownNote } from "../../utility";
 import type { App } from "obsidian";
 import { MetaType } from "../../Types/metaType";
 import type { TagEditMode } from "../../tagEditing";
@@ -149,6 +150,7 @@ function collectFrontmatterValueCounts(app: App, key: string): Map<string, numbe
 	const counts = new Map<string, number>();
 
 	for (const file of app.vault.getMarkdownFiles()) {
+		if (!isMarkdownNote(file)) continue;
 		const frontmatter = app.metadataCache.getFileCache(file)?.frontmatter;
 		if (!frontmatter || !Object.prototype.hasOwnProperty.call(frontmatter, key)) continue;
 

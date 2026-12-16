@@ -4,7 +4,7 @@ import { UpdatedFileCache } from "../updatedFileCache";
 import type { IOnFileModifyAutomator } from "./onFileModifyAutomators/IOnFileModifyAutomator";
 import { log } from "../logger/logManager";
 import type MetaEdit from "../main";
-import { abstractFileToMarkdownTFile } from "../utility";
+import { isMarkdownNote } from "../utility";
 import type { IAutomatorManager } from "./IAutomatorManager";
 import type { OnModifyAutomatorType } from "./onFileModifyAutomators/onModifyAutomatorType";
 
@@ -57,19 +57,18 @@ export class OnFileModifyAutomatorManager implements IAutomatorManager {
 	}
 
 	private async onFileModify(file: TAbstractFile): Promise<void> {
-		const outfile = abstractFileToMarkdownTFile(file);
-		if (!outfile) return;
+		if (!isMarkdownNote(file)) return;
 
 		// Return on Excalidraw files to prevent conflict with its auto-save feature.
-		const frontmatter = this.app.metadataCache.getFileCache(outfile)?.frontmatter;
+		const frontmatter = this.app.metadataCache.getFileCache(file)?.frontmatter;
 		if (!frontmatter || Object.keys(frontmatter).some((key) => key.toLowerCase().includes("excalidraw"))) return;
 
-		const content = await this.app.vault.cachedRead(outfile);
-		if (this.stopped || !this.updatedFileCache.set(outfile.path, content)) return;
+		const content = await this.app.vault.cachedRead(file);
+		if (this.stopped || !this.updatedFileCache.set(file.path, content)) return;
 
 		// A repeated save must not move this file or restart the timer.
-		if (this.updateFileQueue.has(outfile)) return;
-		this.updateFileQueue.add(outfile);
+		if (this.updateFileQueue.has(file)) return;
+		this.updateFileQueue.add(file);
 		this.notifyAutomators();
 	}
 
@@ -78,6 +77,7 @@ export class OnFileModifyAutomatorManager implements IAutomatorManager {
 			for (const file of this.updateFileQueue) {
 				// Allow changes during an automator run to requeue the same file.
 				this.updateFileQueue.delete(file);
+				if (!isMarkdownNote(file)) continue;
 
 				for (const automator of this.automators) {
 					await automator.onFileModify(file);

@@ -1,4 +1,5 @@
 import { type TAbstractFile, type TFile, type TFolder, Plugin } from "obsidian";
+import { registerCliCommands } from "./cli";
 import { MetaEditSettingsTab } from "./Settings/metaEditSettingsTab";
 import MetaEditSuggester from "./Modals/metaEditSuggester";
 import MetaController from "./metaController";
@@ -9,7 +10,7 @@ import { LinkMenu } from "./Modals/LinkMenu";
 import type { Property } from "./parser";
 import type { IMetaEditApi } from "./IMetaEditApi";
 import { MetaEditApi } from "./MetaEditApi";
-import { getActiveMarkdownFile } from "./utility";
+import { getActiveMarkdownFile, isMarkdownNote } from "./utility";
 import { ConsoleErrorLogger } from "./logger/consoleErrorLogger";
 import { GuiLogger } from "./logger/guiLogger";
 import { log } from "./logger/logManager";
@@ -74,6 +75,7 @@ export default class MetaEdit extends Plugin {
 		}
 
 		this.api = new MetaEditApi(this).make();
+		registerCliCommands(this);
 
 		log.register(new ConsoleErrorLogger()).register(new GuiLogger(this));
 
@@ -90,6 +92,7 @@ export default class MetaEdit extends Plugin {
 	}
 
 	public async runMetaEditForFile(file: TFile) {
+		if (!isMarkdownNote(file)) return;
 		const data: Property[] = await this.controller.getPropertiesInFile(file);
 		if (!data) return;
 
@@ -137,6 +140,7 @@ export default class MetaEdit extends Plugin {
 		const files: TFile[] = [];
 
 		markdownFiles.forEach((file) => {
+			if (!isMarkdownNote(file)) return;
 			const fileCache = this.app.metadataCache.getFileCache(file);
 
 			if (fileCache) {

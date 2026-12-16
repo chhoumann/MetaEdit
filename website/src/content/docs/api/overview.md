@@ -46,7 +46,7 @@ if (!api) {
 Every method follows the same rules:
 
 - **Files: `TFile` or vault path.** Every `file` parameter accepts a `TFile` or a vault-relative path string, exactly as `app.vault.getAbstractFileByPath` expects (`"projects/task.md"`, not an absolute OS path).
-- **Unresolvable files are silent no-ops.** A typo'd path produces no error, no notice, and no write: mutating methods resolve without doing anything, `getPropertyValue` and `getYamlPath` resolve to `undefined`, and `getPropertiesInFile` resolves to `[]`.
+- **Unresolvable files are silent no-ops.** MetaEdit skips missing files, non-Markdown attachments, and external files (`TExternalFile`). Mutating methods resolve without writing, `getPropertyValue` and `getYamlPath` resolve to `undefined`, and `getPropertiesInFile` resolves to `[]`.
 - **Almost everything is async.** Always `await` the returned promise. The exceptions are `getFilesWithProperty`, `getAutoProperties`, and `onMetadataChange`, which return synchronously - the first two return values, the last returns an unsubscribe function.
 - **Writes share MetaEdit's safety net.** API writes go through the same per-file write queue and reserved-key guards as the UI, so concurrent calls to the same file cannot race each other, and the keys `__proto__`, `constructor`, and `prototype` are refused on every YAML write path. See [write safety](/concepts/write-safety/).
 - **Errors reject the promise.** Genuine failures (reserved keys, invalid tag names, invalid YAML paths, stale edits) reject with a thrown `Error` instead of showing a notice, so wrap calls in `try`/`catch` when you build user-facing tools. The one exception: `createYamlProperty` shows a notice, and still resolves, when the property already exists.

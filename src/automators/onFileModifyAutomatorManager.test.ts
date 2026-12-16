@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TFile } from "obsidian";
-import { createTFile, Notice } from "../../tests/obsidian-stub";
+import { createExternalFile, createTFile, Notice } from "../../tests/obsidian-stub";
 import { log } from "../logger/logManager";
 import { GuiLogger } from "../logger/guiLogger";
 import { OnFileModifyAutomatorManager } from "./onFileModifyAutomatorManager";
@@ -65,6 +65,14 @@ describe("on-modify queue", () => {
 		const save = (file: TFile) => manager["onFileModify"](file);
 		return { manager, cachedRead, visit, save };
 	}
+
+	it("ignores external Markdown before reading or scheduling automation", async () => {
+		const { cachedRead, visit, save } = setup();
+		await save(createExternalFile("outside.md"));
+		await vi.runAllTimersAsync();
+		expect(cachedRead).not.toHaveBeenCalled();
+		expect(visit).not.toHaveBeenCalled();
+	});
 
 	it("drains in insertion order, without moving or rescheduling a file on repeated saves", async () => {
 		const { cachedRead, visit, save } = setup();
