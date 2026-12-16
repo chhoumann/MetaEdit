@@ -33,6 +33,16 @@ jobs:
                 ]
             e2e-command: |
                 pnpm run build
+                # The runner removes its log on stop, before the failure artifact upload.
+                save_log() {
+                    for log in /tmp/metaedit-obsidian-e2e/*/obsidian.log; do
+                        if [[ -f "$log" ]]; then
+                            mkdir -p .obsidian-e2e-artifacts
+                            cp "$log" .obsidian-e2e-artifacts/
+                        fi
+                    done
+                }
+                trap save_log ERR
                 trap 'pnpm run --silent stop:e2e-obsidian' EXIT
                 pnpm run --silent start:e2e-obsidian -- \
                     --obsidian-app "$OBSIDIAN_APP" \
@@ -40,9 +50,7 @@ jobs:
                     --print-env > "$RUNNER_TEMP/e2e-env.sh"
                 . "$RUNNER_TEMP/e2e-env.sh"
                 HOME="$OBSIDIAN_E2E_OBSIDIAN_HOME" ./node_modules/.bin/vitest run --config vitest.e2e.config.mts
-            artifact-paths: |
-                .obsidian-e2e-artifacts/
-                /tmp/metaedit-obsidian-e2e/*/obsidian.log
+            artifact-paths: .obsidian-e2e-artifacts/
 
     # Keep the required Test check stable across reusable job and matrix names.
     test:
