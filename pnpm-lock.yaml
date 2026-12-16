@@ -179,8 +179,8 @@ importers:
         specifier: ^0.17.0
         version: 0.17.0(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7)(yaml@2.9.1)))
       obsidian-policy:
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.2.0
+        version: 0.2.0
       obsidian-test-kit:
         specifier: ^0.4.0
         version: 0.4.0(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7)(yaml@2.9.1)))
@@ -832,8 +832,8 @@ packages:
       vitest:
         optional: true
 
-  obsidian-policy@0.1.0:
-    resolution: {integrity: sha512-W7ZgxOU/nfZOWhAuoPfax6hx54L+5hLr4V8e2fIMfxui0fF4H2m7Rb1g+mKQrwknN5KfIUx0Uq0uO3e2DCAQzA==}
+  obsidian-policy@0.2.0:
+    resolution: {integrity: sha512-U3BN2G67a3PQ6KEO+Y5bb9AFBnxX4o8qJH8/pvUBKadDCkL6ovUGG+7IaOsixNBsV3sXl4UecfwEUffbga45eQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
   obsidian-test-kit@0.4.0:
@@ -1446,7 +1446,7 @@ snapshots:
     optionalDependencies:
       vitest: 5.1.2(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7)(yaml@2.9.1))
 
-  obsidian-policy@0.1.0: {}
+  obsidian-policy@0.2.0: {}
 
   obsidian-test-kit@0.4.0(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7)(yaml@2.9.1))):
     optionalDependencies:
