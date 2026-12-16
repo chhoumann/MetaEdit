@@ -51,10 +51,18 @@ export function registerCliCommands(plugin: MetaEdit): void {
 				properties.find((p) => p.key === name && !p.isVirtual) ?? properties.find((p) => p.key === name);
 			if (target?.type === MetaType.Dataview && /[\r\n]/.test(value))
 				throw new Error("Inline values must be a single line.");
-			if (target?.type === MetaType.Tag || (target?.content != null && typeof target.content !== "string")) {
-				throw new Error(`Not a text property: ${name}`);
-			}
-			await plugin.controller.updatePropertyInFile(target ?? { key: name, type: MetaType.YAML }, value, file);
+			const requireText = (current: unknown) => {
+				if (target?.type === MetaType.Tag || (current != null && typeof current !== "string")) {
+					throw new Error(`Not a text property: ${name}`);
+				}
+			};
+			requireText(target?.content);
+			await plugin.controller.updatePropertyInFile(
+				target ?? { key: name, type: MetaType.YAML },
+				value,
+				file,
+				requireText,
+			);
 			return JSON.stringify({ path: file.path, name });
 		},
 	);

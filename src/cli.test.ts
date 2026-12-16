@@ -54,12 +54,13 @@ describe("native MetaEdit CLI", () => {
 	it("routes updates to the existing inline field and new names to YAML", async () => {
 		const { set, controller, file, props } = setup();
 		await set({ path, name: "status", value: "ready" });
-		expect(controller.updatePropertyInFile).toHaveBeenCalledWith(props[3], "ready", file);
+		expect(controller.updatePropertyInFile).toHaveBeenCalledWith(props[3], "ready", file, expect.any(Function));
 		await set({ path, name: "owner", value: "A B" });
 		expect(controller.updatePropertyInFile).toHaveBeenCalledWith(
 			{ key: "owner", type: MetaType.YAML },
 			"A B",
 			file,
+			expect.any(Function),
 		);
 	});
 

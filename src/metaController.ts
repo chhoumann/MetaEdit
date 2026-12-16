@@ -698,7 +698,12 @@ export default class MetaController {
 		}
 	}
 
-	public async updatePropertyInFile(property: Partial<Property>, newValue: unknown, file: TFile): Promise<void> {
+	public async updatePropertyInFile(
+		property: Partial<Property>,
+		newValue: unknown,
+		file: TFile,
+		validateTopLevelValue?: (current: unknown) => void,
+	): Promise<void> {
 		const { key } = property;
 		if (!key) return;
 
@@ -719,7 +724,14 @@ export default class MetaController {
 							expectedValue: property.content,
 							validateExpectedValue: true,
 						});
-					} else if (isTagsKey(key)) {
+						return;
+					}
+
+					// The key may have appeared or changed type while this write was queued.
+					if (validateTopLevelValue && Object.prototype.hasOwnProperty.call(frontmatter, key)) {
+						validateTopLevelValue(frontmatter[key]);
+					}
+					if (isTagsKey(key)) {
 						// Canonicalise `tags`: strip `#`, drop blanks, store a list.
 						// When the last tag is gone, remove the key (Decision E)
 						// rather than leave a dangling `tags:` / `tags: []`.

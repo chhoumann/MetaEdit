@@ -57,6 +57,35 @@ describe("Native CLI", () => {
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});
 
+	test.each([
+		{ initial: "status: draft", concurrent: ["review", "approved"], kind: "list" },
+		{ initial: "other: keep", concurrent: { owner: "Alice" }, kind: "mapping" },
+	])("refuses to overwrite a $kind committed after the CLI read", async ({ initial, concurrent }) => {
+		const { obsidian, sandbox } = getContext();
+		const path = sandbox.path("Concurrent.md");
+		await writeLiveFile(obsidian, path, `---\n${initial}\n---\nBody\n`);
+
+		// Commit the other edit after the CLI has queued its write, just before
+		// Obsidian supplies the live frontmatter to the mutation callback.
+		await evalJsonAsync(
+			obsidian,
+			`(() => {
+				const controller = app.plugins.plugins.metaedit.controller;
+				const process = controller.processFrontMatter.bind(controller);
+				controller.processFrontMatter = async (file, edit) => {
+					if (file.path !== ${JSON.stringify(path)}) return process(file, edit);
+					delete controller.processFrontMatter;
+					await app.fileManager.processFrontMatter(file, fm => { fm.status = ${JSON.stringify(concurrent)}; });
+					await process(file, edit);
+				};
+			})()`,
+		);
+		const result = await obsidian.execText("metaedit:set", { path, name: "status", value: "published" }, direct);
+		expect(result).toContain("Not a text property: status");
+		expect(await obsidian.execJson("metaedit:read", { path, name: "status" }, direct)).toEqual(concurrent);
+		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
+	});
+
 	test("reports missing notes and properties and refuses to flatten a list", async () => {
 		const { obsidian, sandbox } = getContext();
 		const path = sandbox.path("List.md");
