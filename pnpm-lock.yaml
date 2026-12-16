@@ -197,8 +197,8 @@ importers:
         specifier: ^4.7.9
         version: 4.7.9(picomatch@4.0.7)(svelte@5.60.2)(typescript@6.0.3)
       svelte-policy:
-        specifier: ^0.1.1
-        version: 0.1.1(svelte@5.60.2)
+        specifier: ^0.2.0
+        version: 0.2.0(svelte@5.60.2)
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -929,8 +929,8 @@ packages:
       svelte: ^4.0.0 || ^5.0.0
       typescript: ^5.0.0 || ^6.0.0
 
-  svelte-policy@0.1.1:
-    resolution: {integrity: sha512-Il3pBttMkmBCo6/ksicvLwyv/b0ZjMP9tsMo8rETWQZzJwqnhYHkzu7FoqrPIJnEvUrn1SRkm7BylDNGNr5F3g==}
+  svelte-policy@0.2.0:
+    resolution: {integrity: sha512-l9JHXMgFI1z1aHQI2EXFGB/zVHJ6e3Hb+6XBjRMEVu/7VTwzhLa+zxrSV0jY+XoLElBS/2lzKQc17Y91ZxKtHw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -1565,7 +1565,7 @@ snapshots:
     transitivePeerDependencies:
       - picomatch
 
-  svelte-policy@0.1.1(svelte@5.60.2):
+  svelte-policy@0.2.0(svelte@5.60.2):
     dependencies:
       esquery: 1.7.0
       svelte: 5.60.2
