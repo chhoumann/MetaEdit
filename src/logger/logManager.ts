@@ -1,25 +1,29 @@
 import type { ILogger } from "./ilogger";
 
 class LogManager {
-	public static loggers: ILogger[] = [];
+	private loggers: ILogger[] = [];
 
 	public register(logger: ILogger): LogManager {
-		LogManager.loggers.push(logger);
+		this.loggers.push(logger);
 
 		return this;
 	}
 
+	/** Drop every logger, so a plugin reload does not report each message twice. */
+	public reset(): void {
+		this.loggers = [];
+	}
+
 	logError(message: string) {
-		LogManager.loggers.forEach((logger) => logger.logError(message));
-		throw new Error();
+		this.loggers.forEach((logger) => logger.logError(message));
 	}
 
 	logWarning(message: string) {
-		LogManager.loggers.forEach((logger) => logger.logWarning(message));
+		this.loggers.forEach((logger) => logger.logWarning(message));
 	}
 
 	logMessage(message: string) {
-		LogManager.loggers.forEach((logger) => logger.logMessage(message));
+		this.loggers.forEach((logger) => logger.logMessage(message));
 	}
 }
 

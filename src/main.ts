@@ -103,6 +103,7 @@ export default class MetaEdit extends Plugin {
 	onunload() {
 		this.automatorManager.stopAutomators();
 		this.linkMenu.unregisterEvent();
+		log.reset();
 	}
 
 	async loadSettings() {
