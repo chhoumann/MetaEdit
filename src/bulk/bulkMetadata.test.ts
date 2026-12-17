@@ -155,6 +155,21 @@ describe("decideBulkWrite - merge policy", () => {
 		});
 	});
 
+	it("merges into a YAML date instead of treating it as a map", () => {
+		const due = new Date("2026-08-03T00:00:00.000Z");
+		const decision = decide({ exists: true, currentValue: due, rawValue: "x", policy: "merge" });
+		expect(decision).toEqual({ action: "write", value: [due, "x"], outcome: "merged" });
+		expect((decision as { value: unknown[] }).value[0]).toBe(due);
+	});
+
+	it("keeps every distinct date in a merged list", () => {
+		const first = new Date("2026-08-03T00:00:00.000Z");
+		const second = new Date("2026-09-01T00:00:00.000Z");
+		expect(uniqueConcat([first], [second])).toEqual([first, second]);
+		expect(valuesEqual(first, second)).toBe(false);
+		expect(valuesEqual(first, new Date(first.getTime()))).toBe(true);
+	});
+
 	it("preserves existing object elements while appending the new scalar", () => {
 		const current = [{ id: 1 }];
 		expect(decide({ exists: true, currentValue: current, rawValue: "x", policy: "merge" })).toEqual({
