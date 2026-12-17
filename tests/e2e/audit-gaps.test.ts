@@ -150,7 +150,7 @@ describe("MetaEdit audit gap coverage", () => {
 		);
 		expect(result.visits).toEqual([control]);
 		expect(Math.ceil(result.elapsed)).toBeGreaterThanOrEqual(5000);
-		expect(await sandbox.read(control)).toMatch(/taskCount: "?3"?/);
+		expect(await sandbox.read(control)).toContain("taskCount: 3\n");
 		expect(await sandbox.read(drawing)).toContain("taskCount: 0");
 		expect(await sandbox.read(pending), "unloaded plugin must not write queued progress").toContain("taskCount: 0");
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
@@ -225,9 +225,7 @@ describe("MetaEdit audit gap coverage", () => {
 		`,
 		);
 		// [x] b and [X] e are complete (2); [ ] a, [/] c, [-] d are incomplete (3); total 5.
-		expect(String(result.done)).toBe("2");
-		expect(String(result.todo)).toBe("3");
-		expect(String(result.total)).toBe("5");
+		expect(result).toEqual({ done: 2, todo: 3, total: 5 });
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});
 
