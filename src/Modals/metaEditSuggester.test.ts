@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type * as Obsidian from "obsidian";
-import { getFrontMatterInfo, parseYaml, type FuzzyMatch, type TFile } from "obsidian";
+import type { FuzzyMatch, TFile } from "obsidian";
 import { createTFile, Notice } from "../../tests/obsidian-stub";
 import MetaController from "../metaController";
 import { DEFAULT_SETTINGS } from "../Settings/defaultSettings";
@@ -34,18 +34,10 @@ async function setup(content: string) {
 			return note.content;
 		}),
 	};
-	const processFrontMatter = vi.fn(async (_file: TFile, edit: (data: Record<string, unknown>) => void) => {
-		const info = getFrontMatterInfo(note.content);
-		const data = parseYaml(info.frontmatter);
-		edit(data);
-		const lines = Object.entries(data).map(([key, value]) => `${key}: ${value}`);
-		note.content = (lines.length ? `---\n${lines.join("\n")}\n---\n` : "") + note.content.slice(info.contentStart);
-	});
 	const app = {
 		plugins: { plugins: {} },
 		metadataCache: { getFileCache: () => null },
 		vault,
-		fileManager: { processFrontMatter },
 	};
 	const plugin = { settings: DEFAULT_SETTINGS };
 	const controller = new MetaController(app as never, plugin as never);
@@ -53,7 +45,7 @@ async function setup(content: string) {
 	const picker = new MetaEditSuggester(app as never, plugin as never, rows, file, controller);
 	const transform = (item: Property) =>
 		picker["transformProperty"]({ item } as FuzzyMatch<Property>)({ stopPropagation() {} } as MouseEvent);
-	return { controller, note, file, rows, picker, transform, vault, processFrontMatter };
+	return { controller, note, file, rows, picker, transform, vault };
 }
 
 describe("Edit Meta actions", () => {
@@ -79,10 +71,9 @@ describe("Edit Meta actions", () => {
 
 	it.each([0, 1])("leaves both fields byte-identical on conflict from row %i", async (index) => {
 		const before = "---\nstatus: keep\n---\nstatus:: real\n";
-		const { rows, note, transform, processFrontMatter } = await setup(before);
+		const { rows, note, transform } = await setup(before);
 		await transform(rows[index]);
 		expect(note.content).toBe(before);
-		expect(processFrontMatter).not.toHaveBeenCalled();
 	});
 
 	it.each(["status:: old", "---\nstatus: old\n---\nBody"])("rejects a stale transform of %j", async (before) => {
@@ -92,38 +83,16 @@ describe("Edit Meta actions", () => {
 		expect(note.content).toBe(before.replace("old", "new"));
 	});
 
-	it("keeps the only inline field when processFrontMatter fails", async () => {
-		const { rows, note, transform, processFrontMatter } = await setup("status:: real");
-		processFrontMatter.mockRejectedValueOnce(new Error("disk full"));
-		await transform(rows[0]);
-		expect(note.content).toBe("status:: real");
-		expect(Notice.messages[Notice.messages.length - 1]).toContain("disk full");
-	});
-
-	it("keeps YAML when writing the inline destination fails", async () => {
-		const before = "---\nstatus: real\n---\nBody";
-		const { rows, note, transform, vault } = await setup(before);
-		vault.modify.mockRejectedValueOnce(new Error("disk full"));
-		vault.process.mockRejectedValueOnce(new Error("disk full"));
-		await transform(rows[0]);
-		expect(note.content).toBe(before);
-		expect(Notice.messages[Notice.messages.length - 1]).toContain("disk full");
-	});
-
-	it("keeps inline if the YAML destination was not persisted", async () => {
-		const { rows, note, transform, processFrontMatter } = await setup("status:: real");
-		processFrontMatter.mockResolvedValueOnce(undefined);
-		await transform(rows[0]);
-		expect(note.content).toBe("status:: real");
-	});
-
-	it("keeps YAML if the inline destination was not persisted", async () => {
-		const before = "---\nstatus: real\n---\nBody";
-		const { rows, note, transform, vault } = await setup(before);
-		vault.process.mockImplementationOnce(async (_, edit) => edit(before));
-		await transform(rows[0]);
-		expect(note.content).toBe(before);
-	});
+	it.each(["status:: real", "---\nstatus: real\n---\nBody"])(
+		"leaves %j untouched when the write fails",
+		async (before) => {
+			const { rows, note, transform, vault } = await setup(before);
+			vault.process.mockRejectedValueOnce(new Error("disk full"));
+			await transform(rows[0]);
+			expect(note.content).toBe(before);
+			expect(Notice.messages[Notice.messages.length - 1]).toContain("disk full");
+		},
+	);
 
 	it("transforms the selected inline duplicate after a header changes its offset", async () => {
 		const { rows, note, transform } = await setup("status:: x\ntext [status:: y] end");
@@ -131,34 +100,10 @@ describe("Edit Meta actions", () => {
 		expect(note.content).toBe("---\nstatus: y\n---\nstatus:: x\ntext end");
 	});
 
-	it("appends inline before removing YAML and preserves fenced examples", async () => {
+	it("moves YAML inline and preserves fenced examples", async () => {
 		const { rows, note, transform } = await setup("---\nstatus: real\n---\n~~~\nstatus:: fake\n~~~\n");
 		await transform(rows[0]);
 		expect(note.content).toBe("~~~\nstatus:: fake\n~~~\nstatus:: real\n");
-	});
-
-	it("retains both copies if YAML cleanup fails", async () => {
-		const { rows, note, transform, processFrontMatter } = await setup("---\nstatus: real\n---\nBody");
-		processFrontMatter.mockRejectedValueOnce(new Error("disk full"));
-		await transform(rows[0]);
-		expect(note.content).toBe("---\nstatus: real\n---\nBody\nstatus:: real");
-	});
-
-	it("retains both copies if inline cleanup fails", async () => {
-		const { rows, note, transform, vault } = await setup("status:: real");
-		vault.process.mockRejectedValueOnce(new Error("disk full"));
-		await transform(rows[0]);
-		expect(note.content).toBe("---\nstatus: real\n---\nstatus:: real");
-	});
-
-	it("does not remove a changed inline source after a YAML write", async () => {
-		const { rows, note, transform, processFrontMatter } = await setup("status:: real");
-		processFrontMatter.mockImplementationOnce(async () => {
-			note.content = "---\nstatus: real\n---\nstatus:: edited";
-		});
-		await transform(rows[0]);
-		expect(note.content).toBe("---\nstatus: real\n---\nstatus:: edited");
-		expect(Notice.messages[Notice.messages.length - 1]).toContain("note changed");
 	});
 
 	it("does not create a second header on legacy dot-closed frontmatter", async () => {
@@ -169,7 +114,7 @@ describe("Edit Meta actions", () => {
 	});
 
 	it("refuses YAML values that would parse as a different inline field", async () => {
-		const before = "---\nstatus: see [other:: x]\n---\nBody";
+		const before = '---\nstatus: "see [other:: x]"\n---\nBody';
 		const { rows, note, transform } = await setup(before);
 		await transform(rows[0]);
 		expect(note.content).toBe(before);

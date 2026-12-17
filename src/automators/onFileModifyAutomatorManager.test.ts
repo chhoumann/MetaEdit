@@ -8,7 +8,7 @@ import { OnModifyAutomatorType } from "./onFileModifyAutomators/onModifyAutomato
 import type { IOnFileModifyAutomator } from "./onFileModifyAutomators/IOnFileModifyAutomator";
 
 const resetLoggers = () => {
-	(log.constructor as unknown as { loggers: unknown[] }).loggers = [];
+	log.reset();
 	Notice.reset();
 };
 
@@ -44,6 +44,21 @@ describe("log.logWarning", () => {
 		log.logWarning("file Board not found.");
 
 		expect(Notice.messages).toEqual(["MetaEdit: (WARNING) file Board not found."]);
+	});
+
+	it("reports errors without throwing", () => {
+		expect(() => log.logError("could not update Board.")).not.toThrow();
+
+		expect(Notice.messages).toEqual(["MetaEdit: (ERROR) could not update Board."]);
+	});
+
+	it("drops registered loggers on reset, so a reloaded plugin reports once", () => {
+		log.reset();
+		log.register(new GuiLogger({} as never));
+
+		log.logWarning("once");
+
+		expect(Notice.messages).toEqual(["MetaEdit: (WARNING) once"]);
 	});
 });
 
@@ -105,6 +120,23 @@ describe("on-modify queue", () => {
 		await save(b);
 		await vi.runAllTimersAsync();
 		expect(visit.mock.calls).toEqual([[a], [b], [a]]);
+	});
+
+	it("keeps draining the queue after an automator fails on one file", async () => {
+		resetLoggers();
+		log.register(new GuiLogger({} as never));
+		const { visit, save } = setup();
+		const a = createTFile("a.md");
+		const b = createTFile("b.md");
+		visit.mockRejectedValueOnce(new Error("bad YAML"));
+
+		await save(a);
+		await save(b);
+		await vi.runAllTimersAsync();
+
+		expect(visit.mock.calls).toEqual([[a], [b]]);
+		expect(Notice.messages).toEqual(["MetaEdit: (ERROR) ProgressProperties could not update 'a.md': bad YAML"]);
+		resetLoggers();
 	});
 
 	it("cancels the timer and prevents a pending read from scheduling work after unload", async () => {

@@ -78,8 +78,7 @@ export class KanbanHelper extends OnFileModifyAutomator {
 				await this.updateFileInBoard(linkFile, board, lane);
 			} catch (error) {
 				// e.g. a linked note with malformed YAML makes getPropertiesInFile throw.
-				// logMessage is used (not logError, which re-throws) so one failing card
-				// is logged without aborting the rest or spamming a notice every edit.
+				// logMessage (not logError) so a failing card does not raise a notice on every edit.
 				const reason = error instanceof Error ? error.message : String(error);
 				log.logMessage(`KanbanHelper could not update '${link.link}': ${reason}`);
 			}

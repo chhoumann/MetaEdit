@@ -147,8 +147,11 @@ function wrapScalar(rawValue: string, wrapInArray: boolean): unknown {
 	return wrapInArray ? [rawValue] : rawValue;
 }
 
+/** A YAML mapping. Dates and other class instances are scalars. */
 export function isPlainObject(value: unknown): boolean {
-	return typeof value === "object" && value !== null && !Array.isArray(value);
+	if (typeof value !== "object" || value === null) return false;
+	const prototype: unknown = Object.getPrototypeOf(value);
+	return prototype === Object.prototype || prototype === null;
 }
 
 /** Normalize a frontmatter value into a list for merging. */
@@ -191,12 +194,13 @@ function dedupeKey(value: unknown): string {
 
 /** Deterministic JSON serialization with sorted object keys. */
 function stableStringify(value: unknown): string {
-	if (value === null || typeof value !== "object") {
-		return JSON.stringify(value) ?? "null";
-	}
-
 	if (Array.isArray(value)) {
 		return `[${value.map(stableStringify).join(",")}]`;
+	}
+
+	// A Date compares by its timestamp, not as an empty key list.
+	if (!isPlainObject(value)) {
+		return JSON.stringify(value) ?? "null";
 	}
 
 	const record = value as Record<string, unknown>;

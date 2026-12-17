@@ -20,10 +20,9 @@ import {
  * Drives the bulk "add/update a YAML property across many notes" flow shared by
  * the folder context-menu item and the multi-select (`files-menu`) item.
  *
- * Queue each processFrontMatter call with all other MetaEdit writes to the
- * same note, including both steps of a transform. Recheck conflicts inside
- * that callback against live YAML, since the prompt may have been open for
- * some time.
+ * Queue each frontmatter write with all other MetaEdit writes to the same
+ * note. Recheck conflicts inside that callback against live YAML, since the
+ * prompt may have been open for some time.
  */
 export class BulkMetadataEditor {
 	constructor(
@@ -174,13 +173,6 @@ export class BulkMetadataEditor {
 		policy: ConflictPolicy,
 		wrapInArray: boolean,
 	): Promise<BulkOutcome> {
-		// Defense in depth at the write boundary: `apply` already rejects reserved
-		// keys before the loop, but `applyToFile` is reachable on its own (TS
-		// `private` is not runtime-private and `plugin.bulkEditor` is public), so
-		// fail closed here too rather than letting a reserved key reach the
-		// `frontmatter[key] = ...` assignment below.
-		this.assertWritableKey(key);
-
 		if (!isMarkdownNote(file)) return "skipped";
 		let outcome: BulkOutcome = "skipped";
 

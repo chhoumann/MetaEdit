@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getFrontMatterInfo, parseYaml, type TFile } from "obsidian";
+import type { TFile } from "obsidian";
 import { createExternalFile, createTFile } from "../../tests/obsidian-stub";
 
 // Stub Svelte-backed modals so these controller tests can run without a DOM.
@@ -16,24 +16,15 @@ import { EditMode } from "../Types/editMode";
 // edits to the same file cannot interleave, even when the vault stub has no lock.
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
-// Minimal but faithful frontmatter <-> string round-trip for the in-memory vault:
-// `processFrontMatter` mutates the parsed object, the inline/whole-file path edits
-// the raw string, and both share one content store - exactly the two write
-// primitives that race in production.
-function serializeContent(fm: Record<string, unknown>, body: string): string {
-	const lines = Object.entries(fm).map(([key, value]) => `${key}: ${String(value)}`);
-	return `---\n${lines.join("\n")}\n---\n${body}`;
-}
-
 type Harness = {
 	app: any;
 	plugin: any;
 	controller: MetaController;
 	bulkEditor: BulkMetadataEditor;
 	files: Map<string, { content: string }>;
-	/** Paths whose `processFrontMatter` callback (the bulk write) has started. */
-	fmStarted: string[];
-	/** Optional hook run before each `vault.process`, used to gate a controller write. */
+	/** Path of every `vault.process` call, in the order they started. */
+	writesStarted: string[];
+	/** Optional hook run before each `vault.process` commits, used to gate a controller write. */
 	hooks: { beforeCommit?: (file: TFile, content: string) => Promise<void> | void };
 };
 
@@ -41,7 +32,7 @@ function makeHarness(initial: Record<string, string>): Harness {
 	const files = new Map<string, { content: string }>();
 	for (const [path, content] of Object.entries(initial)) files.set(path, { content });
 
-	const fmStarted: string[] = [];
+	const writesStarted: string[] = [];
 	const hooks: Harness["hooks"] = {};
 
 	const app: any = {
@@ -50,20 +41,11 @@ function makeHarness(initial: Record<string, string>): Harness {
 			read: async (file: TFile) => files.get(file.path)!.content,
 			cachedRead: async (file: TFile) => files.get(file.path)!.content,
 			process: async (file: TFile, edit: (content: string) => string) => {
+				writesStarted.push(file.path);
 				const content = edit(files.get(file.path)!.content);
 				if (hooks.beforeCommit) await hooks.beforeCommit(file, content);
 				files.get(file.path)!.content = content;
 				return content;
-			},
-		},
-		fileManager: {
-			processFrontMatter: async (file: TFile, fn: (fm: Record<string, unknown>) => void) => {
-				fmStarted.push(file.path);
-				const store = files.get(file.path)!;
-				const info = getFrontMatterInfo(store.content);
-				const fm = parseYaml(info.frontmatter);
-				fn(fm);
-				store.content = serializeContent(fm, store.content.slice(info.contentStart));
 			},
 		},
 	};
@@ -76,7 +58,7 @@ function makeHarness(initial: Record<string, string>): Harness {
 	plugin.controller = controller;
 	const bulkEditor = new BulkMetadataEditor(app, plugin);
 
-	return { app, plugin, controller, bulkEditor, files, fmStarted, hooks };
+	return { app, plugin, controller, bulkEditor, files, writesStarted, hooks };
 }
 
 /**
@@ -106,7 +88,8 @@ async function runGatedRace(harness: Harness, file: TFile) {
 	const pBulk = harness.bulkEditor.apply([file], "status", "draft", "skip");
 	await tick(); // post-fix: bulk is queued; pre-fix: bulk's write already ran
 
-	const bulkStartedWhileParked = harness.fmStarted.includes(file.path);
+	// The controller's write is the first; a second one is the bulk write.
+	const bulkStartedWhileParked = harness.writesStarted.length > 1;
 	releaseModify();
 	const [, summary] = await Promise.all([pController, pBulk]);
 
@@ -127,7 +110,7 @@ describe("BulkMetadataEditor serialization through the controller write queue", 
 		const harness = makeHarness({ [file.path]: "untouched" });
 		const selected = harness.bulkEditor.collectFromSelection([file]);
 		const result = await harness.bulkEditor.apply([file], "status", "draft", "overwrite");
-		expect(harness.fmStarted).toEqual([]);
+		expect(harness.writesStarted).toEqual([]);
 		expect(result.skipped).toBe(1);
 		expect(selected).toEqual([]);
 	});
@@ -139,11 +122,10 @@ describe("BulkMetadataEditor serialization through the controller write queue", 
 		const result = await runGatedRace(harness, createTFile(path));
 
 		// The bulk write must NOT have begun while the controller write held the
-		// queue. Pre-fix (direct processFrontMatter, unqueued) this is true and the
-		// assertion fails - which is the regression this proves.
+		// queue.
 		expect(result.bulkStartedWhileParked).toBe(false);
 		// Once the controller write completes, the bulk write runs.
-		expect(harness.fmStarted).toContain(path);
+		expect(harness.writesStarted).toEqual([path, path]);
 	});
 
 	it("does not lose the bulk frontmatter change when it races a controller whole-file write", async () => {
@@ -169,7 +151,8 @@ describe("BulkMetadataEditor serialization through the controller write queue", 
 		// The queued bulk write rejects. enqueueFileWrite must still propagate the
 		// failure to apply's per-file guard AND clean up the queue entry so the next
 		// write to the same path is not poisoned by the rejection.
-		harness.app.fileManager.processFrontMatter = vi.fn(async () => {
+		const process = harness.app.vault.process;
+		harness.app.vault.process = vi.fn(async () => {
 			throw new Error("boom");
 		});
 
@@ -178,6 +161,7 @@ describe("BulkMetadataEditor serialization through the controller write queue", 
 		expect(summary.failed).toBe(1);
 		expect(summary.failures).toEqual([{ path, error: "boom" }]);
 		expect(warn).toHaveBeenCalledTimes(1);
+		harness.app.vault.process = process;
 
 		// A subsequent same-file controller write still runs to completion, proving
 		// the queue recovered from the rejected bulk write.
@@ -213,16 +197,16 @@ describe("BulkMetadataEditor reserved-key guard", () => {
 				/reserved property name/,
 			);
 
-			// processFrontMatter was never invoked and the note is byte-for-byte intact.
-			expect(harness.fmStarted).not.toContain(path);
+			// No write was attempted and the note is byte-for-byte intact.
+			expect(harness.writesStarted).not.toContain(path);
 			expect(harness.files.get(path)!.content).toBe(ORIGINAL);
 		}
 	});
 
-	it("fails closed at the applyToFile write boundary when called directly (bypassing apply)", async () => {
+	it("fails closed at the write when applyToFile is called directly (bypassing apply)", async () => {
 		// TS `private` is not runtime-private and `plugin.bulkEditor` is public, so
-		// applyToFile is reachable on its own. The write-boundary guard must still
-		// keep "__proto__" from reaching `frontmatter[key] = ...`.
+		// applyToFile is reachable on its own. The controller's write refuses
+		// "__proto__" before it reaches the note.
 		const path = "reserved-applyToFile.md";
 		const harness = makeHarness({ [path]: ORIGINAL });
 		const file = createTFile(path);
@@ -231,7 +215,6 @@ describe("BulkMetadataEditor reserved-key guard", () => {
 			(harness.bulkEditor as any).applyToFile(file, "__proto__", "draft", "skip", false),
 		).rejects.toThrow(/reserved property name/);
 
-		expect(harness.fmStarted).not.toContain(path);
 		expect(harness.files.get(path)!.content).toBe(ORIGINAL);
 	});
 

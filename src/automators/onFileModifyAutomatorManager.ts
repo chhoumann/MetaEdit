@@ -80,7 +80,13 @@ export class OnFileModifyAutomatorManager implements IAutomatorManager {
 				if (!isMarkdownNote(file)) continue;
 
 				for (const automator of this.automators) {
-					await automator.onFileModify(file);
+					// One failing note or automator must not strand the rest of the queue.
+					try {
+						await automator.onFileModify(file);
+					} catch (error) {
+						const reason = error instanceof Error ? error.message : String(error);
+						log.logError(`${automator.type} could not update '${file.path}': ${reason}`);
+					}
 				}
 			}
 		},

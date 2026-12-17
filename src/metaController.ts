@@ -9,6 +9,7 @@ import type { ProgressProperty } from "./Types/progressProperty";
 import { ProgressPropertyOptions } from "./Types/progressPropertyOptions";
 import { MetaType } from "./Types/metaType";
 import { Notice, normalizePath } from "obsidian";
+import { applyEdits, type FileEdits, type FrontmatterUpdate } from "./fileEdits";
 import { log } from "./logger/logManager";
 import AutoPropertyValueModal from "./Modals/AutoPropertyValueModal/AutoPropertyValueModal";
 import type { AutoProperty } from "./Types/autoProperty";
@@ -21,7 +22,6 @@ import {
 } from "./multiValue";
 import {
 	getYamlPath,
-	isReservedFrontmatterKey,
 	isYamlParentContainerValue,
 	parseYamlPath,
 	setYamlPath,
@@ -53,7 +53,6 @@ import {
 	type StandardNativePropertyType,
 } from "./typedProperties/nativePropertyTypes";
 
-const fileWriteQueues: Map<string, Promise<unknown>> = new Map();
 const ADD_FIRST_SELECTION = "metaedit:multi-value:add-first";
 const ADD_TO_BEGINNING_SELECTION = "metaedit:multi-value:add-beginning";
 const ADD_TO_END_SELECTION = "metaedit:multi-value:add-end";
@@ -64,6 +63,7 @@ export default class MetaController {
 	private readonly app: App;
 	private plugin: MetaEdit;
 	private readonly hasTrackerPlugin: boolean = false;
+	private readonly fileWriteQueues = new Map<string, Promise<unknown>>();
 
 	constructor(app: App, plugin: MetaEdit) {
 		this.app = app;
@@ -83,24 +83,16 @@ export default class MetaController {
 	}
 
 	public async addYamlProp(propName: string, propValue: unknown, file: TFile): Promise<void> {
-		// Refuse reserved object-machinery keys before any work: assigning
-		// `frontmatter["__proto__"] = value` below is silently dropped (or
-		// pollutes the prototype) while reporting success. Fail closed up front,
-		// identically to the bulk path's write boundary.
-		this.assertWritableKey(propName);
-
 		propValue = this.newYamlValue(propName, propValue);
 
 		let propertyExists = false;
-		await this.enqueueFileWrite(file, async () => {
-			await this.processFrontMatter(file, (frontmatter) => {
-				if (Object.prototype.hasOwnProperty.call(frontmatter, propName)) {
-					propertyExists = true;
-					return;
-				}
+		await this.processFrontMatter(file, (frontmatter) => {
+			if (Object.prototype.hasOwnProperty.call(frontmatter, propName)) {
+				propertyExists = true;
+				return;
+			}
 
-				frontmatter[propName] = propValue;
-			});
+			frontmatter[propName] = propValue;
 		});
 
 		if (propertyExists) {
@@ -138,10 +130,7 @@ export default class MetaController {
 	 *
 	 * Placement is computed by {@link MetaEditParser.computeInlineInsertIndex} so the
 	 * field is never inserted inside frontmatter or an ordinary fenced code block.
-	 * Admonition `ad-*` fences remain readable metadata containers. The write goes
-	 * through the per-file queue, so it serializes with other MetaEdit writes instead of
-	 * racing them (the previous implementation read and wrote outside the queue, and
-	 * silently no-opped when the chosen line index was 0).
+	 * Admonition `ad-*` fences remain readable metadata containers.
 	 */
 	public async appendDataviewField(
 		propName: string,
@@ -152,11 +141,9 @@ export default class MetaController {
 		const valueStr = Array.isArray(propValue) ? propValue.join(", ") : String(propValue);
 		const location = options.location ?? "afterLastMatch";
 
-		await this.enqueueFileWrite(file, () =>
-			this.app.vault.process(file, (content) =>
-				this.parser.insertInlineField(content, propName, valueStr, location),
-			),
-		);
+		await this.writeFile(file, {
+			body: (content) => this.parser.insertInlineField(content, propName, valueStr, location),
+		});
 	}
 
 	public async editMetaElement(property: Property, meta: Property[], file: TFile): Promise<void> {
@@ -271,8 +258,8 @@ export default class MetaController {
 			complete = tasks.filter((i) => (i.task ?? "").toLowerCase() === "x").length;
 			incomplete = total - complete;
 
-			const props = await this.progressPropHelper(properties, meta, { total, complete, incomplete });
-			await this.updateMultipleInFile(props, file);
+			const props = this.progressPropHelper(properties, meta, { total, complete, incomplete });
+			if (props.length > 0) await this.updateMultipleInFile(props, file);
 		} catch (e) {
 			log.logError(e instanceof Error ? e.message : String(e));
 		}
@@ -339,22 +326,17 @@ export default class MetaController {
 	 * {@link addYamlProp} - this does NOT apply the legacy EditMode single/multi
 	 * wrap (List is the explicit array path) and does NOT canonicalize tags (the
 	 * tags widget already yields canonical strings, so create round-trips exactly
-	 * like native edit does). Reuses addYamlProp's guards and serialized queue,
-	 * with a create-guard re-read inside processFrontMatter so a key added between
-	 * modal-open and write is never clobbered.
+	 * like native edit does). The key is re-checked inside the write, so a key
+	 * added between modal-open and write is never clobbered.
 	 */
 	public async createNativeYamlProperty(key: string, value: unknown, file: TFile): Promise<void> {
-		this.assertWritableKey(key);
-
 		let propertyExists = false;
-		await this.enqueueFileWrite(file, async () => {
-			await this.processFrontMatter(file, (frontmatter) => {
-				if (Object.prototype.hasOwnProperty.call(frontmatter, key)) {
-					propertyExists = true;
-					return;
-				}
-				frontmatter[key] = value;
-			});
+		await this.processFrontMatter(file, (frontmatter) => {
+			if (Object.prototype.hasOwnProperty.call(frontmatter, key)) {
+				propertyExists = true;
+				return;
+			}
+			frontmatter[key] = value;
 		});
 
 		if (propertyExists) {
@@ -368,20 +350,20 @@ export default class MetaController {
 			return;
 		}
 
-		await this.enqueueFileWrite(file, async () => {
-			if (property.type === MetaType.YAML) {
-				await this.processFrontMatter(file, (frontmatter) => {
-					this.assertYamlSelection(frontmatter, property);
-					delete frontmatter[property.key];
-				});
-			} else if (property.type === MetaType.Dataview) {
-				await this.app.vault.process(file, (content) => {
+		if (property.type === MetaType.YAML) {
+			await this.processFrontMatter(file, (frontmatter) => {
+				this.assertYamlSelection(frontmatter, property);
+				delete frontmatter[property.key];
+			});
+		} else if (property.type === MetaType.Dataview) {
+			await this.writeFile(file, {
+				body: (content) => {
 					const updated = this.parser.removeInlineField(content, property);
 					if (updated === null) new Notice("The inline field changed. Reopen Edit Meta and try again.");
 					return updated ?? content;
-				});
-			}
-		});
+				},
+			});
+		}
 	}
 
 	private assertYamlSelection(frontmatter: Record<string, unknown>, property: Property) {
@@ -393,102 +375,83 @@ export default class MetaController {
 		}
 	}
 
-	/** One queue entry covers both writes. A failed cleanup may leave both copies. */
+	/** One write moves the value, so the note never ends up with both copies or neither. */
 	public async transformProperty(property: Property, file: TFile): Promise<void> {
 		if (property.isNested || property.isVirtual || this.isYamlParentContainer(property)) {
 			throw new Error("Only top-level values can be transformed.");
 		}
-		await this.enqueueFileWrite(file, async () => {
-			if (property.type === MetaType.Dataview) await this.inlineToYaml(property, file);
-			else if (property.type === MetaType.YAML) await this.yamlToInline(property, file);
-		});
+		if (property.type === MetaType.Dataview) await this.writeFile(file, this.inlineToYaml(property));
+		else if (property.type === MetaType.YAML) await this.writeFile(file, this.yamlToInline(property));
 	}
 
-	private async inlineToYaml(property: Property, file: TFile) {
+	private inlineToYaml(property: Property): FileEdits {
 		const { key } = property;
-		this.assertWritableKey(key);
-		const original = await this.app.vault.read(file);
-		const { frontmatter, bodyStart } = this.parser.readTransformFrontmatter(original);
-		const withoutSource = this.parser.removeInlineField(original, property);
-		if (withoutSource === null) throw new Error("The inline field changed. Reopen Edit Meta and try again.");
-
-		const assertAvailable = (data: Record<string, unknown>) => {
-			if (Object.prototype.hasOwnProperty.call(data, key))
-				throw new Error("A YAML property with this name already exists.");
-		};
-		assertAvailable(frontmatter);
 		const value = this.newYamlValue(key, property.content);
-		await this.processFrontMatter(file, (data) => {
-			assertAvailable(data);
-			data[key] = value;
-		});
-
-		// Header serialization moves every body offset. Splice only if the entire
-		// original body still matches and the destination survived serialization.
-		await this.app.vault.process(file, (current) => {
-			const saved = this.parser.readTransformFrontmatter(current);
-			if (
-				!frontmatterValuesEqual(saved.frontmatter[key], value) ||
-				current.slice(saved.bodyStart) !== original.slice(bodyStart)
-			) {
-				throw new Error("The note changed. Check both fields before retrying.");
-			}
-			return current.slice(0, saved.bodyStart) + withoutSource.slice(bodyStart);
-		});
+		return {
+			body: (content) => {
+				// Refuses headers Obsidian and the inline parser would delimit differently.
+				this.parser.readTransformFrontmatter(content);
+				const updated = this.parser.removeInlineField(content, property);
+				if (updated === null) throw new Error("The inline field changed. Reopen Edit Meta and try again.");
+				return updated;
+			},
+			frontmatter: (frontmatter) => {
+				if (Object.prototype.hasOwnProperty.call(frontmatter, key)) {
+					throw new Error("A YAML property with this name already exists.");
+				}
+				frontmatter[key] = value;
+			},
+		};
 	}
 
-	private async yamlToInline(property: Property, file: TFile) {
+	private yamlToInline(property: Property): FileEdits {
 		const { key, content } = property;
 		const value = Array.isArray(content) ? content.join(", ") : String(content);
-		const expected = await this.app.vault.process(file, (current) => {
-			this.assertYamlSelection(this.parser.readTransformFrontmatter(current).frontmatter, property);
-			if (this.parser.parseInlineContent(current).some((field) => field.key === key)) {
-				throw new Error("An inline field with this name already exists.");
-			}
-			const updated = this.parser.insertInlineField(current, key, value, "end");
-			if (
-				/[\r\n]/.test(key + value) ||
-				!this.parser.parseInlineContent(updated).some((field) => field.key === key && field.content === value)
-			) {
-				throw new Error("This property cannot be represented as an inline field.");
-			}
-			return updated;
-		});
-
-		if ((await this.app.vault.read(file)) !== expected) {
-			throw new Error("The note changed. Check both fields before retrying.");
-		}
-		await this.processFrontMatter(file, (frontmatter) => {
-			this.assertYamlSelection(frontmatter, property);
-			delete frontmatter[key];
-		});
+		return {
+			body: (current) => {
+				this.parser.readTransformFrontmatter(current);
+				if (this.parser.parseInlineContent(current).some((field) => field.key === key)) {
+					throw new Error("An inline field with this name already exists.");
+				}
+				const updated = this.parser.insertInlineField(current, key, value, "end");
+				if (
+					/[\r\n]/.test(key + value) ||
+					!this.parser
+						.parseInlineContent(updated)
+						.some((field) => field.key === key && field.content === value)
+				) {
+					throw new Error("This property cannot be represented as an inline field.");
+				}
+				return updated;
+			},
+			frontmatter: (frontmatter) => {
+				this.assertYamlSelection(frontmatter, property);
+				delete frontmatter[key];
+			},
+		};
 	}
 
-	private async progressPropHelper(
+	/** Progress counts that differ from the note. YAML gets a number; an inline field is text. */
+	private progressPropHelper(
 		progressProps: ProgressProperty[],
 		meta: Property[],
 		counts: { total: number; complete: number; incomplete: number },
-	) {
-		return progressProps.reduce((obj: Property[], el) => {
+	): Property[] {
+		return progressProps.flatMap((el) => {
 			const property = meta.find((prop) => prop.key === el.name);
-			if (property) {
-				switch (el.type) {
-					case ProgressPropertyOptions.TaskComplete:
-						obj.push({ ...property, content: counts.complete.toString() });
-						break;
-					case ProgressPropertyOptions.TaskIncomplete:
-						obj.push({ ...property, content: counts.incomplete.toString() });
-						break;
-					case ProgressPropertyOptions.TaskTotal:
-						obj.push({ ...property, content: counts.total.toString() });
-						break;
-					default:
-						break;
-				}
-			}
+			const count =
+				el.type === ProgressPropertyOptions.TaskComplete
+					? counts.complete
+					: el.type === ProgressPropertyOptions.TaskIncomplete
+						? counts.incomplete
+						: el.type === ProgressPropertyOptions.TaskTotal
+							? counts.total
+							: undefined;
+			if (!property || count === undefined) return [];
 
-			return obj;
-		}, []);
+			const content = property.type === MetaType.YAML ? count : String(count);
+			return property.content === content ? [] : [{ ...property, content }];
+		});
 	}
 
 	private async standardMode(property: Property, file: TFile): Promise<void> {
@@ -707,53 +670,45 @@ export default class MetaController {
 		const { key } = property;
 		if (!key) return;
 
-		// Guard the direct frontmatter key before opening the file. Deeper path
-		// segments (a nested `parent.__proto__` write) are refused by
-		// `setYamlPath` itself; this catches the top-level `frontmatter[key] = `
-		// sink. A reserved `tags`/`tag` key is impossible, so this is harmless
-		// for the tags branch.
-		if (property.type === MetaType.YAML) this.assertWritableKey(key);
+		if (property.type === MetaType.YAML) {
+			await this.processFrontMatter(file, (frontmatter) => {
+				if (property.path && property.path.length > 1) {
+					setYamlPath(frontmatter, property.path, newValue, {
+						createParents: false,
+						createLeaf: false,
+						expectedValue: property.content,
+						validateExpectedValue: true,
+					});
+					return;
+				}
 
-		await this.enqueueFileWrite(file, async () => {
-			if (property.type === MetaType.YAML) {
-				await this.processFrontMatter(file, (frontmatter) => {
-					if (property.path && property.path.length > 1) {
-						setYamlPath(frontmatter, property.path, newValue, {
-							createParents: false,
-							createLeaf: false,
-							expectedValue: property.content,
-							validateExpectedValue: true,
-						});
-						return;
-					}
+				// The key may have appeared or changed type while this write was queued.
+				if (validateTopLevelValue && Object.prototype.hasOwnProperty.call(frontmatter, key)) {
+					validateTopLevelValue(frontmatter[key]);
+				}
+				if (isTagsKey(key)) {
+					// Canonicalise `tags`: strip `#`, drop blanks, store a list.
+					// When the last tag is gone, remove the key (Decision E)
+					// rather than leave a dangling `tags:` / `tags: []`.
+					const tags = splitFrontmatterTags(newValue);
+					if (tags.length === 0) delete frontmatter[key];
+					else frontmatter[key] = tags;
+				} else {
+					frontmatter[key] = newValue;
+				}
+			});
+			return;
+		}
 
-					// The key may have appeared or changed type while this write was queued.
-					if (validateTopLevelValue && Object.prototype.hasOwnProperty.call(frontmatter, key)) {
-						validateTopLevelValue(frontmatter[key]);
-					}
-					if (isTagsKey(key)) {
-						// Canonicalise `tags`: strip `#`, drop blanks, store a list.
-						// When the last tag is gone, remove the key (Decision E)
-						// rather than leave a dangling `tags:` / `tags: []`.
-						const tags = splitFrontmatterTags(newValue);
-						if (tags.length === 0) delete frontmatter[key];
-						else frontmatter[key] = tags;
-					} else {
-						frontmatter[key] = newValue;
-					}
-				});
-				return;
-			}
+		if (property.type === MetaType.Tag) {
+			await this.writeFile(file, { body: this.tagOccurrenceEdit(property, newValue) });
+			return;
+		}
 
-			if (property.type === MetaType.Tag) {
-				await this.writeTagOccurrence(property, newValue, file);
-				return;
-			}
-
-			if (property.type !== MetaType.Dataview) return;
-			await this.app.vault.process(file, (content) =>
+		if (property.type !== MetaType.Dataview) return;
+		await this.writeFile(file, {
+			body: (content) =>
 				this.parser.replaceInlineFieldValuesInContent(content, [{ key, value: String(newValue) }]),
-			);
 		});
 	}
 
@@ -763,7 +718,7 @@ export default class MetaController {
 	 * change to the note refuses to write (with a Notice) rather than corrupt
 	 * unrelated text. `newValue` is the full replacement token computed by the UI.
 	 */
-	private async writeTagOccurrence(property: Partial<Property>, newValue: unknown, file: TFile): Promise<void> {
+	private tagOccurrenceEdit(property: Partial<Property>, newValue: unknown): (content: string) => string {
 		// The UI passes a full token (`#new`, `#a/leaf`, `#tag:value`); a bare
 		// value from the API (`"done"`) is normalised to `#done`. Reject anything
 		// that is not a single valid tag rather than splice invalid text into the
@@ -773,7 +728,7 @@ export default class MetaController {
 			throw new Error(`'${String(newValue)}' is not a valid tag name.`);
 		}
 
-		await this.app.vault.process(file, (content) => {
+		return (content) => {
 			const updated = spliceTag(content, property.position, property.key ?? "", newToken);
 
 			if (updated === null) {
@@ -783,100 +738,63 @@ export default class MetaController {
 			}
 
 			return updated;
-		});
+		};
 	}
 
 	/**
-	 * Throw if `key` is a reserved object-machinery name that can never be written
-	 * as a frontmatter property (see {@link isReservedFrontmatterKey}). Centralizes
-	 * the refusal so every dynamic `frontmatter[key] = value` sink in the controller
-	 * - `addYamlProp`, `updatePropertyInFile`, `updateMultipleInFile` - fails closed
-	 * identically to the bulk editor's write boundary, instead of silently dropping
-	 * the change (or polluting the prototype) while reporting success.
+	 * Apply a batch of edits in one write, so a failing property leaves the note
+	 * untouched rather than half-updated.
 	 */
-	private assertWritableKey(key: string): void {
-		if (isReservedFrontmatterKey(key)) {
-			throw new Error(`"${key}" is a reserved property name and cannot be written to frontmatter.`);
-		}
-	}
-
 	private async updateMultipleInFile(properties: Property[], file: TFile): Promise<void> {
-		// Refuse a batch with ANY reserved YAML key BEFORE the write starts. This
-		// method splices body tags before writing frontmatter, so validating up
-		// front keeps the batch atomic: a reserved key never lets the tag/text
-		// edits land while the frontmatter write is the part that fails. A nested
-		// property carries its key in `path`, so every string segment is checked -
-		// not just `prop.key` - otherwise `setYamlPath` would only throw later,
-		// inside `processFrontMatter`, after the tag splice already wrote.
-		for (const prop of properties) {
-			if (prop.type !== MetaType.YAML) continue;
-			if (prop.path && prop.path.length > 0) {
-				for (const segment of prop.path) {
-					if (typeof segment === "string") this.assertWritableKey(segment);
+		const yamlProperties = properties.filter((prop) => prop.type === MetaType.YAML);
+		// Highest offset first keeps earlier spans valid as later ones change length.
+		const tagProperties = properties
+			.filter((prop) => prop.type === MetaType.Tag)
+			.sort((a, b) => (b.position?.start ?? 0) - (a.position?.start ?? 0));
+		const replacements = properties
+			.filter((prop) => prop.type === MetaType.Dataview && prop.key)
+			.map((prop) => ({ key: prop.key, value: String(prop.content) }));
+
+		await this.writeFile(file, {
+			// Tags are spliced by their parsed offsets, so they go before the inline
+			// replacements and the frontmatter rewrite move any text. A stale span is
+			// skipped, never forced, so a batch never corrupts prose.
+			body: (content) => {
+				for (const prop of tagProperties) {
+					const token = normalizeTagToken(String(prop.content));
+					if (!isValidTagToken(token)) {
+						log.logMessage(
+							`MetaEdit skipped tag '${prop.key}': '${String(prop.content)}' is not a valid tag.`,
+						);
+						continue;
+					}
+					const updated = spliceTag(content, prop.position, prop.key, token);
+					if (updated === null) {
+						log.logMessage(`MetaEdit skipped tag '${prop.key}': its position no longer matches the note.`);
+						continue;
+					}
+					content = updated;
 				}
-			} else {
-				this.assertWritableKey(prop.key);
-			}
-		}
-
-		await this.enqueueFileWrite(file, async () => {
-			const yamlProperties = properties.filter((prop) => prop.type === MetaType.YAML);
-			const tagProperties = properties.filter((prop) => prop.type === MetaType.Tag);
-			const textProperties = properties.filter((prop) => prop.type === MetaType.Dataview && prop.key);
-
-			// Splice body tags FIRST, while their parsed offsets still match the
-			// file. A later processFrontMatter write only touches the frontmatter,
-			// so it preserves these body edits; doing it the other way round would
-			// shift every body offset and stale the tag spans. Highest-offset-first
-			// keeps earlier spans valid as later ones change length; a stale span
-			// is skipped, never forced, so a batch never corrupts prose.
-			if (tagProperties.length > 0) {
-				await this.app.vault.process(file, (content) => {
-					for (const prop of tagProperties.sort(
-						(a, b) => (b.position?.start ?? 0) - (a.position?.start ?? 0),
-					)) {
-						const token = normalizeTagToken(String(prop.content));
-						if (!isValidTagToken(token)) {
-							log.logMessage(
-								`MetaEdit skipped tag '${prop.key}': '${String(prop.content)}' is not a valid tag.`,
-							);
-							continue;
+				return replacements.length > 0
+					? this.parser.replaceInlineFieldValuesInContent(content, replacements)
+					: content;
+			},
+			frontmatter:
+				yamlProperties.length > 0
+					? (frontmatter) => {
+							// Apply roots before paths that may depend on them.
+							for (const prop of yamlProperties) {
+								if (!prop.path) frontmatter[prop.key] = prop.content;
+							}
+							for (const prop of yamlProperties) {
+								if (prop.path)
+									setYamlPath(frontmatter, prop.path, prop.content, {
+										createParents: false,
+										createLeaf: false,
+									});
+							}
 						}
-						const updated = spliceTag(content, prop.position, prop.key, token);
-						if (updated === null) {
-							log.logMessage(
-								`MetaEdit skipped tag '${prop.key}': its position no longer matches the note.`,
-							);
-							continue;
-						}
-						content = updated;
-					}
-					return content;
-				});
-			}
-
-			if (yamlProperties.length > 0) {
-				await this.processFrontMatter(file, (frontmatter) => {
-					// Apply roots before paths that may depend on them.
-					for (const prop of yamlProperties) {
-						if (!prop.path) frontmatter[prop.key] = prop.content;
-					}
-					for (const prop of yamlProperties) {
-						if (prop.path)
-							setYamlPath(frontmatter, prop.path, prop.content, {
-								createParents: false,
-								createLeaf: false,
-							});
-					}
-				});
-			}
-
-			if (textProperties.length > 0) {
-				const replacements = textProperties.map((prop) => ({ key: prop.key, value: String(prop.content) }));
-				await this.app.vault.process(file, (content) =>
-					this.parser.replaceInlineFieldValuesInContent(content, replacements),
-				);
-			}
+					: undefined,
 		});
 	}
 
@@ -902,18 +820,15 @@ export default class MetaController {
 				throw new Error("native Properties editing only supports top-level YAML frontmatter.");
 			}
 
-			this.assertWritableKey(property.key);
-			await this.enqueueFileWrite(file, async () => {
-				await this.processFrontMatter(file, (frontmatter) => {
-					if (!Object.prototype.hasOwnProperty.call(frontmatter, property.key)) {
-						throw new Error("current value changed before update.");
-					}
-					if (!frontmatterValuesEqual(frontmatter[property.key], property.content)) {
-						throw new Error("current value changed before update.");
-					}
+			await this.processFrontMatter(file, (frontmatter) => {
+				if (!Object.prototype.hasOwnProperty.call(frontmatter, property.key)) {
+					throw new Error("current value changed before update.");
+				}
+				if (!frontmatterValuesEqual(frontmatter[property.key], property.content)) {
+					throw new Error("current value changed before update.");
+				}
 
-					frontmatter[property.key] = newValue;
-				});
+				frontmatter[property.key] = newValue;
 			});
 			return true;
 		} catch (error) {
@@ -946,10 +861,8 @@ export default class MetaController {
 	public async updateYamlPath(path: string | readonly YamlPathSegment[], value: unknown, file: TFile): Promise<void> {
 		const resolvedPath = parseYamlPath(path);
 
-		await this.enqueueFileWrite(file, async () => {
-			await this.processFrontMatter(file, (frontmatter) => {
-				setYamlPath(frontmatter, resolvedPath, value, { createParents: false, createLeaf: false });
-			});
+		await this.processFrontMatter(file, (frontmatter) => {
+			setYamlPath(frontmatter, resolvedPath, value, { createParents: false, createLeaf: false });
 		});
 	}
 
@@ -962,46 +875,42 @@ export default class MetaController {
 		const resolvedPath = parseYamlPath(path);
 		const createParents = options.createParents ?? true;
 
-		await this.enqueueFileWrite(file, async () => {
-			await this.processFrontMatter(file, (frontmatter) => {
-				setYamlPath(frontmatter, resolvedPath, value, { createParents });
-			});
+		await this.processFrontMatter(file, (frontmatter) => {
+			setYamlPath(frontmatter, resolvedPath, value, { createParents });
 		});
 	}
 
 	/**
-	 * Serialize a frontmatter mutation with all other writes to this file,
-	 * including transforms that span more than one vault operation.
+	 * Serialize a frontmatter mutation with all other writes to this file.
 	 *
 	 * Internal: reachable via the public `plugin.controller` but NOT part of the
-	 * `IMetaEditApi` contract; treat it as a controller-internal escape hatch. The
-	 * `update` callback runs at the top of the queue and MUST NOT itself enqueue
-	 * another write to the same file (e.g. call back into a queued controller
-	 * method), because that inner write would chain behind this one's still-pending
-	 * promise and deadlock.
-	 *
-	 * Because the callback assigns frontmatter keys directly, it does NOT pass
-	 * through `assertWritableKey`: the caller owns key validation. The only caller,
-	 * the bulk editor, already refuses reserved keys at its own boundaries
-	 * (`isReservedFrontmatterKey`); any new caller must do the same.
+	 * `IMetaEditApi` contract; the bulk editor is the only caller. Reserved keys
+	 * are refused by the write itself, like every other frontmatter write.
 	 */
-	public async enqueueFrontmatterWrite(
-		file: TFile,
-		update: (frontmatter: Record<string, unknown>) => void,
-	): Promise<void> {
-		await this.enqueueFileWrite(file, () => this.processFrontMatter(file, update));
+	public async enqueueFrontmatterWrite(file: TFile, update: FrontmatterUpdate): Promise<void> {
+		await this.processFrontMatter(file, update);
 	}
 
-	private async processFrontMatter(
-		file: TFile,
-		update: (frontmatter: Record<string, unknown>) => void,
-	): Promise<void> {
-		await this.app.fileManager.processFrontMatter(file, update);
+	private async processFrontMatter(file: TFile, update: FrontmatterUpdate): Promise<void> {
+		await this.writeFile(file, { frontmatter: update });
+	}
+
+	/**
+	 * The one place MetaEdit writes a note: a single `vault.process`, queued behind
+	 * this controller's earlier writes to the same file. Everything the edits
+	 * check or change is read inside that call, so nothing can slip in between.
+	 */
+	private async writeFile(file: TFile, edits: FileEdits): Promise<void> {
+		await this.enqueueFileWrite(file, () => this.processFile(file, edits));
+	}
+
+	private async processFile(file: TFile, edits: FileEdits): Promise<void> {
+		await this.app.vault.process(file, (content) => applyEdits(content, edits));
 	}
 
 	private async enqueueFileWrite<T>(file: TFile, task: () => Promise<T>): Promise<T> {
 		const key = normalizePath(file.path);
-		const previous = fileWriteQueues.get(key) ?? Promise.resolve();
+		const previous = this.fileWriteQueues.get(key) ?? Promise.resolve();
 		const queued = previous
 			.catch(() => undefined)
 			.then(() => {
@@ -1009,13 +918,13 @@ export default class MetaController {
 				return task();
 			});
 
-		fileWriteQueues.set(key, queued);
+		this.fileWriteQueues.set(key, queued);
 
 		try {
 			return await queued;
 		} finally {
-			if (fileWriteQueues.get(key) === queued) {
-				fileWriteQueues.delete(key);
+			if (this.fileWriteQueues.get(key) === queued) {
+				this.fileWriteQueues.delete(key);
 			}
 		}
 	}

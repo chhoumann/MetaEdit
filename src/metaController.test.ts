@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { type TFile } from "obsidian";
+import { stringifyYaml, type TFile } from "obsidian";
 import { App, createExternalFile, createTFile } from "../tests/obsidian-stub";
 
 // The controller transitively imports Svelte-backed modals, which the node test
@@ -20,6 +20,10 @@ import type { AutoProperty } from "./Types/autoProperty";
 import { EditMode } from "./Types/editMode";
 import { MetaType } from "./Types/metaType";
 import type { Property } from "./parser";
+import { readFrontmatter } from "./frontmatter";
+import { applyEdits } from "./fileEdits";
+import type { ProgressProperty } from "./Types/progressProperty";
+import { ProgressPropertyOptions } from "./Types/progressPropertyOptions";
 
 const setup = (initial: string) => {
 	const store = { content: initial };
@@ -393,12 +397,14 @@ describe("MetaController.persistAutoPropertyChoices", () => {
 
 async function setupFrontmatter(
 	initial: Record<string, unknown> = {},
-	{ mode = EditMode.AllSingle, withoutTypeManager = false } = {},
+	{ mode = EditMode.AllSingle, withoutTypeManager = false, body = "body\n" } = {},
 ) {
 	const app = new App();
-	const file = createTFile("note.md");
-	await app.fileManager.processFrontMatter(file, (fm) => Object.assign(fm, initial));
-	const processFrontMatter = vi.spyOn(app.fileManager, "processFrontMatter");
+	// Obsidian's processFrontMatter is vault.process around the same transform.
+	app.fileManager.processFrontMatter = (file, update) =>
+		app.vault.process(file, (content) => applyEdits(content, { frontmatter: update })).then(() => undefined);
+	const header = Object.keys(initial).length > 0 ? `---\n${stringifyYaml(initial)}---\n` : "";
+	const file = (await app.vault.create("note.md", header + body)) as unknown as TFile;
 	const vaultProcess = vi.spyOn(app.vault, "process");
 	const setType = vi.fn();
 	if (!withoutTypeManager) Object.assign(app, { metadataTypeManager: { setType } });
@@ -406,15 +412,18 @@ async function setupFrontmatter(
 		settings: {
 			EditMode: { mode, properties: [] },
 			AutoProperties: { enabled: false, properties: [] },
+			ProgressProperties: { enabled: false, properties: [] as ProgressProperty[] },
 		},
 	};
 	return {
+		plugin,
 		controller: new MetaController(app as never, plugin as never),
 		file,
+		app,
 		get fm() {
-			return app.metadataCache.getFileCache(file).frontmatter;
+			return app.vault.read(file).then((content) => readFrontmatter(content) ?? {});
 		},
-		processFrontMatter,
+		read: () => app.vault.read(file),
 		vaultProcess,
 		setType,
 	};
@@ -444,7 +453,7 @@ describe("MetaController native YAML property editing", () => {
 
 		await ctx.controller.editMetaElement({ key: "status", content: "old", type: MetaType.YAML }, [], ctx.file);
 
-		expect(ctx.fm.status).toBe(submitted);
+		expect((await ctx.fm).status).toBe(submitted);
 	});
 
 	it("does not write when the native modal reports no value change", async () => {
@@ -460,8 +469,8 @@ describe("MetaController native YAML property editing", () => {
 
 		await ctx.controller.editMetaElement({ key: "status", content: "old", type: MetaType.YAML }, [], ctx.file);
 
-		expect(ctx.processFrontMatter).not.toHaveBeenCalled();
-		expect(ctx.fm.status).toBe("old");
+		expect(ctx.vaultProcess).not.toHaveBeenCalled();
+		expect((await ctx.fm).status).toBe("old");
 	});
 
 	it("refuses a stale top-level YAML write inside the processFrontMatter callback", async () => {
@@ -477,7 +486,7 @@ describe("MetaController native YAML property editing", () => {
 
 		await ctx.controller.editMetaElement({ key: "status", content: "old", type: MetaType.YAML }, [], ctx.file);
 
-		expect(ctx.fm.status).toBe("changed elsewhere");
+		expect((await ctx.fm).status).toBe("changed elsewhere");
 		expect(GenericPrompt.Prompt).not.toHaveBeenCalled();
 	});
 
@@ -502,7 +511,7 @@ describe("MetaController native YAML property editing", () => {
 
 		await ctx.controller.editMetaElement({ key: "status", content: "old", type: MetaType.YAML }, [], ctx.file);
 
-		expect(ctx.fm.status).toEqual(["old"]);
+		expect((await ctx.fm).status).toEqual(["old"]);
 		expect(ctx.setType).toHaveBeenCalledWith("status", "multitext");
 	});
 
@@ -520,7 +529,7 @@ describe("MetaController native YAML property editing", () => {
 
 		await ctx.controller.editMetaElement({ key: "due", content: "2026-01-01", type: MetaType.YAML }, [], ctx.file);
 
-		expect(ctx.processFrontMatter).not.toHaveBeenCalled();
+		expect(ctx.vaultProcess).not.toHaveBeenCalled();
 		expect(ctx.setType).toHaveBeenCalledWith("due", "date");
 	});
 
@@ -537,7 +546,7 @@ describe("MetaController native YAML property editing", () => {
 
 		await ctx.controller.editMetaElement({ key: "status", content: "old", type: MetaType.YAML }, [], ctx.file);
 
-		expect(ctx.fm.status).toBe("changed elsewhere");
+		expect((await ctx.fm).status).toBe("changed elsewhere");
 		expect(ctx.setType).not.toHaveBeenCalled();
 	});
 
@@ -556,7 +565,7 @@ describe("MetaController native YAML property editing", () => {
 			ctx.controller.editMetaElement({ key: "status", content: "old", type: MetaType.YAML }, [], ctx.file),
 		).resolves.toBeUndefined();
 
-		expect(ctx.fm.status).toEqual(["old"]);
+		expect((await ctx.fm).status).toEqual(["old"]);
 	});
 });
 
@@ -572,75 +581,80 @@ describe("MetaController reserved-key guard", () => {
 		vi.clearAllMocks();
 	});
 
-	it("addYamlProp refuses reserved keys before opening the file, and writes ordinary keys", async () => {
+	it("addYamlProp refuses reserved keys without changing the note, and writes ordinary keys", async () => {
 		const ctx = await setupFrontmatter();
+		const before = await ctx.app.vault.read(ctx.file);
 
 		for (const key of RESERVED) {
 			await expect(ctx.controller.addYamlProp(key, "x", ctx.file)).rejects.toThrow(/reserved property name/);
 		}
-		expect(ctx.processFrontMatter).not.toHaveBeenCalled();
-		expect(ctx.fm).toEqual({});
+		expect(await ctx.app.vault.read(ctx.file)).toBe(before);
+		expect(await ctx.fm).toEqual({});
 
 		await ctx.controller.addYamlProp("status", "draft", ctx.file);
-		expect(ctx.fm).toEqual({ status: "draft" });
+		expect(await ctx.fm).toEqual({ status: "draft" });
 	});
 
-	it("updatePropertyInFile refuses a reserved YAML key before opening the file, and updates ordinary keys", async () => {
+	it("updatePropertyInFile refuses a reserved YAML key without changing the note, and updates ordinary keys", async () => {
 		const ctx = await setupFrontmatter({ status: "draft" });
+		const before = await ctx.app.vault.read(ctx.file);
 
 		for (const key of RESERVED) {
 			await expect(
 				ctx.controller.updatePropertyInFile({ key, type: MetaType.YAML }, "x", ctx.file),
 			).rejects.toThrow(/reserved property name/);
 		}
-		expect(ctx.processFrontMatter).not.toHaveBeenCalled();
-		expect(ctx.fm).toEqual({ status: "draft" });
+		expect(await ctx.app.vault.read(ctx.file)).toBe(before);
+		expect(await ctx.fm).toEqual({ status: "draft" });
 
 		await ctx.controller.updatePropertyInFile({ key: "status", type: MetaType.YAML }, "done", ctx.file);
-		expect(ctx.fm).toEqual({ status: "done" });
+		expect(await ctx.fm).toEqual({ status: "done" });
 	});
 
 	it("updateMultipleInFile refuses a batch with any reserved YAML key, atomically", async () => {
 		const ctx = await setupFrontmatter({ status: "draft" });
+		const before = await ctx.app.vault.read(ctx.file);
 		const batch: Property[] = [
 			{ key: "status", type: MetaType.YAML, content: "done" },
 			{ key: "__proto__", type: MetaType.YAML, content: "x" },
 		];
 
 		await expect(callUpdateMultiple(ctx.controller, batch, ctx.file)).rejects.toThrow(/reserved property name/);
-		expect(ctx.processFrontMatter).not.toHaveBeenCalled();
-		expect(ctx.fm).toEqual({ status: "draft" });
+		expect(await ctx.app.vault.read(ctx.file)).toBe(before);
+		expect(await ctx.fm).toEqual({ status: "draft" });
 	});
 
 	it("updateMultipleInFile leaves body (tag) edits unwritten when a reserved YAML key is in the batch", async () => {
-		const ctx = await setupFrontmatter({ status: "draft" });
-		// A tag splice runs BEFORE the frontmatter write today, so the up-front
-		// guard must abort the whole batch before any body edit lands.
+		const ctx = await setupFrontmatter({ status: "draft" }, { body: "#todo\n" });
+		const before = await ctx.read();
+		const start = before.indexOf("#todo");
+		// The tag splice and the frontmatter change share one write, so the
+		// refused key abandons the body edit too.
 		const batch: Property[] = [
-			{ key: "#todo", type: MetaType.Tag, content: "#done", position: { start: 0, end: 5, line: 0 } as never },
+			{ key: "#todo", type: MetaType.Tag, content: "#done", position: { start, end: start + 5 } as never },
 			{ key: "constructor", type: MetaType.YAML, content: "x" },
 		];
 
 		await expect(callUpdateMultiple(ctx.controller, batch, ctx.file)).rejects.toThrow(/reserved property name/);
-		expect(ctx.vaultProcess).not.toHaveBeenCalled();
-		expect(ctx.processFrontMatter).not.toHaveBeenCalled();
-		expect(ctx.fm).toEqual({ status: "draft" });
+		expect(await ctx.app.vault.read(ctx.file)).toBe(before);
+		expect(await ctx.fm).toEqual({ status: "draft" });
 	});
 
-	it("updateMultipleInFile refuses a reserved NESTED path segment before the tag splice (atomic)", async () => {
-		const ctx = await setupFrontmatter({ safe: { ok: 1 } });
+	it("updateMultipleInFile refuses a reserved NESTED path segment along with the tag splice (atomic)", async () => {
+		const ctx = await setupFrontmatter({ safe: { ok: 1 } }, { body: "#todo\n" });
+		const before = await ctx.read();
+		const start = before.indexOf("#todo");
 		// A nested property carries its key in `path`; `prop.key` is the dotted
-		// label, which is NOT a reserved literal. The guard must inspect the path
-		// segments, or the tag splice lands before setYamlPath throws later.
+		// label, which is NOT a reserved literal. setYamlPath refuses the segment
+		// inside the same write as the tag splice.
 		const batch: Property[] = [
-			{ key: "#todo", type: MetaType.Tag, content: "#done", position: { start: 0, end: 5, line: 0 } as never },
+			{ key: "#todo", type: MetaType.Tag, content: "#done", position: { start, end: start + 5 } as never },
 			{ key: "safe.__proto__", type: MetaType.YAML, content: "x", path: ["safe", "__proto__"] },
 		];
 
 		await expect(callUpdateMultiple(ctx.controller, batch, ctx.file)).rejects.toThrow(/reserved property name/);
-		expect(ctx.vaultProcess).not.toHaveBeenCalled();
-		expect(ctx.processFrontMatter).not.toHaveBeenCalled();
-		expect(ctx.fm).toEqual({ safe: { ok: 1 } });
+		expect(await ctx.app.vault.read(ctx.file)).toBe(before);
+		expect(await ctx.fm).toEqual({ safe: { ok: 1 } });
 	});
 
 	it("updateMultipleInFile writes ordinary YAML keys", async () => {
@@ -648,11 +662,12 @@ describe("MetaController reserved-key guard", () => {
 
 		await callUpdateMultiple(ctx.controller, [{ key: "status", type: MetaType.YAML, content: "done" }], ctx.file);
 
-		expect(ctx.fm).toEqual({ status: "done" });
+		expect(await ctx.fm).toEqual({ status: "done" });
 	});
 
-	it("updateYamlPath/addOrUpdateYamlPath refuse a reserved path segment (the throw inside processFrontMatter leaves the note unchanged)", async () => {
+	it("updateYamlPath/addOrUpdateYamlPath refuse a reserved path segment (the throw inside the write leaves the note unchanged)", async () => {
 		const ctx = await setupFrontmatter({ safe: { ok: 1 } });
+		const before = await ctx.app.vault.read(ctx.file);
 
 		await expect(ctx.controller.updateYamlPath(["safe", "__proto__"], "x", ctx.file)).rejects.toThrow(
 			/reserved property name/,
@@ -661,10 +676,10 @@ describe("MetaController reserved-key guard", () => {
 			/reserved property name/,
 		);
 
-		expect(ctx.fm).toEqual({ safe: { ok: 1 } });
+		expect(await ctx.read()).toBe(before);
 
 		await ctx.controller.updateYamlPath(["safe", "ok"], 2, ctx.file);
-		expect(ctx.fm).toEqual({ safe: { ok: 2 } });
+		expect(await ctx.fm).toEqual({ safe: { ok: 2 } });
 	});
 });
 
@@ -673,15 +688,15 @@ describe("MetaController.createNativeYamlProperty (fluid creation write path)", 
 		vi.clearAllMocks();
 	});
 
-	it("refuses reserved keys before opening the file", async () => {
+	it("refuses reserved keys without changing the note", async () => {
 		const ctx = await setupFrontmatter();
+		const before = await ctx.app.vault.read(ctx.file);
 		for (const key of ["__proto__", "constructor", "prototype"]) {
 			await expect(ctx.controller.createNativeYamlProperty(key, "x", ctx.file)).rejects.toThrow(
 				/reserved property name/,
 			);
 		}
-		expect(ctx.processFrontMatter).not.toHaveBeenCalled();
-		expect(ctx.fm).toEqual({});
+		expect(await ctx.app.vault.read(ctx.file)).toBe(before);
 	});
 
 	it("writes the typed native value directly with NO EditMode multi-wrap, even under AllMulti (chosen type wins)", async () => {
@@ -693,7 +708,7 @@ describe("MetaController.createNativeYamlProperty (fluid creation write path)", 
 		await ctx.controller.createNativeYamlProperty("blank", null, ctx.file);
 
 		// Falsy typed values commit (never truthiness-filtered), and none are wrapped into a list.
-		expect(ctx.fm).toEqual({ estimate: 5, status: "in-progress", done: false, blank: null });
+		expect(await ctx.fm).toEqual({ estimate: 5, status: "in-progress", done: false, blank: null });
 	});
 
 	it("writes a list value as-is and does NOT canonicalize tags, so create round-trips like native edit", async () => {
@@ -702,7 +717,7 @@ describe("MetaController.createNativeYamlProperty (fluid creation write path)", 
 		await ctx.controller.createNativeYamlProperty("related", ["alpha", "beta"], ctx.file);
 		await ctx.controller.createNativeYamlProperty("tags", ["#area/next", "area/test"], ctx.file);
 
-		expect(ctx.fm).toEqual({ related: ["alpha", "beta"], tags: ["#area/next", "area/test"] });
+		expect(await ctx.fm).toEqual({ related: ["alpha", "beta"], tags: ["#area/next", "area/test"] });
 	});
 
 	it("create-guard: refuses to clobber a key that already exists (no overwrite)", async () => {
@@ -710,7 +725,121 @@ describe("MetaController.createNativeYamlProperty (fluid creation write path)", 
 
 		await ctx.controller.createNativeYamlProperty("status", "new", ctx.file);
 
-		expect(ctx.processFrontMatter).toHaveBeenCalledTimes(1);
-		expect(ctx.fm).toEqual({ status: "existing" });
+		expect(ctx.vaultProcess).toHaveBeenCalledTimes(1);
+		expect(await ctx.fm).toEqual({ status: "existing" });
+	});
+});
+
+describe("MetaController single-write edits", () => {
+	it("applies YAML, tag and inline edits of one batch in a single vault.process call", async () => {
+		const ctx = await setupFrontmatter({ status: "draft" }, { body: "#todo\nphase:: one\n" });
+		const start = (await ctx.read()).indexOf("#todo");
+
+		await callUpdateMultiple(
+			ctx.controller,
+			[
+				{ key: "status", type: MetaType.YAML, content: "done" },
+				{ key: "#todo", type: MetaType.Tag, content: "#done", position: { start, end: start + 5 } as never },
+				{ key: "phase", type: MetaType.Dataview, content: "two" },
+			],
+			ctx.file,
+		);
+
+		expect(ctx.vaultProcess).toHaveBeenCalledTimes(1);
+		expect(await ctx.read()).toBe("---\nstatus: done\n---\n#done\nphase:: two\n");
+	});
+
+	it("moves an inline field to YAML in one write, using the note as it is when the write runs", async () => {
+		const ctx = await setupFrontmatter({}, { body: "status:: real\nbody\n" });
+		const [property] = await ctx.controller.getPropertiesInFile(ctx.file);
+		// Another edit lands after the property was read but before MetaEdit writes.
+		await ctx.app.vault.process(ctx.file, (content) => `${content}external\n`);
+		ctx.vaultProcess.mockClear();
+
+		await ctx.controller.transformProperty(property, ctx.file);
+
+		expect(ctx.vaultProcess).toHaveBeenCalledTimes(1);
+		expect(await ctx.read()).toBe("---\nstatus: real\n---\nbody\nexternal\n");
+	});
+
+	it("moves a YAML property inline in one write", async () => {
+		const ctx = await setupFrontmatter({ status: "real", keep: 1 });
+		const property = (await ctx.controller.getPropertiesInFile(ctx.file)).find((p) => p.key === "status")!;
+
+		await ctx.controller.transformProperty(property, ctx.file);
+
+		expect(ctx.vaultProcess).toHaveBeenCalledTimes(1);
+		expect(await ctx.read()).toBe("---\nkeep: 1\n---\nbody\nstatus:: real\n");
+	});
+
+	it("leaves the note untouched when the move is refused", async () => {
+		const ctx = await setupFrontmatter({ status: "keep" }, { body: "status:: real\n" });
+		const before = await ctx.read();
+		const inline = (await ctx.controller.getPropertiesInFile(ctx.file)).find((p) => p.type === MetaType.Dataview)!;
+
+		await expect(ctx.controller.transformProperty(inline, ctx.file)).rejects.toThrow(/already exists/);
+
+		expect(await ctx.read()).toBe(before);
+	});
+
+	it("keeps a separate write queue per controller, so a stuck write cannot block a reloaded plugin", async () => {
+		const ctx = await setupFrontmatter({ status: "draft" });
+		ctx.vaultProcess.mockImplementationOnce(() => new Promise(() => {}));
+		void ctx.controller.addYamlProp("stuck", "x", ctx.file);
+		await Promise.resolve();
+
+		const reloaded = new MetaController(ctx.app as never, ctx.plugin as never);
+		const write = reloaded.addYamlProp("owner", "me", ctx.file).then(() => "written");
+		const timeout = new Promise((resolve) => setTimeout(() => resolve("blocked"), 50));
+
+		expect(await Promise.race([write, timeout])).toBe("written");
+		expect(await ctx.fm).toEqual({ status: "draft", owner: "me" });
+	});
+});
+
+describe("MetaController.handleProgressProps", () => {
+	const tasks = (...markers: string[]) => ({ listItems: markers.map((task) => ({ task })) });
+
+	async function setupProgress(initial: Record<string, unknown>, body = "body\n") {
+		const ctx = await setupFrontmatter(initial, { body });
+		ctx.plugin.settings.ProgressProperties = {
+			enabled: true,
+			properties: [
+				{ name: "done", type: ProgressPropertyOptions.TaskComplete },
+				{ name: "todo", type: ProgressPropertyOptions.TaskIncomplete },
+				{ name: "total", type: ProgressPropertyOptions.TaskTotal },
+			],
+		};
+		const run = async (...markers: string[]) => {
+			ctx.app.metadataCache.getFileCache = () => tasks(...markers) as never;
+			await ctx.controller.handleProgressProps(await ctx.controller.getPropertiesInFile(ctx.file), ctx.file);
+		};
+		return Object.assign(ctx, { run });
+	}
+
+	it("writes YAML progress counts as numbers", async () => {
+		const ctx = await setupProgress({ done: 0, todo: "0", total: 0 });
+
+		await ctx.run("x", " ", "X");
+
+		expect(await ctx.fm).toEqual({ done: 2, todo: 1, total: 3 });
+		expect(await ctx.read()).toBe("---\ndone: 2\ntodo: 1\ntotal: 3\n---\nbody\n");
+	});
+
+	it("does not write when every count already matches", async () => {
+		const ctx = await setupProgress({ done: 2, todo: 1, total: 3 });
+
+		await ctx.run("x", " ", "X");
+
+		expect(ctx.vaultProcess).not.toHaveBeenCalled();
+	});
+
+	it("writes only the counts that changed, in one write, including inline fields", async () => {
+		const ctx = await setupProgress({ done: 1, total: 2 }, "todo:: 1\n");
+
+		await ctx.run("x", "x");
+
+		expect(ctx.vaultProcess).toHaveBeenCalledTimes(1);
+		expect(await ctx.read()).toBe("---\ndone: 2\ntotal: 2\n---\ntodo:: 0\n");
 	});
 });
