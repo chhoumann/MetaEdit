@@ -105,8 +105,11 @@ describe("Native CLI", () => {
 	});
 });
 
-test("a synthetic property-menu event opens the native editor for a single note property", async () => {
+test("a synthetic property-menu event opens the native editor on Obsidian 1.16.0+ and is ignored before", async () => {
 	const { obsidian, sandbox } = getContext();
+	// MetaEdit subscribes only where Obsidian emits property-menu (requireApiVersion("1.16.0")).
+	const [major, minor] = (await obsidian.app.version()).split(/[ .]/).map(Number);
+	const subscribed = major > 1 || (major === 1 && minor >= 16);
 	const path = sandbox.path("Property menu.md");
 	await writeLiveFile(obsidian, path, "---\nstatus: draft\n---\n");
 	await obsidian.open({ path });
@@ -127,6 +130,11 @@ test("a synthetic property-menu event opens the native editor for a single note 
 		app.workspace.trigger("property-menu", menu, ["status"], "property-editor");
 		return titles;
 	})()`);
+	if (!subscribed) {
+		expect(titles).toEqual([]);
+		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
+		return;
+	}
 	expect(titles).toEqual(["Edit Meta"]);
 	await obsidian.waitFor(() =>
 		obsidian.dev.evalJson<boolean>(

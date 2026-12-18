@@ -266,18 +266,16 @@ export class MetaEditSettingsTab extends PluginSettingTab {
 
 	private propertyNameList(list: (settings: MetaEditSettings) => string[]): SettingDefinitionList<ControlKey> {
 		const names = [...list(this.plugin.settings)];
+		const add = async () => {
+			const name = (await GenericPrompt.Prompt(this.app, "Property name"))?.trim();
+			if (!name || names.includes(name)) return;
+			await this.editList(list, (entries) => entries.push(name));
+		};
 
 		return {
 			type: "list",
 			emptyState: "No properties yet.",
-			addItem: {
-				name: "Add property",
-				action: async () => {
-					const name = (await GenericPrompt.Prompt(this.app, "Property name"))?.trim();
-					if (!name || names.includes(name)) return;
-					await this.editList(list, (entries) => entries.push(name));
-				},
-			},
+			addItem: { name: "Add property", action: () => void add() },
 			onDelete: (index) => void this.editList(list, (entries) => removeEntry(entries, names[index])),
 			items: names.map((name) => ({ name })),
 		};
@@ -286,20 +284,16 @@ export class MetaEditSettingsTab extends PluginSettingTab {
 	private progressPropertyList(): SettingDefinitionList<ControlKey> {
 		const list = (settings: MetaEditSettings) => settings.ProgressProperties.properties;
 		const properties = [...list(this.plugin.settings)];
+		const add = async () => {
+			const name = (await GenericPrompt.Prompt(this.app, "Property name"))?.trim();
+			if (!name || properties.some((property) => property.name === name)) return;
+			await this.editList(list, (entries) => entries.push({ name, type: ProgressPropertyOptions.TaskTotal }));
+		};
 
 		return {
 			type: "list",
 			emptyState: "No task counts yet.",
-			addItem: {
-				name: "Add property",
-				action: async () => {
-					const name = (await GenericPrompt.Prompt(this.app, "Property name"))?.trim();
-					if (!name || properties.some((property) => property.name === name)) return;
-					await this.editList(list, (entries) =>
-						entries.push({ name, type: ProgressPropertyOptions.TaskTotal }),
-					);
-				},
-			},
+			addItem: { name: "Add property", action: () => void add() },
 			onDelete: (index) => void this.editList(list, (entries) => removeEntry(entries, properties[index])),
 			items: properties.map((property) => ({
 				name: property.name,
@@ -325,26 +319,24 @@ export class MetaEditSettingsTab extends PluginSettingTab {
 	private kanbanBoardList(): SettingDefinitionList<ControlKey> {
 		const list = (settings: MetaEditSettings) => settings.KanbanHelper.boards;
 		const boards = [...list(this.plugin.settings)];
+		const add = async () => {
+			const candidates = this.plugin
+				.getFilesWithProperty("kanban-plugin")
+				.map((file) => file.basename)
+				.filter((name) => !boards.some((board) => board.boardName === name));
+			if (candidates.length === 0) {
+				new Notice("MetaEdit found no other Kanban boards in this vault.");
+				return;
+			}
+			const boardName = await GenericSuggester.Suggest(this.app, candidates, candidates);
+			if (!boardName) return;
+			await this.editList(list, (entries) => entries.push({ boardName, property: "" }));
+		};
 
 		return {
 			type: "list",
 			emptyState: "No boards yet.",
-			addItem: {
-				name: "Add board",
-				action: async () => {
-					const candidates = this.plugin
-						.getFilesWithProperty("kanban-plugin")
-						.map((file) => file.basename)
-						.filter((name) => !boards.some((board) => board.boardName === name));
-					if (candidates.length === 0) {
-						new Notice("MetaEdit found no other Kanban boards in this vault.");
-						return;
-					}
-					const boardName = await GenericSuggester.Suggest(this.app, candidates, candidates);
-					if (!boardName) return;
-					await this.editList(list, (entries) => entries.push({ boardName, property: "" }));
-				},
-			},
+			addItem: { name: "Add board", action: () => void add() },
 			onDelete: (index) => void this.editList(list, (entries) => removeEntry(entries, boards[index])),
 			items: boards.map((board) => ({
 				name: board.boardName,
