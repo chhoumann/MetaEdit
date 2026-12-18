@@ -55,6 +55,7 @@ export default class MetaEditSuggester extends FuzzySuggestModal<Property> {
 			el.classList.add("metaedit-suggester-command");
 		} else {
 			if (MetaEditSuggester.canStructureEdit(item.item)) {
+				el.classList.add("metaedit-suggester-has-actions");
 				this.createButton(el, DELETE_PROPERTY_ICON, DELETE_PROPERTY_TOOLTIP, this.deleteItem(item));
 				this.createButton(
 					el,
@@ -87,7 +88,11 @@ export default class MetaEditSuggester extends FuzzySuggestModal<Property> {
 		return [...this.options, ...this.data];
 	}
 
-	async onChooseItem(item: Property, _evt: MouseEvent | KeyboardEvent): Promise<void> {
+	onChooseItem(item: Property, _evt: MouseEvent | KeyboardEvent): void {
+		void this.chooseItem(item);
+	}
+
+	private async chooseItem(item: Property): Promise<void> {
 		if (item.type === MetaType.Option && item.key === newYaml) {
 			// Fluid, type-aware native creation: one keyboard-first modal that
 			// mounts Obsidian's own widget for the adopted/chosen type. The
@@ -154,14 +159,19 @@ export default class MetaEditSuggester extends FuzzySuggestModal<Property> {
 		};
 	}
 
-	private createButton(el: HTMLElement, iconName: string, tooltip: string, callback: (evt: MouseEvent) => void) {
+	private createButton(
+		el: HTMLElement,
+		iconName: string,
+		tooltip: string,
+		callback: (evt: MouseEvent) => Promise<void>,
+	) {
 		const itemButton = el.createEl("button");
 		itemButton.type = "button";
 		itemButton.classList.add("clickable-icon", "metaedit-suggester-action-button");
 		itemButton.setAttribute("aria-label", tooltip);
 		setIcon(itemButton, iconName);
 		setTooltip(itemButton, tooltip);
-		itemButton.addEventListener("click", callback);
+		itemButton.addEventListener("click", (evt) => void callback(evt));
 	}
 
 	private static canStructureEdit(property: Property): boolean {

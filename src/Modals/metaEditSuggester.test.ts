@@ -125,7 +125,7 @@ describe("Edit Meta actions", () => {
 		const edit = vi.spyOn(controller, "editMetaElement").mockResolvedValue(undefined);
 		vi.spyOn(controller, "createNewYamlPropertyFluid").mockResolvedValue(undefined);
 		vi.spyOn(controller, "createNewProperty").mockResolvedValue(null);
-		for (const row of rows) await picker.onChooseItem(row, {} as MouseEvent);
+		for (const row of rows) picker.onChooseItem(row, {} as MouseEvent);
 		expect(edit.mock.calls).toEqual([
 			[rows[0], rows, file],
 			[rows[1], rows, file],

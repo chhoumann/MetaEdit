@@ -2,7 +2,7 @@ import { isMarkdownNote } from "../utility";
 import type MetaEdit from "../main";
 import { isNativeEditableYamlProperty } from "../typedProperties/nativePropertyTypes";
 import { isYamlParentContainerValue } from "../yamlPath";
-import { Notice, type EventRef, type Menu, type TAbstractFile, type TFile, TFolder } from "obsidian";
+import { Notice, requireApiVersion, type EventRef, type Menu, type TAbstractFile, type TFile, TFolder } from "obsidian";
 
 export class LinkMenu {
 	private readonly eventRefs: EventRef[] = [];
@@ -15,9 +15,14 @@ export class LinkMenu {
 		this.eventRefs.push(
 			workspace.on("file-menu", (menu, file, source) => this.onMenuOpenCallback(menu, file, source)),
 			workspace.on("files-menu", (menu, files, source) => this.onFilesMenuOpenCallback(menu, files, source)),
-			// Earlier versions accept the subscription but never emit this event.
-			workspace.on("property-menu", (menu, properties, source) => this.onPropertyMenu(menu, properties, source)),
 		);
+		if (requireApiVersion("1.16.0")) {
+			this.eventRefs.push(
+				workspace.on("property-menu", (menu, properties, source) =>
+					this.onPropertyMenu(menu, properties, source),
+				),
+			);
+		}
 		for (const ref of this.eventRefs) this.plugin.registerEvent(ref);
 	}
 

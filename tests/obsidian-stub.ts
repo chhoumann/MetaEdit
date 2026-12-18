@@ -22,3 +22,8 @@ export function parseYaml(yaml: string): unknown {
 export function stringifyYaml(value: unknown): string {
 	return stringify(value, null, { nullStr: "", lineWidth: 0, aliasDuplicateObjects: false });
 }
+
+// Unit tests model the newest Obsidian API, matching the `obsidian` typings.
+export function requireApiVersion(_version: string): boolean {
+	return true;
+}
