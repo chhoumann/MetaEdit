@@ -10,8 +10,8 @@
 	"scripts": {
 		"dev": "vite build --watch --mode development",
 		"build": "pnpm run typecheck && vite build",
-		"typecheck": "tsc --noEmit -p tsconfig.src.json && svelte-check --tsconfig ./tsconfig.src.json --fail-on-warnings && pnpm run typecheck:tests",
-		"typecheck:tests": "tsc --noEmit -p tsconfig.json",
+		"typecheck": "node node_modules/@typescript/native/bin/tsc --noEmit -p tsconfig.src.json && svelte-check --tsconfig ./tsconfig.src.json --fail-on-warnings && pnpm run typecheck:tests",
+		"typecheck:tests": "node node_modules/@typescript/native/bin/tsc --noEmit -p tsconfig.json",
 		"lint": "oxlint --deny-warnings && svelte-policy && svelte-check --tsconfig ./tsconfig.src.json --fail-on-warnings && oxfmt --check",
 		"test": "vitest run --passWithNoTests",
 		"test:watch": "vitest",
@@ -31,6 +31,7 @@
 	"devDependencies": {
 		"@sveltejs/vite-plugin-svelte": "7.3.3",
 		"@types/node": "22.20.7",
+		"@typescript/native": "npm:typescript@7.1.2",
 		"obsidian": "1.16.0",
 		"obsidian-e2e": "^0.17.0",
 		"obsidian-policy": "^0.2.0",
