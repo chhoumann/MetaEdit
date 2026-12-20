@@ -82,7 +82,7 @@ const cases = [
 function lint() {
 	const cwd = mkdtempSync(join(process.cwd(), ".lint-"));
 	try {
-		for (const file of [".oxlintrc.json", "manifest.json"]) copyFileSync(file, join(cwd, file));
+		for (const file of ["oxlint.config.mts", "manifest.json"]) copyFileSync(file, join(cwd, file));
 		mkdirSync(join(cwd, "src"));
 		cases.forEach(([, bad, good], i) => {
 			writeFileSync(join(cwd, "src", `bad${i}.ts`), bad);

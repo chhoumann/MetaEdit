@@ -4,6 +4,7 @@
 		"__tests__/**/*",
 		"tests/**/*",
 		"scripts/**/*.ts",
+		"oxlint.config.mts",
 		"vite.config.mts",
 		"vitest.config.mts",
 		"vitest.e2e.config.mts"
