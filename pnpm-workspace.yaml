@@ -26,10 +26,10 @@ minimumReleaseAgeExclude:
   - "@typescript/typescript-sunos-x64@7.1.2"
   - "@typescript/typescript-win32-arm64@7.1.2"
   - "@typescript/typescript-win32-x64@7.1.2"
-  - "obsidian-e2e@0.17.0"
-  - "obsidian-policy@0.2.0"
-  - "obsidian-test-kit@0.4.0"
-  - "svelte-policy@0.2.0"
+  - "obsidian-e2e@0.18.1"
+  - "obsidian-policy@0.3.0"
+  - "obsidian-test-kit@0.5.0"
+  - "svelte-policy@0.2.1"
   - "typescript@7.1.2"
 trustPolicy: no-downgrade
 # A takeover shows up as a fresh publish, so only versions from the last year must

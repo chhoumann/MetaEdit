@@ -35,7 +35,7 @@ describe("property-menu", () => {
 		const items = open();
 		expect(items.map((item) => item.title)).toEqual(["Edit Meta"]);
 		expect(controller.getPropertiesInFile).not.toHaveBeenCalled();
-		await items[0].clickHandler();
+		await items[0].clickHandler({} as MouseEvent);
 		expect(controller.getPropertiesInFile).toHaveBeenCalledWith(file);
 		expect(controller.editMetaElement).toHaveBeenCalledWith(property, data, file);
 	});
@@ -52,7 +52,7 @@ describe("property-menu", () => {
 		const { open, getActiveFile, controller } = setup();
 		const [item] = open();
 		getActiveFile.mockReturnValue(createTFile("other.md"));
-		await item.clickHandler();
+		await item.clickHandler({} as MouseEvent);
 		expect(controller.editMetaElement).not.toHaveBeenCalled();
 		getActiveFile.mockReturnValue(createExternalFile("external.md"));
 		expect(open()).toEqual([]);
