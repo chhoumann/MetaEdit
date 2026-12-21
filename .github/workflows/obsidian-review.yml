@@ -1,0 +1,23 @@
+name: Obsidian review
+
+# Pull requests only: the review checks code, so one run per PR update covers
+# everything that lands, and a push run would repeat it. No path filters, so
+# the check can be required without deadlocking docs-only PRs.
+on:
+    pull_request:
+        branches: [master]
+    workflow_dispatch:
+
+concurrency:
+    group: obsidian-review-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    review:
+        uses: chhoumann/obsidian-plugin-workflows/.github/workflows/obsidian-review.yml@ccb6de389c46526a25af147802a8cbadf02cbd7b # main (#37)
+        with:
+            package-manager: pnpm
+            node-version: "24"
