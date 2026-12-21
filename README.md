@@ -1,238 +1,83 @@
 # MetaEdit for Obsidian
 
-![Creating a typed property with MetaEdit's New property modal - the key autocompletes and the value widget switches to the property's type as you type](docs/assets/releases/1.9.0/fluid-property-create.gif)
+MetaEdit edits your notes' metadata from one menu: YAML properties, inline Dataview `key:: value` fields, and tags. It uses Obsidian's own property widgets, fills in values you type often, edits whole folders at once, and has an API and CLI commands for scripts.
 
-> **📖 Documentation: [metaedit.obsidian.guide](https://metaedit.obsidian.guide)** - guides for every feature, the full API reference, a cookbook of workflows, and troubleshooting.
+![Creating a typed property with MetaEdit's New property modal. The key autocompletes and the value widget switches to the property's type.](docs/assets/releases/1.9.0/fluid-property-create.gif)
+
+**Documentation: [metaedit.obsidian.guide](https://metaedit.obsidian.guide)**
 
 ## Features
-- Add or update Yaml properties and Dataview fields easily
-- Ignore properties to hide them from the menu
-- Auto Properties that have customizable, pre-defined values selectable through a prompt
-  - Add an optional description shown when you pick a value
-  - Choose a Single or Multi (multi-select) type per property
-  - Type a value that is not in the list to use it once, or save it as a new choice
-- Multi-Value Mode that allows you to detect and vectorize/create arrays from your values
-- Progress Properties that automatically update properties/fields
-  - Works with total task, completed task, and incomplete task counts. Mark a task as completed (from anywhere), and the file will be updated with the new count.
-- Transform properties between YAML and Dataview
-- Delete properties easily
-- Auto update properties in files linked to from Kanban boards on lane change
-- Edit metadata through a filemenu
-- Edit tags wherever they live - rename a body `#tag` in place or edit a frontmatter `tags:` list (see [Editing tags](#editing-tags-guide))
-- API to use in other plugins and Templater templates.
+
+- **Edit any property from one picker.** Run "MetaEdit: Run" or right-click a note and choose "Edit Meta". YAML properties open in Obsidian's widgets, and you can change a property's type from the same modal.
+- **Create typed properties.** The key autocompletes from your vault, and the value widget follows the key's type.
+- **Inline Dataview fields.** Read, edit, add, and delete `key:: value`, `[key:: value]`, and `(key:: value)` fields, including inside Admonition blocks.
+- **Move properties** between YAML and inline fields in one write.
+- **Tags.** Rename one body `#tag` in place, or edit frontmatter `tags` as a list.
+- **Auto Properties.** Pick values for a property from a list you define, as one value or several.
+- **Bulk edit.** Set a property on every note in a folder or selection, and choose whether existing values are skipped, merged into a list, or overwritten.
+- **Progress Properties.** Keep total, completed, and incomplete task counts up to date.
+- **Kanban board helper.** When a card changes lane, write the lane name into the linked note.
+- **Hide properties** you don't want in the picker.
+- **API and CLI** for Templater, Dataview, other plugins, and the Obsidian CLI.
 
 ## Installation
-This plugin is in the community plugin browser in Obsidian. Search for MetaEdit and you can install it from there.
 
-### Manual Installation
-1. Go to [Releases](https://github.com/chhoumann/MetaEdit/releases) and download the ZIP file from the latest release.
-2. This ZIP file should be extracted in your Obsidian plugins folder. If you don't know where that is, you can go to `Community Plugins` inside Obsidian. There is a folder icon on the right of `Installed Plugins`. Click that and it opens your plugins folder.
-3. Extract the contents of the ZIP file there.
-4. Now you should have a folder in plugins called 'metaedit' containing a `main.js` file, `manifest.json` file, and a `styles.css` file.
+MetaEdit is in Obsidian's community plugin browser. Open **Settings** -> **Community plugins** -> **Browse**, search for **MetaEdit**, then install and enable it.
 
-https://user-images.githubusercontent.com/29108628/119513092-3223e000-bd74-11eb-9060-3e0cae4dbef3.mp4
+To install manually, download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/chhoumann/MetaEdit/releases/latest) into `.obsidian/plugins/metaedit/` in your vault, then enable MetaEdit.
 
-## Guides
-### Editing tags guide
-Run MetaEdit on a note and it lists that note's tags from **both** homes:
+MetaEdit 1.12 needs Obsidian 1.13.4 or newer and works on desktop and mobile. Older Obsidian versions get the newest MetaEdit release they support.
 
-- **Body `#tags`** show up as `#tag` rows. Selecting one lets you:
-  - **Rename tag** - replace the whole tag for that one occurrence (e.g. `#draft` -> `#published`). The rest of the line, and any other occurrence of the same tag, are left untouched.
-  - **Edit last segment** (nested tags only) - change just the leaf, e.g. `#area/old` -> `#area/new`.
-  - **Tracker value** - when the [Obsidian Tracker](https://github.com/pyrochlore/obsidian-tracker) plugin is installed, write its `#tag:value` data syntax. This choice is made per edit and never leaks into later edits.
-- **Frontmatter `tags:`** show up as the `tags` property. Editing it strips a leading `#` you type, accepts a list / single value / comma- or space-separated string, stores the canonical `#`-free YAML list, and removes the key entirely when you clear the last tag.
+## Quick start
 
-What MetaEdit deliberately leaves to Obsidian (verified against Obsidian 1.12.7):
+1. Open a note and run **MetaEdit: Run** from the command palette.
+2. Pick a property to edit it, or pick **New YAML property** to add one.
 
-- **Vault-wide rename** (rename a tag across every note) - use Obsidian's **Tag pane**: right-click a tag and choose *Rename*.
-- **The rich frontmatter tag widget** (pills, type-ahead) - Obsidian's native **Properties** editor.
-- **Deleting a body tag** - edit the note directly; MetaEdit no longer offers a delete/transform action on body `#tags` (it could not target them safely).
-
-### Kanban Helper Guide
-https://user-images.githubusercontent.com/29108628/121333246-ebf48200-c918-11eb-889b-23b9a80299b2.mp4
+See the [quick start](https://metaedit.obsidian.guide/getting-started/quick-start/) for a two-minute walkthrough.
 
 ## API
-You can access the API by using `app.plugins.plugins["metaedit"].api`.
-
-I recommend destructuring the API, like so:
-```js
-const {autoprop} = this.app.plugins.plugins["metaedit"].api;
-```
-
-### `autoprop(propertyName: string)`
-Takes a string containing a property name. Looks for the property in user settings and will open a prompt with the possible values for that property (and its description, if set).
-
-Returns the selected value: a `string` for a Single property, or a `string[]` for a Multi property. If nothing was selected, or the property was not found / Auto Properties are disabled, it returns `null`.
-
-For a Multi property used in a template, join the array yourself, e.g.
-`<% (await autoprop("Tags"))?.join(", ") %>`.
-
-This is an asynchronous function, so you should `await` it.
-
-### `update(propertyName: string, propertyValue: unknown, file: TFile | string)`
-Updates a property with the given name to the given value in the given file.
-
-If the file is a string, it should be the file path. Otherwise, a `TFile` is fine.
-
-This is an asynchronous function, so you should `await` it.
-
-`update` changes an existing property. If you want to create the property when it is missing, use `addOrUpdateProperty`.
-
-When updating inline Dataview fields, non-string values are stringified. YAML frontmatter properties can preserve richer YAML values such as numbers, booleans, arrays, and objects.
-
-`update` is replace-by-design: when a note has several inline `name:: value` lines with the same name, it rewrites all of them to the new value. To add a new instance instead and leave the existing ones untouched, use [`appendDataviewField`](#appenddataviewfieldpropertyname-string-propertyvalue-unknown-file-tfile--string-options-location-afterlastmatch--end).
-
-When the named property is a body `#tag`, `update` renames that one occurrence in place (`update("#topic", "science", file)` writes `#science`, not `#topic/science`). The value is normalized to a valid tag (a leading `#` is optional) and an invalid name - one with spaces, commas, or punctuation Obsidian would not index as a single tag - is rejected rather than written.
-
-### `createYamlProperty(propertyName: string, propertyValue: unknown, file: TFile | string)`
-Creates a YAML frontmatter property in the given file.
-
-If the file already has a property with the same name, MetaEdit leaves it unchanged.
-
-This is an asynchronous function, so you should `await` it.
-
-### `addOrUpdateProperty(propertyName: string, propertyValue: unknown, file: TFile | string)`
-Updates an existing property with the given name, or creates a YAML frontmatter property when the property does not exist.
-
-This is an asynchronous function, so you should `await` it.
-
-### `appendDataviewField(propertyName: string, propertyValue: unknown, file: TFile | string, options?: { location?: "afterLastMatch" | "end" })`
-Adds a new inline `name:: value` Dataview field instance to the body of the note, leaving any existing fields with the same name unchanged. This is the add-an-instance counterpart to `update`, which replaces every existing instance.
-
-The field is never inserted into YAML frontmatter or a fenced code block. Non-string values are stringified (arrays are joined with `, `).
-
-`options.location` controls placement:
-- `"afterLastMatch"` (default): right after the last existing `name::` line; if there is none, at the end of the note body.
-- `"end"`: always at the end of the note body.
-
-If the file is a string, it should be the file path. Otherwise, a `TFile` is fine.
-
-This is an asynchronous function, so you should `await` it.
-
-For example, a Dataview/Templater wishlist that appends a new pick without disturbing earlier ones:
-```js
-const {appendDataviewField} = this.app.plugins.plugins["metaedit"].api;
-await appendDataviewField("watch", "[[Dune: Part Two]]", tp.file.path);
-```
-
-### `getPropertyValue(propertyName: string, file: TFile | string)`
-Gets the value of the given property in the given file.
-
-If the file is a string, it should be the file path. Otherwise, a `TFile` is fine.
-
-This is an asynchronous function, so you should `await` it.
-
-### `getPropertiesInFile(file: TFile | string)`
-Gets all metadata properties MetaEdit can read from the given file, including tags, YAML frontmatter properties, and inline Dataview fields.
-
-This is an asynchronous function, so you should `await` it.
-
-### `getFilesWithProperty(propertyName: string)`
-Gets all markdown files with a YAML frontmatter property matching the given name.
-
-### `getAutoProperties()`
-Gets a copy of MetaEdit's configured Auto Properties.
-
-The returned array is a copy, so mutating it will not change MetaEdit settings. Use `setAutoProperties` to save changes.
-
-### `setAutoProperties(autoProperties: AutoProperty[])`
-Replaces MetaEdit's configured Auto Properties and saves settings.
-
-Each Auto Property must have a string `name` and a `choices` array of strings.
-
-This is an asynchronous function, so you should `await` it.
-
-### `onMetadataChange(callback)`
-Registers a metadata-change listener and returns an unsubscribe function.
-
-The callback receives `{ file, data, cache, properties, previousProperties }`. `properties` contains the current properties parsed by MetaEdit for the file. `previousProperties` contains the last property snapshot emitted by this subscription for that file, or `null` when no previous snapshot is available.
-
-MetaEdit does not classify changes as add, rename, value change, or remove, because Obsidian's metadata event does not provide a stable semantic diff. Compare `previousProperties` and `properties` in your callback when you need that detail.
-
-Call the returned function when your plugin unloads, or register it with Obsidian's cleanup system:
 
 ```js
-const unsubscribe = app.plugins.plugins["metaedit"].api.onMetadataChange((change) => {
-    console.log(change.file.path, change.properties);
-});
+const api = app.plugins.plugins["metaedit"].api;
 
-this.register(unsubscribe);
+await api.update("status", "done", "Projects/Website.md");
+await api.addOrUpdateProperty("rating", 8, file);
+await api.addOrUpdateYamlPath("book.progress.page", 217, file);
+const status = await api.autoprop("status"); // opens the Auto Property prompt
 ```
 
-### API Examples
-#### New Task template (requires [Templater](https://github.com/SilentVoid13/Templater))
+| Method | What it does |
+| --- | --- |
+| `getPropertyValue(name, file)` | Read one property |
+| `getPropertiesInFile(file)` | List every property MetaEdit can read in a note |
+| `getFilesWithProperty(name)` | Find notes whose frontmatter has a key |
+| `update(name, value, file)` | Change an existing property |
+| `createYamlProperty(name, value, file)` | Add a frontmatter property without overwriting |
+| `addOrUpdateProperty(name, value, file)` | Update a property, or add it to frontmatter |
+| `appendDataviewField(name, value, file, options?)` | Add another inline field |
+| `getYamlPath(path, file)` | Read a nested frontmatter value |
+| `updateYamlPath(path, value, file)` | Change an existing nested value |
+| `addOrUpdateYamlPath(path, value, file, options?)` | Set a nested value, creating parents |
+| `autoprop(name)` | Ask the user for an Auto Property value |
+| `getAutoProperties()` / `setAutoProperties(list)` | Read or replace Auto Properties |
+| `onMetadataChange(callback)` | Subscribe to metadata changes |
+
+`file` is a `TFile` or a vault path. The [API reference](https://metaedit.obsidian.guide/api/overview/) covers every parameter, return value, and error.
+
+## CLI
+
+```sh
+obsidian metaedit:read path="Books/Dune.md"
+obsidian metaedit:read path="Books/Dune.md" name=status
+obsidian metaedit:set path="Books/Dune.md" name=status value="In progress"
 ```
-<%*
-const {autoprop} = this.app.plugins.plugins["metaedit"].api;
-_%>
-#tasks 
-Complete:: 0
-Project::
-Status:: <% await autoprop("Status") %>
-Priority:: <% await autoprop("Priority") %>
-Due Date::
 
-Complete:: 0
-Energy::
-Estimated Time::
+See [commands and menus](https://metaedit.obsidian.guide/reference/commands-and-menus/#obsidian-cli).
 
-Total:: 1
-Complete:: 0
-Incomplete:: 1
+## Contributing
 
----
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- [ ] <% tp.file.cursor() %>
-```
-![3EfcPLYkj6](https://user-images.githubusercontent.com/29108628/119262986-85175f00-bbdd-11eb-8073-424fe9ec93c2.gif)
-#### Complete Task in Dataview Table (Buttons version)
-Requires [Dataview](https://github.com/blacksmithgu/obsidian-dataview) and [Buttons](https://github.com/shabegom/buttons/).
-````
-```dataviewjs
-const {update} = this.app.plugins.plugins["metaedit"].api
-const {createButton} = app.plugins.plugins["buttons"]
+## License
 
-dv.table(["Name", "Status", "Project", "Due Date", ""], dv.pages("#tasks")
-    .sort(t => t["due-date"], 'desc')
-    .where(t => t.status != "Completed")
-    .map(t => [t.file.link, t.status, t.project, t["due-date"], 
-    createButton({app, el: this.container, args: {name: "Done!"}, clickOverride: {click: update, params: ['Status', 'Completed', t.file.path]}})])
-    )
-```
-````
-![CBrFA0qHr4](https://user-images.githubusercontent.com/29108628/119342641-ab003a80-bc95-11eb-8f0a-15a6ced6b36d.gif)
-
-
-#### Complete Task in Dataview Table (HTML buttons version)
-Requires [Dataview](https://github.com/blacksmithgu/obsidian-dataview).
-````
-```dataviewjs
-const {update} = this.app.plugins.plugins["metaedit"].api;
-const buttonMaker = (pn, pv, fpath) => {
-    const btn = this.container.createEl('button', {"text": "Done!"});
-    const file = this.app.vault.getAbstractFileByPath(fpath)
-    btn.addEventListener('click', async (evt) => {
-        evt.preventDefault();
-        await update(pn, pv, file);
-    });
-    return btn;
-}
-dv.table(["Name", "Status", "Project", "Due Date", ""], dv.pages("#tasks")
-    .sort(t => t["due-date"], 'desc')
-    .where(t => t.status != "Completed")
-    .map(t => [t.file.link, t.status, t.project, t["due-date"], 
-    buttonMaker('Status', 'Completed', t.file.path)])
-    )
-```
-````
-![BnAVIV4XCM](https://user-images.githubusercontent.com/29108628/119342519-7d1af600-bc95-11eb-8ff8-09f19027131e.gif)
-
----
-### Dev Info
-Made by Christian B. B. Houmann
-Discord: Chhrriissyy#6548
-Twitter: [https://twitter.com/chrisbbh](https://twitter.com/chrisbbh)
-Feel free to @ me if you have any questions.
-
-
-Also from dev: [NoteTweet: Post tweets directly from Obsidian.](https://github.com/chhoumann/notetweet_obsidian)
+[GPL-3.0](LICENSE). Made by [Christian B. B. Houmann](https://bagerbach.com).

@@ -1,15 +1,15 @@
 ---
 title: How metadata works in Obsidian
-description: The three homes of note metadata in Obsidian - YAML frontmatter properties, inline Dataview fields, and tags - and how MetaEdit edits all of them.
+description: The three places Obsidian notes keep metadata, YAML frontmatter properties, inline Dataview fields, and tags, and how MetaEdit edits each one.
 sidebar:
   order: 1
 ---
 
-Obsidian notes can carry metadata in three different places, and each place behaves differently. This page explains all three, plugin-agnostically, so the rest of these docs makes sense. If you already know the difference between a frontmatter property, an inline `key:: value` field, and a `#tag`, skip ahead to [what MetaEdit can (and can't) edit](/concepts/what-metaedit-can-edit/).
+An Obsidian note can carry metadata in three places, and each behaves differently. If you already know the difference between a frontmatter property, an inline `key:: value` field, and a `#tag`, skip ahead to [what MetaEdit can edit](/concepts/what-metaedit-can-edit/).
 
-## One note, three homes
+## One note, three places
 
-Here is a single note that uses all three:
+This note uses all three:
 
 ```md
 ---
@@ -21,76 +21,73 @@ tags:
   - book-club
 ---
 
-owner:: Christian
+owner:: Sam
 
-Borrowed copy - return it by the weekend (due:: 2026-07-15).
+Borrowed copy, return it by the weekend (due:: 2026-07-15).
 
 Reading with the #book-club crowd this month.
 ```
 
 - Everything between the two `---` lines is **YAML frontmatter**: the properties `status`, `rating`, `started`, and `tags`.
-- `owner:: Christian` and `(due:: 2026-07-15)` are **inline Dataview fields**: plain text in the note body that follows a `key:: value` convention.
-- `#book-club` is a **body tag**, and the `tags` frontmatter property holds **frontmatter tags**. Both count as tags, but they live in different places.
+- `owner:: Sam` and `(due:: 2026-07-15)` are **inline Dataview fields**, plain text in the body that follows a `key:: value` convention.
+- `#book-club` in the body is a **body tag**. The entries under `tags` are **frontmatter tags**. Both are the note's tags, but they live in different places.
 
 ## YAML frontmatter properties
 
-Frontmatter is a YAML block that must sit at the very top of the note, fenced by `---` lines. Obsidian parses it and renders it as the Properties panel above your note, where each key becomes an editable field.
+Frontmatter is a YAML block at the very top of the note, between `---` lines. Obsidian shows it as the Properties view above the note, with one field per key.
 
-Every property has a type. Obsidian's built-in types are Text, List, Number, Checkbox, Date, and Date & time. Crucially, Obsidian remembers the type **per property name, vault-wide**: once you set `rating` to Number in one note, every `rating` property in every note is treated as a Number and gets the number widget. In the example above, `status` is Text, `rating` is Number, `started` is Date, and `tags` is a List.
+Every property has a type: Text, List, Number, Checkbox, Date, or Date & time. Obsidian remembers the type per property name for the whole vault. Set `rating` to Number in one note and every `rating` in every note gets the number widget. In the example, `status` is Text, `rating` is Number, `started` is Date, and `tags` is a List.
 
-A few property names are reserved and get special handling from Obsidian itself: `tags` (the note's tags), `aliases` (alternative names for linking), and `cssclasses` (styling hooks). Of these, `tags` matters most for metadata editing - see [tags](#tags) below.
+Obsidian reserves a few names: `tags` holds the note's tags, `aliases` holds other names for linking, and `cssclasses` holds styling hooks.
 
-Frontmatter is the right home for structured facts about the note as a whole: a status, a rating, dates, links to related notes.
+Frontmatter suits facts about the whole note, like a status, a rating, dates, or links to related notes.
 
 ## Inline Dataview fields
 
-An inline field is nothing more than a text convention: a key, two colons, and a value. It comes in three shapes:
+An inline field is a key, two colons, and a value. It comes in three shapes:
 
 ```md
 status:: reading
 
-Borrowed copy - return it soon [due:: 2026-07-15].
+Borrowed copy, return it soon [due:: 2026-07-15].
 
-The lender (owner:: Christian) wants it back.
+The lender (owner:: Sam) wants it back.
 ```
 
 - A **full-line field** takes the whole line: `status:: reading`.
-- A **bracketed field** in `[key:: value]` or `(key:: value)` form can sit in the middle of a sentence, and several can share a line.
+- A **bracketed field**, `[key:: value]` or `(key:: value)`, can sit inside a sentence, and one line can hold several.
 
-Two things make inline fields different from frontmatter:
+Inline fields are plain text, so nothing is needed to write them. The Dataview plugin made the syntax popular, and you need it only to query the fields.
 
-1. **They are plain text.** No plugin is needed to write or read them. The Dataview plugin popularized the syntax and is needed only if you want to *query* these fields; the fields themselves are just characters in your note.
-2. **They live in the body and can repeat.** The same field name can appear many times, anywhere in the note, right next to the prose it describes.
-
-Inline fields are the right home for facts that belong in context: a due date inside the sentence that mentions the loan, a rating next to the paragraph that justifies it.
+The same field name can appear many times, anywhere in the body, next to the text it describes. That makes inline fields a good fit for facts that belong in context, like a due date in the sentence about the loan.
 
 ## Tags
 
-Tags exist in two physically different places:
+Tags also live in two places:
 
 - **Body tags** are `#tag` tokens in the note text, like `#book-club` or the nested `#book-club/june`.
-- **Frontmatter tags** are entries in the reserved `tags` property, stored without the `#`.
+- **Frontmatter tags** are entries in the `tags` property, stored without the `#`.
 
-For search, queries, and the Tag pane, both count equally as "the note's tags". But they are different things on disk: a body tag is a token inside your prose, while a frontmatter tag is one entry in a YAML list. That difference matters as soon as you want to *edit* a tag - renaming a body tag means rewriting one exact spot in the text, while changing frontmatter tags means editing a list value. MetaEdit treats the two accordingly; see [edit tags](/guides/edit-tags/).
+Search, queries, and the Tag pane treat both the same. On disk they differ: a body tag is a token inside your text, and a frontmatter tag is one entry in a YAML list. That's why renaming a body tag rewrites one spot in the text, while changing frontmatter tags edits a list. See [edit tags](/guides/edit-tags/).
 
-## Comparison
+## Side by side
 
-| Home | Where it lives | Typed values? | Multiple instances? | Rendered UI | Best for |
+| | Where it lives | Typed? | Repeats? | Shown as | Good for |
 | --- | --- | --- | --- | --- | --- |
-| YAML frontmatter property | The `---` block at the very top | Yes: Text, List, Number, Checkbox, Date, Date & time, remembered per name vault-wide | One value per key (a List holds many values) | The Properties panel | Structured facts about the whole note |
-| Inline Dataview field | Anywhere in the body: `key:: value`, `[key:: value]`, `(key:: value)` | No: plain text until a plugin interprets it | Yes: the same field can appear many times | Plain text (Dataview renders it when installed) | Facts that belong next to the prose they describe |
-| Tag | In the body as `#tag`, or in the frontmatter `tags` property | No: a tag is a name, optionally nested with `/` | Yes: any number, including repeats of the same tag | Highlighted tag pills; the Tag pane | Cross-note grouping and filtering |
+| YAML property | The `---` block at the top | Yes, remembered per name across the vault | One value per key (a List holds many) | The Properties view | Facts about the whole note |
+| Inline field | Anywhere in the body: `key:: value`, `[key:: value]`, `(key:: value)` | No, plain text | Yes | Plain text, or rendered by Dataview | Facts next to the text they describe |
+| Tag | `#tag` in the body, or the `tags` property | No, a tag is a name, optionally nested with `/` | Yes | Tag pills and the Tag pane | Grouping notes across the vault |
 
-## How MetaEdit fits
+## Where MetaEdit fits
 
-MetaEdit edits all three homes from one place. Run "MetaEdit: Run" from the command palette, or right-click a note and choose "Edit Meta", and you get the property picker: a searchable list of every editable piece of metadata in the note.
+MetaEdit edits all three from one place. Run "MetaEdit: Run" from the command palette, or right-click a note and choose "Edit Meta", and you get the property picker: a searchable list of every editable piece of metadata in the note.
 
-![The right-click menu on Dune.md showing the "Edit Meta" item, next to an open note with frontmatter properties, the inline fields owner:: Christian and due:: 2026-07-15, and a task list](../../../assets/media/edit-meta-file-menu.png)
+![The right-click menu on Dune.md showing the "Edit Meta" item, next to an open note with frontmatter properties, inline fields, and a task list](../../../assets/media/edit-meta-file-menu.png)
 
-Each home gets the right tool: YAML properties open Obsidian's own native widgets (the same date picker and list chips the Properties panel uses), while inline fields and body tags are edited by precise in-place text edits that leave the rest of the line untouched. MetaEdit 1.9.0 requires Obsidian 1.12.7 or newer and works on desktop and mobile.
+YAML properties open in Obsidian's own widgets. Inline fields and body tags are edited in place, and the rest of the line stays as it was.
 
-Continue with:
+Read next:
 
-- [What MetaEdit can (and can't) edit](/concepts/what-metaedit-can-edit/) - how a note maps to picker rows.
-- [How MetaEdit writes to your notes](/concepts/write-safety/) - the guarantees behind every write.
-- [Quick start](/getting-started/quick-start/) - make your first edit.
+- [What MetaEdit can edit](/concepts/what-metaedit-can-edit/): how a note turns into picker rows.
+- [How MetaEdit writes to your notes](/concepts/write-safety/): what MetaEdit guarantees on every write.
+- [Quick start](/getting-started/quick-start/): make your first edit.

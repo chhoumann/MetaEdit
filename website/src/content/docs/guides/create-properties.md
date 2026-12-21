@@ -1,112 +1,104 @@
 ---
 title: Create new properties
-description: Add typed YAML frontmatter properties through MetaEdit's fluid "New property" modal, or append inline Dataview fields, with key autocomplete and automatic type adoption.
+description: Add a typed YAML property with MetaEdit's "New property" modal, which autocompletes keys and adopts known types, or append an inline Dataview field.
 sidebar:
   order: 2
 ---
 
-The top of the property picker offers two creation rows: "New YAML property" opens a single type-aware modal that writes a typed frontmatter property, and "New Dataview field" appends an inline `key:: value` field to the note body. This page covers both.
+The top of the property picker has two create rows. "New YAML property" opens a type-aware modal that writes a typed frontmatter property. "New Dataview field" adds an inline `key:: value` field to the note body.
 
 ## New YAML property
 
-Run "MetaEdit: Run" (or right-click a note and choose "Edit Meta"), then pick "New YAML property". A modal headed "New property" opens - one row that mirrors Obsidian's own add-property row:
+Run "MetaEdit: Run", or right-click a note and choose "Edit Meta", then pick "New YAML property". A "New property" modal opens with one row, like Obsidian's own add-property row:
 
 ![Creating a "rating" property in the New property modal: the key autocompletes and the value widget switches to Number automatically](../../../assets/media/fluid-property-create.gif)
 
-The row has three parts:
-
-- A clickable **type pill** showing the current type's icon and label.
-- A **key input** with the placeholder "Property name".
-- An **adaptive value area** that mounts Obsidian's native widget for the current type - initially Text, empty.
-
-The footer holds an "Add" button, a "Cancel" button, and an info icon whose tooltip reads "⌘/Ctrl+↵ to add · ⌘/Ctrl+Y to change type".
+The row has a **type pill**, a **key field** ("Property name"), and a **value area** that holds Obsidian's widget for the current type. It starts as an empty Text value. The footer has **Add**, **Cancel**, and an info icon whose tooltip reads "⌘/Ctrl+↵ to add · ⌘/Ctrl+Y to change type".
 
 ### Key autocomplete
 
-As you type the name, a dropdown suggests property names already used anywhere in your vault plus your configured [Auto Property](/guides/auto-properties/) names. Keys the note already has are excluded - including ones hidden from the picker by the ["Hide properties" setting](/reference/settings/#hide-properties) - so you are never offered a name that would be rejected as a duplicate.
+As you type a key, MetaEdit suggests property names used anywhere in the vault, plus your [Auto Property](/guides/auto-properties/) names. Keys the note already has are left out, including keys hidden by ["Hide properties"](/reference/settings/#hide-properties).
 
-### Automatic type adoption
+### The type follows the key
 
-When the key settles (press Enter or Tab, or click into the value area), a key your vault already knows adopts its stored type using Obsidian's vault-wide type memory. Type `rating` in a vault where `rating` is a number and the value area switches to the Number widget on its own, as the animation above shows. A brand-new key stays Text.
+When the key settles (you press Enter or Tab, or click into the value), a key your vault already knows takes its stored type. Type `rating` in a vault where `rating` is a number and the value switches to the Number widget. A new key stays Text.
 
-Three names lock their type outright: `tags` (and the singular `tag`) and `aliases` always use their Obsidian widget. The type pill is disabled for them, with the tooltip "{Label} (fixed for this property)" - you can never make `tags` a Number. The name `cssclasses` adopts the List widget without locking.
+`tags`, `tag`, and `aliases` always use their Obsidian widget, and the pill is locked with the tooltip "{Label} (fixed for this property)". `cssclasses` uses Obsidian's cssclasses widget when Obsidian provides one, and the List widget otherwise.
 
-### Picking a type by hand
+### Pick a type yourself
 
-Click the type pill, or press `⌘/Ctrl+Y`, to open the type menu:
+Click the pill or press `⌘/Ctrl+Y` to open the type menu:
 
 ![The "New property" modal over a book note with the type menu open under the pill: Text checked, then List, Number, Checkbox, Date, Date & time](../../../assets/media/fluid-create-type-menu.png)
 
-The six choices are Text, List, Number, Checkbox, Date, and Date & time, with the current type checked. Once you pick a type manually it is pinned: key adoption and inference stop overriding it. Switching type carries your in-progress text across wherever the target type can represent it - `42` survives a switch to Number, `2026-07-15` survives a switch to Date - and switching back to Text is always lossless.
+Choose Text, List, Number, Checkbox, Date, or Date & time. A type you pick stays put: the key no longer changes it. Your text carries across where the new type can hold it, so `42` survives a switch to Number and `2026-07-15` survives a switch to Date. Switching back to Text never loses anything.
 
-### The inference hint
+### The type hint
 
-While the type is Text (and not pinned), MetaEdit watches what you type. If the value looks like a richer type, a hint appears under the row:
+While the type is Text and you haven't picked one, MetaEdit watches the value. If it looks like another type, a hint appears under the row:
 
 ![Close-up of the New property modal: type pill Text, key "finished", value "2026-07-15", and the hint "Looks like a date. Change to Date" below](../../../assets/media/fluid-create-inference-hint.png)
 
-The hint reads "Looks like a {type}." followed by a "Change to {Type}" link that switches (and pins) the type, keeping your typed value.
+Click "Change to {Type}" to switch and keep your value.
 
-| You typed | Suggested type |
+| You typed | Hint |
 | --- | --- |
-| A calendar-valid ISO date and time, like `2026-07-15T09:30` | Date & time |
-| A calendar-valid ISO date, like `2026-07-15` | Date |
-| Exactly `true` or `false` | Checkbox |
+| A valid ISO date and time, like `2026-07-15T09:30` | Date & time |
+| A valid ISO date, like `2026-07-15` | Date |
+| `true` or `false` | Checkbox |
 | A plain decimal number, like `42` or `-0.5` | Number |
 
-Inference is promotion-only and always opt-in: it never changes the type by itself, never fires once you are on a non-text type, and never suggests List from commas - a text value can legitimately contain commas, so you pick List explicitly. It is deliberately conservative: leading-zero numbers like `007` stay text, as do scientific notation, values with trailing text like `3 apples`, and impossible dates like `2026-99-99`.
+The hint never changes the type by itself, and it never suggests List from commas, since text can contain commas. Leading-zero numbers like `007`, scientific notation, `3 apples`, and impossible dates like `2026-99-99` stay Text.
 
-### Keyboard reference
+### Keyboard
 
 | Keys | Action |
 | --- | --- |
-| Enter (in the key input) | Pick the highlighted suggestion when the dropdown is open; otherwise settle the key and jump to the value editor |
-| Tab (in the key input) | Settle the key as typed and jump to the value editor - Tab never picks from the dropdown |
+| Enter in the key field | Pick the highlighted suggestion if the list is open; otherwise settle the key and move to the value |
+| Tab in the key field | Settle the key as typed and move to the value. Tab never picks a suggestion |
 | `⌘/Ctrl+Y` | Open the type menu |
-| `⌘/Ctrl+↵` | Add the property, from anywhere in the modal |
-| Enter (in the value editor) | Adds the property only in single-line editors (Number, Date, Date & time); in the text and chip editors, Enter belongs to the widget |
+| `⌘/Ctrl+↵` | Add the property |
+| Enter in the value | Adds the property in Number, Date, and Date & time. In Text and List, Enter belongs to the widget |
 | Escape | Cancel without writing |
 
-### Validation
+### When Add is disabled
 
-The "Add" button is disabled, with a warning shown, whenever the key is not creatable:
+**Add** is disabled, with a warning under the key, when:
 
-- A reserved name (`__proto__`, `constructor`, `prototype`) shows `"{key}" is a reserved property name and can't be used.` These keys are refused on [every YAML write path](/concepts/write-safety/).
-- A key the note already has shows `This note already has a property named "{key}".` Hidden-but-present keys count too.
+- The key is reserved (`__proto__`, `constructor`, `prototype`): `"{key}" is a reserved property name and can't be used.`
+- The note already has the key: `This note already has a property named "{key}".` Hidden keys count.
 
-If the key is added to the note between opening the modal and pressing "Add" - by another plugin or a sync - nothing is overwritten: MetaEdit re-checks inside the write and shows "Frontmatter in file '{filename}' already has property '{key}'. Will not add."
+If the key appears between opening the modal and pressing **Add**, for example from a sync, nothing is overwritten. MetaEdit checks again inside the write and shows "Frontmatter in file '{filename}' already has property '{key}'. Will not add."
 
 ### What gets written
 
-"Add" writes the widget's value as a new top-level frontmatter key, with the chosen type authoritative: a List is a real YAML list, a Number a real number. An untouched widget commits that type's empty value - empty text for Text, Date, and Date & time, `null` for Number, `false` for Checkbox, `[]` for List. "Cancel" or closing the modal writes nothing.
+**Add** writes a new top-level key with the chosen type: a List is a YAML list, a Number is a number. An untouched widget writes that type's empty value: empty text for Text, Date, and Date & time, `null` for Number, `false` for Checkbox, and `[]` for List.
 
-:::note[Edit Mode does not apply here]
-The [Edit Mode setting](/guides/lists-and-multi-values/) never wraps or reshapes values created through this modal - List is the explicit array path. Edit Mode governs inline fields, non-native YAML scalars, and the legacy add paths (transform-to-YAML, the API's `createYamlProperty`, and bulk adds).
-:::
+The [Edit mode](/guides/lists-and-multi-values/) setting doesn't reshape values created here. Pick List when you want a list.
 
-:::tip[Auto Property handoff]
-If the key you type has an active Auto Property, the type pill and value editor disappear and a note explains the handoff: `"{key}" uses an Auto Property – press ⌘/Ctrl+↵ to choose its value.` Committing opens the [Auto Property value prompt](/guides/auto-properties/) instead, which writes through the legacy path and so keeps the Auto Property's Single or Multi shape. Cancelling that prompt writes nothing.
+:::tip[Auto Property keys]
+If the key has an active Auto Property, the pill and value area are replaced by the note `"{key}" uses an Auto Property – press ⌘/Ctrl+↵ to choose its value.` Press `⌘/Ctrl+↵` and the [Auto Property prompt](/guides/auto-properties/) opens instead. It writes a single value or a list, depending on the Auto Property's type. Cancelling writes nothing.
 :::
 
 ## New Dataview field
 
-The picker's second creation row, "New Dataview field", adds an inline `key:: value` field to the note body through two plain prompts: "Enter a property name", then "Enter a property value".
+"New Dataview field" asks for a name ("Enter a property name"), then a value ("Enter a property value"), and adds `name:: value` to the note body.
 
 ![The "Enter a property name" prompt with "review" typed into it](../../../assets/media/new-dataview-field-prompt.png)
 
-The name prompt autocompletes from the same pool as the YAML modal. If the name has an active Auto Property, its value prompt supplies the value instead of the free-text prompt. Cancelling either prompt aborts silently; the typed value is trimmed before writing.
+The name prompt suggests the same names as the YAML modal. If the name has an active Auto Property, its prompt supplies the value. Cancelling either prompt writes nothing, and the value is trimmed.
 
-Placement is deliberate:
+Where the new line goes:
 
-- The new line lands right after the last existing field with the same name, so repeated fields stay grouped.
-- If the note has no such field, it goes at the end of the body.
-- It is never inserted inside YAML frontmatter or a fenced code block.
+- Right after the last field with the same name, so repeated fields stay together.
+- At the end of the body if there's no such field.
+- Never inside frontmatter or a code block. Admonition `ad-*` blocks are not code blocks for this purpose.
 
-Each run appends a new field instance and leaves existing same-named fields untouched. To change an existing field's value, [edit it](/guides/edit-properties/) instead - an inline-field edit updates every instance of that name.
+Each run adds a new field and leaves existing ones alone. To change an existing field, [edit it](/guides/edit-properties/) instead, which updates every field with that name.
 
 ## Related pages
 
-- [Edit properties with native widgets](/guides/edit-properties/) - what happens after the property exists.
-- [Work with lists and multi-value properties](/guides/lists-and-multi-values/) - list values and the Edit Mode setting.
-- [Delete and transform properties](/guides/delete-and-transform/) - convert a field between YAML and Dataview form.
-- [Reading and writing properties](/api/properties/) - create properties from other plugins or scripts.
+- [Edit properties with native widgets](/guides/edit-properties/)
+- [Work with lists and multi-value properties](/guides/lists-and-multi-values/)
+- [Delete and transform properties](/guides/delete-and-transform/)
+- [Property methods](/api/properties/) for creating properties from scripts

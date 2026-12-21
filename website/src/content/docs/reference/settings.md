@@ -1,87 +1,84 @@
 ---
 title: Settings reference
-description: Every MetaEdit setting with its exact name, description, default, and behavior, in the order the settings tab shows them.
+description: Every MetaEdit setting with its name, description, default, and behavior, in the order the settings tab shows them.
 sidebar:
   order: 2
 ---
 
-This page documents every MetaEdit setting in the order the tab shows them, with each setting's exact name, description, default, and what its sub-page contains. Open them under Settings, in the "MetaEdit" tab. The tab has three groups: "Editing", "Menu", and "Automation".
+MetaEdit's settings are under Settings, in the "MetaEdit" tab. The tab has three groups: "Editing", "Menu", and "Automation".
 
 ![The MetaEdit settings tab with its three groups: Editing, Menu, and Automation](../../../assets/media/settings-tab.png)
 
-Three things apply everywhere:
+- **Changes save right away.** There's no Save button. If a save fails, you see "MetaEdit could not save the setting: {reason}" and the change is undone.
+- **Rows with a count open a page.** Click one to open its list, and use the back arrow to return. A feature's list row only shows while the feature is on.
+- **Obsidian's settings search finds every MetaEdit setting.**
+- Settings are stored in `.obsidian/plugins/metaedit/data.json` in your vault.
 
-- **Changes save immediately.** There is no Save button anywhere in the tab, and writes are serialized. If a save fails, a notice appears: "MetaEdit could not save the setting: {reason}". Edits on the "Preset values" page also roll back when their save fails.
-- **Sub-pages open in place.** A row with a count on the right is a sub-page. Click it to open its settings page, and use the back arrow to return. A feature's sub-page row shows only while that feature is on.
-- **Settings search finds every MetaEdit setting.**
-
-## Defaults at a glance
+## Defaults
 
 | Setting | Default | Takes effect |
 | --- | --- | --- |
-| "Edit mode" | "One value" | Immediately |
-| "Auto properties" | Off | Immediately |
-| "Right-click menu" | On | Immediately (registers or unregisters the menus live) |
+| "Edit mode" | "One value" | Right away |
+| "Auto properties" | Off | Right away |
+| "Right-click menu" | On | Right away |
 | "Hide properties" | Off | Next time the picker opens |
 | "Hide file tags" | Off | Next time the picker opens |
-| "Progress properties" | Off | Immediately (attaches the automator live) |
-| "Kanban board helper" | Off | Immediately (attaches the automator live) |
-
-"Right-click menu" is the only setting that defaults to on.
+| "Progress properties" | Off | Right away |
+| "Kanban board helper" | Off | Right away |
 
 ## Editing
 
 ### Edit mode
 
 - **Description:** "Whether property values are saved as one value or as a list."
-- **Dropdown values:** "One value" (default), "List", "List for chosen properties".
+- **Options:** "One value" (default), "List", "List for chosen properties".
 
-Controls whether property values are edited (and created, on the legacy paths) as single values or as lists. See [lists and multi-values](/guides/lists-and-multi-values/) for the full routing rules.
+Decides whether inline fields and nested YAML values are edited as one value or as a list. It also shapes new YAML values on a few paths. See [lists and multi-values](/guides/lists-and-multi-values/#edit-mode-and-the-list-editor).
 
 ![The Editing group with "Edit mode" set to "List for chosen properties" and the "List properties" row below it](../../../assets/media/edit-mode-some-multi.png)
 
-:::note[Where Edit mode applies]
-Edit mode does not apply to YAML properties edited or created with Obsidian's native widgets - it governs inline Dataview fields, non-native YAML scalars, and the legacy add paths (transform to YAML, the API's `createYamlProperty`, and [bulk edit](/guides/bulk-edit/)). YAML lists are inherently multi-value whatever the mode says: a real top-level frontmatter list opens Obsidian's native list widget, and a non-native YAML list (for example a nested array) always uses the legacy list editor - see [work with lists and multi-value properties](/guides/lists-and-multi-values/). An [Auto Property](/guides/auto-properties/) with an explicit "Single" or "Multi" type also overrides Edit mode for its key.
+:::note[What Edit mode doesn't affect]
+YAML properties you edit or create with Obsidian's widgets. A top-level YAML list always opens the list widget. An [Auto Property](/guides/auto-properties/) set to "Single" or "Multi" also ignores Edit mode.
 :::
 
 ### List properties
 
-A sub-page row, shown only while "Edit mode" is "List for chosen properties". It lists the properties treated as lists. Everything else is one value.
+Shown while "Edit mode" is "List for chosen properties". These properties are lists; everything else is one value.
 
-- The "+" button ("Add property") asks for a property name. Blank names and names already in the list are ignored.
-- The "x" on a row deletes it.
+- **+** ("Add property") asks for a name. Blank names and duplicates are ignored.
+- **x** removes a row.
 
-Name matching is exact and case-sensitive. Choosing "One value" or "List" hides the row, but the stored list persists across mode switches - it comes back when you return to "List for chosen properties".
+Names match exactly, including case. The list is kept when you switch to another mode.
 
 ### Auto properties
 
 - **Description:** "Pick from preset values when you edit these properties."
 - **Default:** off.
 
-Enables [Auto Properties](/guides/auto-properties/): predefined value sets that replace free-text prompts when you edit or create a matching property. While the toggle is off, no Auto Property activates anywhere, including the `autoprop()` [API call](/api/auto-properties/).
+Turns on [Auto Properties](/guides/auto-properties/), lists of values to pick from when you edit or create a matching property. While it's off, no Auto Property opens anywhere, and the API's `autoprop()` returns `null`.
 
 ### Preset values
 
-A sub-page row, shown only while "Auto properties" is on. Its count is the number of auto properties defined.
+Shown while "Auto properties" is on. Its count is the number of Auto Properties.
 
 ![The "Preset values" page with two property cards: "status" as Single with a description and four values, and "genres" as Multi](../../../assets/media/autoprop-settings.png)
 
-With no properties defined, the page shows: "No auto properties yet. Add one to define a reusable set of values for a property." Each auto property renders as a card containing:
+With none defined, the page says "No auto properties yet. Add one to define a reusable set of values for a property." Each Auto Property is a card:
 
 | Control | Details |
 | --- | --- |
-| Name input | Placeholder "Property name". Matched exactly and case-sensitively against property keys |
-| Type dropdown | "Single" or "Multi" (new properties start as "Single") |
-| Remove button | Trash icon, "Remove this auto property" |
-| Description input | Placeholder "Description (shown when you pick a value) - optional" |
-| "Values" list | One text input per choice, placeholder "Value (or paste a list)", each with an x "Remove value" button |
-| "Add value" | Appends an empty value box |
+| Name | Placeholder "Property name". Matches property names exactly, including case |
+| Type | "Single" or "Multi". New Auto Properties start as "Single" |
+| Remove | Trash icon, "Remove this auto property" |
+| Description | Placeholder "Description (shown when you pick a value) - optional" |
+| "Values" | One box per value, placeholder "Value (or paste a list)", each with an **x** to remove it |
+| "Add value" | Adds an empty value box |
 
-At the bottom of the page, "Add auto property" appends a new card. There is no reorder control; new items always append at the end.
+"Add auto property" at the bottom adds a card. There's no reordering.
 
-**Paste a whole list:** pasting into a value box splits the text into individual choices - on lines when the text contains any line break, otherwise on commas. Tokens are trimmed, blanks dropped, and duplicates skipped. A paste that yields fewer than two tokens behaves like a normal paste.
+Pasting into a value box splits the text into values: on lines if it has line breaks, otherwise on commas. Values are trimmed, blanks are dropped, and duplicates are skipped.
 
-If a save fails, the change is rolled back and a notice appears: "MetaEdit could not save the Auto Properties setting: {reason}".
+If a save fails, the change is undone and you see "MetaEdit could not save the Auto Properties setting: {reason}".
 
 ## Menu
 
@@ -90,38 +87,38 @@ If a save fails, the change is rolled back and a notice appears: "MetaEdit could
 - **Description:** "Show Edit Meta when you right-click a note, link, or note property."
 - **Default:** on.
 
-Gates all three context-menu items - "Edit Meta" plus both bulk edit items - even though the description mentions only "Edit Meta". Turning it off unregisters the menu handlers immediately; turning it on brings them back, no restart needed. See [commands and menus](/reference/commands-and-menus/#context-menu-items).
+Controls every MetaEdit right-click item: "Edit Meta" on notes, links, and properties, and both bulk edit items. Turning it off removes them right away. See [commands and menus](/reference/commands-and-menus/#right-click-menus).
 
 ### Hide properties
 
 - **Description:** "Leave chosen properties out of the property menu."
 - **Default:** off.
 
-Filters which rows the [property picker](/reference/commands-and-menus/#the-property-picker) lists. While the toggle is off, nothing is filtered, and the "Hide file tags" and "Hidden properties" rows are hidden.
+Hides rows from the [property picker](/reference/commands-and-menus/#the-property-picker) and from the property right-click menu. While it's off, nothing is hidden and the two rows below aren't shown.
 
 ![The Menu group with "Hide properties" on, showing the "Hide file tags" toggle and the "Hidden properties" row below it](../../../assets/media/edit-meta-menu-panel.png)
 
-Filtering only hides picker rows - it never deletes anything from your notes. Hidden-but-present keys are also excluded from the "New YAML property" and "New Dataview field" name suggestions, so you cannot accidentally re-create a key the note already has.
+Hiding never changes your notes. Hidden keys still count as taken when you create a property, so you can't add a duplicate by accident.
 
-:::note[Upgrading from an older MetaEdit]
-This feature was previously named "Ignored Properties", and its storage key in `data.json` is still `IgnoredProperties`. Old versions applied the ignore list even while the feature toggle was off, so on first load after upgrading, a vault with the feature disabled but a non-empty ignore list gets the toggle switched on once, automatically. That preserves your previous filtering; turn it off afterwards if you no longer want it, and it will stay off.
+:::note[Upgrading from an older version]
+This setting used to be called "Ignored Properties", and it's still stored as `IgnoredProperties` in `data.json`. Old versions hid listed properties even with the toggle off. So the first time a newer MetaEdit loads, it turns the toggle on once if you had properties listed, so nothing that was hidden appears. Turn it off if you don't want it; it won't turn itself back on.
 :::
 
 ### Hide file tags
 
 - **Description:** "A frontmatter tags property stays in the menu."
-- **Default:** off. Shown only while "Hide properties" is on.
+- **Default:** off. Shown while "Hide properties" is on.
 
-Removes the note's body `#tag` rows from the picker, leaving only frontmatter and inline fields. A frontmatter `tags` property stays editable.
+Hides body `#tag` rows from the picker. A frontmatter `tags` property stays.
 
 ### Hidden properties
 
-A sub-page row, shown only while "Hide properties" is on. It lists the property names to hide from the picker.
+Shown while "Hide properties" is on. Properties to hide from the picker.
 
-- The "+" button ("Add property") asks for a property name. Blank names and names already in the list are ignored.
-- The "x" on a row deletes it.
+- **+** ("Add property") asks for a name. Blank names and duplicates are ignored.
+- **x** removes a row.
 
-A property is hidden when its key exactly matches a listed name. Matching is case-sensitive, with no wildcards.
+A property is hidden when its name matches exactly, including case. There are no wildcards.
 
 ## Automation
 
@@ -130,40 +127,40 @@ A property is hidden when its key exactly matches a listed name. Matching is cas
 - **Description:** "Keep task counts in a note's properties up to date."
 - **Default:** off.
 
-Enables the [Progress Properties](/guides/progress-properties/) automator, which keeps task-count properties in your notes up to date. Toggling attaches or detaches the automator immediately - no reload needed.
+Turns on [Progress Properties](/guides/progress-properties/). Takes effect right away.
 
 ### Tracked task counts
 
-A sub-page row, shown only while "Progress properties" is on. Each entry pairs a property name with the count it holds.
+Shown while "Progress properties" is on. Each row pairs a property name with a count.
 
 ![The "Tracked task counts" page listing Total, Complete, and Incomplete, each with its task-count dropdown](../../../assets/media/progress-properties-panel.png)
 
-- The "+" button ("Add property") asks for the property name. Blank names and names already in the list are ignored. New entries default to "Total tasks".
-- Each row has a dropdown with exactly three counts: "Total tasks", "Completed tasks", "Incomplete tasks".
-- The "x" on a row deletes it.
+- **+** ("Add property") asks for a name. Blank names and duplicates are ignored. New rows count "Total tasks".
+- Each row's dropdown has "Total tasks", "Completed tasks", and "Incomplete tasks".
+- **x** removes a row.
 
-Property names match exactly and case-sensitively, and the automator only updates properties that already exist in a note - it never creates them. In `data.json` the counts are stored as `Total Tasks`, `Completed Tasks`, and `Incomplete Tasks`.
+Names match exactly, including case, and MetaEdit only updates properties a note already has. In `data.json` the counts are stored as `Total Tasks`, `Completed Tasks`, and `Incomplete Tasks`.
 
 ### Kanban board helper
 
 - **Description:** "When a card moves to another lane, update a property in the note it links to."
 - **Default:** off.
 
-Enables the [Kanban Board Helper](/guides/kanban-helper/) automator. Toggling attaches or detaches it immediately.
+Turns on the [Kanban board helper](/guides/kanban-helper/). Takes effect right away.
 
 ### Boards
 
-A sub-page row, shown only while "Kanban board helper" is on. Each entry is one board.
+Shown while "Kanban board helper" is on. Each row is one board.
 
 ![The "Boards" page with a board named Editorial calendar, "Lanes: Ideas, Drafting, Published" under its name, and "status" in its property field](../../../assets/media/kanban-helper-panel.png)
 
-- The "+" button ("Add board") opens a picker of Kanban boards that are not added yet: markdown files whose frontmatter contains a `kanban-plugin` key, in practice boards created by the community Kanban plugin. The picker reads your vault when you click, so it includes boards created while the tab is open. If there are none, a notice appears: "MetaEdit found no other Kanban boards in this vault."
-- Each row shows the board file's basename, with "Lanes: {headings}" under it listing the board's lane headings. A board without headings shows "No lanes yet.", and a board file that no longer exists shows "Board not found."
-- Each row has a text field (placeholder "Property in linked notes") for the property to update in the notes the board's cards link to.
-- The "x" on a row deletes it.
+- **+** ("Add board") lists Markdown notes with a `kanban-plugin` frontmatter key that you haven't added. In practice, those are boards made with the Kanban plugin. If there are none, you see "MetaEdit found no other Kanban boards in this vault."
+- Each row shows the board's file name, with "Lanes: {headings}" under it. A board with no headings shows "No lanes yet.", and a board whose file is gone shows "Board not found."
+- Each row has a field, "Property in linked notes", for the property to update in the notes the cards link to.
+- **x** removes a row.
 
 ## Related pages
 
-- [Commands and menus](/reference/commands-and-menus/) - the entry points these settings shape
-- [Notices and error messages](/reference/notices/) - settings-related notices
-- [Troubleshooting](/help/troubleshooting/) - when a setting does not seem to take effect
+- [Commands and menus](/reference/commands-and-menus/)
+- [Notices and error messages](/reference/notices/)
+- [Troubleshooting](/help/troubleshooting/)

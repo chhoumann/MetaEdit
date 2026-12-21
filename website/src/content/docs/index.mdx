@@ -1,10 +1,10 @@
 ---
 title: MetaEdit
-description: MetaEdit is an Obsidian plugin for editing note metadata - YAML properties, inline Dataview fields, and tags - from one menu, with Obsidian's native property widgets.
+description: MetaEdit is an Obsidian plugin for editing note metadata. Edit YAML properties, inline Dataview fields, and tags from one menu, with Obsidian's own property widgets.
 template: splash
 hero:
   title: One command. Every property.
-  tagline: "MetaEdit edits your notes' metadata - YAML properties, inline <code>key:: value</code> fields, and tags - from a single menu, using Obsidian's own property widgets. Automate the values you type most, edit whole folders at once, and build on it from your own scripts."
+  tagline: "MetaEdit edits your notes' metadata from one menu: YAML properties, inline <code>key:: value</code> fields, and tags. It uses Obsidian's own property widgets, fills in the values you type most, edits whole folders at once, and has an API for your scripts."
   image:
     html: |
       <div class="me-hero-card" aria-hidden="true">
@@ -24,7 +24,7 @@ hero:
     - text: Get started
       link: /getting-started/quick-start/
       icon: right-arrow
-    - text: What's new in 1.9.0
+    - text: What's new in 1.12
       link: /getting-started/whats-new/
       variant: minimal
       icon: rocket
@@ -34,46 +34,45 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
 
 <CardGrid>
 	<Card title="Native property widgets" icon="pencil">
-		Pick a property and get the exact widget Obsidian's Properties panel would
-		give you: a date picker for dates, a checkbox for booleans, chips for
-		lists. Types are respected end to end.
+		Pick a property and you get the widget Obsidian's Properties view uses:
+		a date picker for dates, a checkbox for booleans, chips for lists. You can
+		change a property's type from the same modal.
 		[Edit properties](/guides/edit-properties/)
 	</Card>
 	<Card title="Auto Properties" icon="list-format">
-		Define the values you use over and over - like a `status` list - and set
+		Define the values you use over and over, like a `status` list, and pick
 		them from a prompt instead of typing. Single or multi-select, with
-		descriptions and learn-as-you-go values.
+		descriptions and values you can save as you go.
 		[Set up Auto Properties](/guides/auto-properties/)
 	</Card>
 	<Card title="Bulk edit" icon="open-book">
-		Right-click a folder or a selection of notes and set a property across all
-		of them, with explicit skip, merge, or overwrite handling for notes that
-		already have it.
+		Right-click a folder or a selection of notes and set a property on all of
+		them. You choose whether notes that already have it are skipped, merged
+		into a list, or overwritten.
 		[Bulk edit metadata](/guides/bulk-edit/)
 	</Card>
 	<Card title="Automation" icon="rocket">
-		Progress Properties keep task counts up to date on their own, and the
-		Kanban helper updates linked notes when their card changes lane.
+		Progress Properties keep task counts current, and the Kanban board helper
+		updates a linked note when its card changes lane.
 		[Automate task counts](/guides/progress-properties/)
 	</Card>
 	<Card title="Tags, edited where they live" icon="approve-check">
-		Rename a body `#tag` in place or edit a frontmatter `tags:` list as a real
-		list - MetaEdit handles both homes correctly.
+		Rename one body `#tag` in place, or edit a frontmatter `tags` list as a
+		real list.
 		[Edit tags](/guides/edit-tags/)
 	</Card>
-	<Card title="A developer API" icon="setting">
-		Update, create, and read metadata from Templater templates, Dataview
-		buttons, and other plugins - including nested YAML paths and a
-		metadata-change subscription.
+	<Card title="API and CLI" icon="setting">
+		Read and write metadata from Templater, Dataview buttons, other plugins,
+		or the Obsidian CLI, including nested YAML paths and a metadata-change
+		subscription.
 		[Explore the API](/api/overview/)
 	</Card>
 </CardGrid>
 
 ## See it in motion
 
-Creating a typed property in 1.9.0: the key autocompletes from your vault, and the
-value widget switches to the right type on its own.
+Creating a typed property: the key autocompletes from your vault, and the value widget switches to the property's type on its own.
 
 ![Creating a rating property: the key autocompletes, and the widget switches to Number automatically](../../assets/media/fluid-property-create.gif)
 
-<p class="me-landing-facts">Requires Obsidian 1.13.4 or newer · Desktop and mobile · Free and open source</p>
+<p class="me-landing-facts">Requires Obsidian 1.13.4 or newer · Desktop and mobile · Free and open source (GPL-3.0)</p>

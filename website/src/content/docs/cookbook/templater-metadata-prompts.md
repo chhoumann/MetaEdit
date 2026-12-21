@@ -1,83 +1,71 @@
 ---
 title: Prompt for metadata in Templater templates
-description: Use MetaEdit's autoprop() in Templater templates to ask for property values as a note is created, handle cancellation, and write typed frontmatter.
+description: Use MetaEdit's autoprop() in Templater templates to ask for property values as a note is created, handle cancelled prompts, and write typed frontmatter.
 sidebar:
   order: 3
 ---
 
-Templater templates can pause and ask for metadata using the same value prompts MetaEdit shows in its own flows. This recipe covers calling `autoprop()` from a template, handling `null` results, and the two ways to get the answer into the note: printing an inline Dataview field or writing typed frontmatter with `addOrUpdateProperty()`.
+A Templater template can stop and ask for metadata with the same prompts MetaEdit uses. This recipe calls `autoprop()` from a template, handles `null`, and shows two ways to get the answer into the note.
 
-## Prerequisites
+## What you need
 
-- The [Templater](https://github.com/SilentVoid13/Templater) community plugin.
-- MetaEdit 1.9.0 or later (Obsidian 1.13.4+, desktop or mobile) with the "Auto properties" toggle on and the properties you want to prompt for defined in settings. This recipe uses the `status` (Single) and `genres` (Multi) Auto Properties from [Build a reading tracker](/cookbook/reading-tracker/).
+- [Templater](https://github.com/SilentVoid13/Templater).
+- MetaEdit on Obsidian 1.13.4 or newer, with "Auto properties" on and the Auto Properties you want to ask for. This recipe uses `status` (Single) and `genres` (Multi) from the [reading tracker](/cookbook/reading-tracker/#step-2-add-two-auto-properties).
 
-## How autoprop() behaves
+## How `autoprop()` works
 
-`autoprop(propertyName)` opens the Auto Property value prompt for the named property and resolves with the user's choice:
+`autoprop(name)` opens the Auto Property prompt for `name` and resolves with:
 
 - a `string` for a "Single" Auto Property
 - a `string[]` for a "Multi" Auto Property
-- `null` when nothing could be prompted, or the prompt was cancelled
+- `null` if Auto Properties are off, no Auto Property has that exact name, or the user cancelled
 
-It only prompts - it never writes to any file. Writing is your template's job, which is exactly what makes it composable. Matching is exact and case-sensitive: `autoprop("status")` finds an Auto Property named `status`, not `Status`.
+It only asks; your template does the writing.
 
 ![The status Auto Property prompt with a typed value, showing the use-once and save-as-a-choice rows](../../../assets/media/autoprop-single-select.png)
 
-Call it from a Templater execution block:
-
 ```js
 <%*
-const {autoprop} = this.app.plugins.plugins["metaedit"].api;
+const { autoprop } = app.plugins.plugins["metaedit"].api;
 const status = await autoprop("status"); // "Reading", or null
 %>
 ```
 
-Variables declared in a `<%* %>` block stay in scope for the rest of the template, including later `<% %>` interpolations.
+Variables from a `<%* %>` block are available in later `<% %>` tags in the same template.
 
-## Handle null every time
+## Handle `null`
 
-`autoprop()` resolves `null` in exactly three cases:
-
-1. The "Auto properties" toggle is off in MetaEdit's settings.
-2. No enabled Auto Property has that exact, case-sensitive name.
-3. The user cancelled the prompt (Esc, or clicking outside).
-
-So treat `null` as a normal outcome, not an error. The two useful patterns:
+`null` is a normal result, not an error. If you print it, the note gets the text `null`. Either fall back to a default or skip the write:
 
 ```js
-// Fall back to a default:
+// Fall back to a default
 const status = (await autoprop("status")) ?? "To Read";
 
-// Or skip the write entirely:
+// Or skip the write
 const genres = await autoprop("genres");
 if (genres !== null) {
 	// write it
 }
 ```
 
-:::caution[Templates must degrade gracefully]
-Because a switched-off "Auto properties" toggle also yields `null`, a template that interpolates the raw result would print the text `null` into the note. Always default with `??` or guard with an `if`.
-:::
-
 ## Two ways to write the answer
 
-### Print an inline Dataview field
+### Print an inline field
 
-The simplest option: put the `key:: value` line in the template body and interpolate the result. Join Multi results yourself - the array is yours to format (when MetaEdit writes an inline field itself, it joins with `", "`, so match that):
+Put `key:: value` in the template and print the result. Join Multi results yourself:
 
 ```md
 Status:: <% (await autoprop("status")) ?? "" %>
 Genres:: <% (await autoprop("genres"))?.join(", ") ?? "" %>
 ```
 
-This is the pattern the classic "New Task" template uses; see [API examples](/api/examples/). It is a good fit when the values belong in the note body and downstream queries read inline fields, as in the [task dashboard](/cookbook/task-dashboard/).
+This is simple and works well when your queries read inline fields, as in the [task dashboard](/cookbook/task-dashboard/).
 
-### Write typed frontmatter with addOrUpdateProperty()
+### Write typed frontmatter
 
-`addOrUpdateProperty(propertyName, propertyValue, file)` creates the frontmatter key when the note has no such property, and updates the existing one otherwise (an existing inline field or tag with that name wins over creating YAML). The value is written verbatim, so types survive: a `string[]` from a Multi prompt becomes a real YAML list, numbers stay numbers. Details in [Properties API](/api/properties/).
+`addOrUpdateProperty(name, value, file)` adds the key to frontmatter if the note doesn't have it, and updates it otherwise. The value keeps its type: a `string[]` becomes a YAML list and numbers stay numbers. See [property methods](/api/properties/#addorupdateproperty).
 
-Timing matters, though. Templater writes the rendered template into the note after your code runs, so frontmatter written mid-render can be overwritten by Templater's own output. Wrap the writes in `tp.hooks.on_all_templates_executed`, which fires once Templater has finished writing the file:
+Templater writes the rendered template into the note after your code runs, which can overwrite frontmatter you wrote during the render. Put the writes in `tp.hooks.on_all_templates_executed`, which runs after Templater's write:
 
 ```js
 tp.hooks.on_all_templates_executed(async () => {
@@ -86,30 +74,28 @@ tp.hooks.on_all_templates_executed(async () => {
 });
 ```
 
-The `file` argument takes a `TFile` or a vault-relative path. An unresolvable file is a silent no-op - no error, no write - so prefer passing the `TFile` from `tp.file.find_tfile`.
+### Which to use
 
-### Choosing between them
+| You want | Use |
+| --- | --- |
+| Values in the body, queried as inline fields | Print `key:: value` lines |
+| Typed frontmatter: lists, numbers, dates | `addOrUpdateProperty()` |
+| Another copy of a field, leaving existing ones alone | `appendDataviewField()` |
 
-| You want                                                        | Use                            |
-| --------------------------------------------------------------- | ------------------------------ |
-| Values visible in the note body, queried as inline fields        | Print `key:: value` lines      |
-| Real typed frontmatter: lists, numbers, dates                    | `addOrUpdateProperty()`        |
-| Another instance of a field, without touching existing ones      | `appendDataviewField()`        |
+## A complete New book template
 
-## The complete New Book template
-
-This template combines both approaches: typed frontmatter for the [reading tracker schema](/cookbook/reading-tracker/), and one inline field printed straight into the body.
+Typed frontmatter for the [reading tracker](/cookbook/reading-tracker/), plus one inline field in the body:
 
 ```md
 <%*
-const api = this.app.plugins.plugins["metaedit"].api;
+const api = app.plugins.plugins["metaedit"].api;
 
-// Prompt for everything up front. autoprop only prompts - it never writes.
+// Ask for everything first. autoprop only asks; it never writes.
 const status = (await api.autoprop("status")) ?? "To Read";
 const genres = (await api.autoprop("genres")) ?? [];
 const author = (await tp.system.prompt("Author")) ?? "";
 
-// Write the typed frontmatter after Templater finishes writing the note.
+// Write frontmatter after Templater has written the note.
 tp.hooks.on_all_templates_executed(async () => {
 	const file = tp.file.find_tfile(tp.file.path(true));
 	await api.addOrUpdateProperty("author", author, file);
@@ -129,15 +115,13 @@ Recommended by:: <% (await tp.system.prompt("Recommended by")) ?? "" %>
 - [ ] First impressions
 ```
 
-How it holds together:
+- The prompts open in order: the `status` list, the `genres` checkboxes, then two Templater text prompts.
+- The `??` defaults mean a cancelled prompt still gives a valid note.
+- `genres` is an array, so it's saved as a YAML list.
+- `started` is only written when the book starts as `Reading`.
+- The "Recommended by" line is normal template output, so it needs no hook.
 
-- The prompts fire in order as the note is created: the `status` picker, the `genres` multi-select, then two plain Templater text prompts.
-- The `??` defaults mean a cancelled prompt, or the "Auto properties" toggle being off, still produces a valid note instead of `null` text or a rejected write.
-- `genres` reaches `addOrUpdateProperty()` as an array, so it lands in frontmatter as a real YAML list.
-- `started` is only written when the book begins as `Reading`. `addOrUpdateProperty()` creates missing keys, so nothing needs seeding.
-- The frontmatter writes run inside `on_all_templates_executed`, after Templater's own write; the "Recommended by" line is ordinary template output, so it needs no hook.
-
-Creating a note from the template yields:
+The new note:
 
 ```md
 ---
@@ -150,18 +134,18 @@ started: 2026-07-01
 ---
 # Dune
 
-Recommended by:: Alice
+Recommended by:: Alex
 
 ## Notes
 
 - [ ] First impressions
 ```
 
-There is no `rating` yet - add it when you finish the book via "New YAML property", where it adopts the Number type automatically ([Create properties](/guides/create-properties/)).
+Add `rating` when you finish the book, with "New YAML property". It takes the Number type if your vault already uses `rating` as a number.
 
 ## Related pages
 
-- [Auto Properties guide](/guides/auto-properties/) - defining choice lists, Single vs Multi, learn-as-you-go values.
-- [Auto Properties API](/api/auto-properties/) - `autoprop()`, `getAutoProperties()`, and `setAutoProperties()` in full.
-- [Properties API](/api/properties/) - `update()`, `addOrUpdateProperty()`, `appendDataviewField()`, and friends.
-- [API examples](/api/examples/) - more copy-paste starting points, including the New Task template.
+- [Auto Properties guide](/guides/auto-properties/)
+- [Auto Properties API](/api/auto-properties/)
+- [Property methods](/api/properties/)
+- [API examples](/api/examples/)

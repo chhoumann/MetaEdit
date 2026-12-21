@@ -5,9 +5,9 @@ sidebar:
   order: 2
 ---
 
-These seven methods read and write properties by name: YAML frontmatter, inline Dataview fields, and body tags. They all follow the [shared API conventions](/api/overview/#shared-conventions): `file` accepts a `TFile` or vault path, unresolvable files are silent no-ops, and failures reject the promise.
+These seven methods read and write properties by name. They follow the [shared API rules](/api/overview/#rules-every-method-follows): `file` is a `TFile` or a vault path, files MetaEdit can't edit are ignored, and failures reject the promise.
 
-The snippets below run as-is in Templater templates or `dataviewjs` blocks. The Templater ones pass `tp.file.path(true)` - the `true` matters, because MetaEdit resolves path strings vault-relative via `app.vault.getAbstractFileByPath`. For complete integrations, see the [API examples](/api/examples/) and the [cookbook](/cookbook/task-dashboard/).
+The snippets work in Templater templates and `dataviewjs` blocks. Templater ones pass `tp.file.path(true)`, which returns the vault-relative path MetaEdit expects.
 
 ## Reading properties
 
@@ -17,62 +17,56 @@ The snippets below run as-is in Templater templates or `dataviewjs` blocks. The 
 getPropertyValue(propertyName: string, file: TFile | string): Promise<any>
 ```
 
-Returns the value of the first property matching `propertyName`, using the same lookup as `update`: a direct match first, then a nested YAML leaf matched by its dotted path (so `getPropertyValue("book.progress.page", file)` reads a nested value).
+Returns the value of the first property named `propertyName`. A nested YAML value can be read by its path, so `getPropertyValue("book.progress.page", file)` works.
 
-What you get back depends on the property type:
-
-| Property type | Return value |
+| Property | Returns |
 | --- | --- |
-| YAML frontmatter | The parsed YAML value: string, number, boolean, array, or object |
-| Inline Dataview field | The field's string value |
-| Body tag | The tag text itself, including `#` (for example `"#topic"`) |
+| YAML frontmatter | The parsed value: string, number, boolean, array, or object |
+| Inline field | The value as a string |
+| Body tag | The tag itself, with `#`, like `"#topic"` |
 
-Resolves to `undefined` when the file cannot be resolved or the property does not exist; it never throws for a missing property. `undefined` cannot tell you whether the property is missing or present with no value - use `getPropertiesInFile()` for presence checks.
+Resolves to `undefined` when the file or property doesn't exist. It never throws for a missing property. Use `getPropertiesInFile()` if you need to tell a missing property from an empty one.
 
 ```js
-// dataviewjs: show the current note's rating
-const {getPropertyValue} = app.plugins.plugins["metaedit"].api;
+// dataviewjs: show this note's rating
+const { getPropertyValue } = app.plugins.plugins["metaedit"].api;
 const rating = await getPropertyValue("rating", dv.current().file.path);
 dv.paragraph(rating !== undefined ? `Rated ${rating}` : "Not rated yet");
 ```
 
 ### `getPropertiesInFile()`
 
-:::note
-New in 1.9.0.
-:::
-
 ```ts
 getPropertiesInFile(file: TFile | string): Promise<Property[]>
 ```
 
-Returns every property MetaEdit can read from the note, in this order: body tags, then YAML frontmatter (root keys first, then nested leaves), then inline Dataview fields. Resolves to `[]` (never `undefined`) for an unresolvable file, so you can always iterate the result.
+Returns every property MetaEdit can read in the note: body tags, then YAML frontmatter (top-level keys, then nested values), then inline fields. Resolves to `[]`, never `undefined`, when the file can't be used.
 
-Each entry has this shape:
+Each entry looks like this:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `key` | `string` | Property name; for tags, the tag text with `#`; for nested YAML leaves, the dotted path (for example `"book.meta.rating"`) |
-| `content` | `any` | The value; for tags, the same tag text as `key` |
-| `type` | `MetaType` | Numeric enum: `0` YAML, `1` Dataview, `2` Tag, `3` Option |
-| `path` | `(string \| number)[]?` | Nested YAML only: the path as segments, for example `["book", "meta", "rating"]` |
-| `rootKey` | `string?` | Nested YAML only: the top-level key the leaf belongs to |
-| `isNested`, `isVirtual` | `boolean?` | Set on nested YAML leaf entries |
-| `position` | object? | Tags only: the exact document span of that occurrence |
+| `key` | `string` | The property name. For a tag, the tag with `#`. For a nested value, its path, like `"book.meta.rating"` |
+| `content` | `any` | The value. For a tag, the same as `key` |
+| `type` | `MetaType` | A number: `0` YAML, `1` inline field, `2` tag |
+| `path` | `(string \| number)[]` | Nested YAML only: the path as segments, like `["book", "meta", "rating"]` |
+| `rootKey` | `string` | Nested YAML only: the top-level key |
+| `isNested`, `isVirtual` | `boolean` | `true` on nested YAML entries |
+| `position` | `{ start, end, line }` | Tags and inline fields: where that occurrence sits in the note |
 
-Details worth knowing:
+Things to know:
 
-- `MetaType` is numeric and is not exported on the API object - compare against the literal values `0`/`1`/`2`/`3`.
-- Body tags appear once per occurrence, duplicates included, each with its own `position`.
-- Nested YAML scalar leaves get an extra virtual entry keyed by their dotted path (`"a.b[0].c"`); scalar array elements such as `a[0]` do not.
-- Inline Dataview fields inside frontmatter or fenced code blocks are excluded. Bracketed `[key:: value]` and `(key:: value)` fields are recognized.
-- Frontmatter is parsed from the live file content, falling back to Obsidian's metadata cache; malformed YAML falls back rather than aborting, so tags and inline fields still return.
+- `MetaType` isn't exported on the API, so compare against `0`, `1`, and `2`.
+- Each occurrence of a body tag or inline field is its own entry.
+- Nested scalar values get an entry keyed by their path, like `"a.b[0].c"`. Elements of a plain list, like `a[0]`, don't.
+- Inline fields in frontmatter or ordinary code blocks are skipped. Fields in Admonition `ad-*` blocks are included.
+- Frontmatter is read from the file. If the YAML is malformed, MetaEdit falls back to Obsidian's metadata cache, and tags and inline fields are still returned.
 
 ```js
 // dataviewjs: list everything MetaEdit sees in this note
-const {getPropertiesInFile} = app.plugins.plugins["metaedit"].api;
+const { getPropertiesInFile } = app.plugins.plugins["metaedit"].api;
 const props = await getPropertiesInFile(dv.current().file.path);
-dv.table(["Key", "Type", "Value"], props.map(p => [p.key, p.type, p.content]));
+dv.table(["Key", "Type", "Value"], props.map((p) => [p.key, p.type, p.content]));
 ```
 
 ### `getFilesWithProperty()`
@@ -81,29 +75,28 @@ dv.table(["Key", "Type", "Value"], props.map(p => [p.key, p.type, p.content]));
 getFilesWithProperty(propertyName: string): TFile[]
 ```
 
-Synchronous - no `await` needed. Scans the metadata cache of every markdown file and returns the files whose top-level YAML frontmatter has a key exactly equal to `propertyName`. Matching is by key presence, not truthiness, so notes with `published: false` or `count: 0` are included.
+Returns right away; no `await`. Returns every vault Markdown note whose top-level frontmatter has the key `propertyName`, using Obsidian's metadata cache. A key with a falsy value, like `published: false` or `count: 0`, still counts.
 
-Limits: top-level YAML keys only - inline Dataview fields, body tags, and nested keys are not matched. Files whose metadata cache has not populated yet are skipped.
+Only top-level YAML keys are checked. Inline fields, tags, and nested keys aren't. Notes Obsidian hasn't indexed yet are missed.
 
 ```js
-// dataviewjs: link every note that declares a "rating" property
-const {getFilesWithProperty} = app.plugins.plugins["metaedit"].api;
-const files = getFilesWithProperty("rating");
-dv.list(files.map(f => dv.fileLink(f.path)));
+// dataviewjs: link every note with a rating
+const { getFilesWithProperty } = app.plugins.plugins["metaedit"].api;
+dv.list(getFilesWithProperty("rating").map((f) => dv.fileLink(f.path)));
 ```
 
 ## Writing properties
 
-Four methods write, and they differ in whether they create, replace, or append:
+Four methods write. They differ in what they do when the property exists or is missing:
 
 | Method | Property exists | Property missing |
 | --- | --- | --- |
-| `update` | Updates it (all inline instances) | Does nothing |
-| `createYamlProperty` | Leaves it unchanged, shows a notice | Creates it in frontmatter |
-| `addOrUpdateProperty` | Updates it, wherever it lives | Creates it in frontmatter |
-| `appendDataviewField` | Adds another inline instance | Adds the first inline instance |
+| `update` | Changes it (every inline field with that name) | Does nothing |
+| `createYamlProperty` | Leaves it, shows a notice | Adds it to frontmatter |
+| `addOrUpdateProperty` | Changes it, wherever it is | Adds it to frontmatter |
+| `appendDataviewField` | Adds another inline field | Adds the first inline field |
 
-All frontmatter writes refuse the reserved keys `__proto__`, `constructor`, and `prototype`, rejecting with `"<key>" is a reserved property name and cannot be written to frontmatter.` See [write safety](/concepts/write-safety/).
+Frontmatter writes refuse `__proto__`, `constructor`, and `prototype` with `"{key}" is a reserved property name and cannot be written to frontmatter.` See [write safety](/concepts/write-safety/#reserved-property-names-are-refused).
 
 ### `update()`
 
@@ -111,34 +104,33 @@ All frontmatter writes refuse the reserved keys `__proto__`, `constructor`, and 
 update(propertyName: string, propertyValue: unknown, file: TFile | string): Promise<void>
 ```
 
-Updates an existing property only. When the file cannot be resolved or no property with that exact name exists, it resolves silently - no write, no error. Use `addOrUpdateProperty()` to create the property when it is missing.
+Changes an existing property. If the file or property doesn't exist, it resolves without writing. Use `addOrUpdateProperty()` to create missing properties.
 
-Behavior by property type:
+What happens depends on the property:
 
-- **Top-level YAML**: the value is written verbatim, preserving rich YAML types - numbers, booleans, arrays, objects.
-- **Nested YAML leaf**: a dotted name such as `book.progress.page` updates the nested value. The write validates that the value has not changed since it was read and can reject on a race - see the [concurrency note](/api/yaml-paths/#concurrency).
-- **Frontmatter `tags`/`tag` key**: the value is canonicalized - leading `#` stripped, split on commas and whitespace, blanks dropped - and stored as a YAML list. When the resulting list is empty, the key is removed entirely.
-- **Inline Dataview field**: the value is stringified and every same-named instance in the note is rewritten. This is replace-by-design: to add a new instance and leave existing ones untouched, use `appendDataviewField()` instead. Wrappers (`[key:: value]`, `(key:: value)`) are preserved, and frontmatter and fenced code blocks are never touched.
-- **Body tag**: a name starting with `#` renames a tag occurrence - see below.
+- **Top-level YAML.** The value is written as given, so numbers, booleans, arrays, and objects keep their type.
+- **Nested YAML.** A path like `book.progress.page` changes the nested value. The write checks that the value hasn't changed since MetaEdit read it, and rejects if it has. See [concurrency](/api/yaml-paths/#concurrency).
+- **`tags` or `tag`.** `#` is removed, the value is split on commas and spaces, blanks are dropped, and the result is saved as a list. An empty result removes the key.
+- **Inline field.** The value is converted to a string and written to every field with that name in the note. To add a field instead, use `appendDataviewField()`. Wrappers like `[key:: value]` are kept, and frontmatter and code blocks are never touched.
+- **Body tag.** A name starting with `#` renames a tag. See below.
 
 ```js
-// Templater or dataviewjs: mark a task note completed
-const {update} = this.app.plugins.plugins["metaedit"].api;
-await update("Status", "Completed", "tasks/Write docs.md");
+const { update } = app.plugins.plugins["metaedit"].api;
+await update("status", "done", "tasks/Write docs.md");
 ```
 
 #### Renaming body tags
 
-When `propertyName` is a body tag (include the leading `#`), `update` renames the first occurrence of that tag in document order, in place, leaving the rest of the line untouched. API callers cannot target a later duplicate occurrence.
+When `propertyName` is a body tag, including `#`, `update` renames the first occurrence of that tag in the note. The rest of the line is untouched. The API can't target a later occurrence.
 
 ```js
-// Rewrites the first #topic in the note to #science
+// The first #topic in the note becomes #science
 await update("#topic", "science", file);
 ```
 
-The new value is normalized to a single tag token: `"science"` becomes `#science` - a rename, never nesting like `#topic/science`. Validation rejects the promise with `'<value>' is not a valid tag name.` when the value contains spaces, commas, or punctuation Obsidian would not index as a single tag, or is purely numeric. If the note changed since it was parsed and the tag is no longer where it was, the write refuses with `could not locate the tag '<tag>' to edit - the note may have changed since it was opened. Reopen and try again.`
+The value becomes one tag: `"science"` becomes `#science`, never `#topic/science`. A value with spaces, commas, or punctuation, or one that's all digits, rejects with `'{value}' is not a valid tag name.` If the note changed and the tag isn't where MetaEdit read it, the write rejects with `could not locate the tag '{tag}' to edit - the note may have changed since it was opened. Reopen and try again.`
 
-Renaming a tag across the whole vault is out of scope for MetaEdit - use Obsidian's Tag pane. See [edit tags](/guides/edit-tags/).
+MetaEdit doesn't rename tags across the vault. Use Obsidian's Tag pane for that.
 
 ### `createYamlProperty()`
 
@@ -146,16 +138,16 @@ Renaming a tag across the whole vault is out of scope for MetaEdit - use Obsidia
 createYamlProperty(propertyName: string, propertyValue: unknown, file: TFile | string): Promise<void>
 ```
 
-Adds a new top-level YAML frontmatter property. A frontmatter block is created if the note has none. If the key already exists, the note is left unchanged and this notice is shown: `Frontmatter in file '<name>' already has property '<property>'. Will not add.` The promise still resolves - this is the only API method that surfaces a notice instead of rejecting.
+Adds a top-level frontmatter property, creating the frontmatter block if needed. If the key exists, the note is left alone and MetaEdit shows `Frontmatter in file '{name}' already has property '{key}'. Will not add.` The promise still resolves.
 
 The value is shaped before writing:
 
-- A `tags`/`tag` key is canonicalized into a `#`-free string list.
-- [Edit Mode](/reference/settings/#edit-mode) wrapping applies, as on all legacy add paths: when Edit Mode is "List", or "List for chosen properties" with this property listed, a non-array value is wrapped into a one-element list - unless an enabled Auto Property of the same name resolves to Single, which keeps it scalar.
+- `tags` or `tag` is turned into a list of tags without `#`.
+- [Edit mode](/reference/settings/#edit-mode) applies. Under "List", or "List for chosen properties" with the key listed, a single value is stored as a one-item list, unless an active Auto Property with that name is set to "Single".
 
 ```js
-// Templater: stamp a fresh note as not yet reviewed
-const {createYamlProperty} = this.app.plugins.plugins["metaedit"].api;
+// Templater: mark a new note as not reviewed yet
+const { createYamlProperty } = app.plugins.plugins["metaedit"].api;
 await createYamlProperty("reviewed", false, tp.file.path(true));
 ```
 
@@ -165,16 +157,14 @@ await createYamlProperty("reviewed", false, tp.file.path(true));
 addOrUpdateProperty(propertyName: string, propertyValue: unknown, file: TFile | string): Promise<void>
 ```
 
-The upsert. If any existing property matches - top-level YAML, a nested YAML leaf by dotted name, an inline Dataview field, or a body `#tag` - it takes the same write path as `update()`, with all the same semantics (inline replace-all, tag validation). Only when nothing matches does it create a new top-level YAML frontmatter key, creating the frontmatter block if needed.
+If a property with that name exists anywhere, a YAML key, a nested path, an inline field, or a body tag, this works exactly like `update()`. Otherwise it adds a top-level frontmatter key.
 
-Two things to keep in mind:
-
-- The destination depends on what already exists: if the note has an inline `rating:: 3` field, `addOrUpdateProperty("rating", 5, file)` rewrites that inline field rather than creating YAML.
-- Unlike `createYamlProperty()`, the create path does not apply Edit Mode list-wrapping - the value is written as-is, except that a `tags`/`tag` key is still canonicalized into a `#`-free YAML list, exactly as on the update path.
+- The note decides where the value goes. If it has an inline `rating:: 3`, `addOrUpdateProperty("rating", 5, file)` changes that field instead of adding YAML.
+- The create path doesn't apply Edit mode. The value is written as given, except that `tags` and `tag` are still turned into a list.
 
 ```js
-// Templater: record when the note was last processed, creating the key on first run
-const {addOrUpdateProperty} = this.app.plugins.plugins["metaedit"].api;
+// Templater: record when the note was last processed
+const { addOrUpdateProperty } = app.plugins.plugins["metaedit"].api;
 await addOrUpdateProperty("last-processed", tp.date.now("YYYY-MM-DD"), tp.file.path(true));
 ```
 
@@ -182,33 +172,31 @@ await addOrUpdateProperty("last-processed", tp.date.now("YYYY-MM-DD"), tp.file.p
 
 ```ts
 appendDataviewField(
-    propertyName: string,
-    propertyValue: unknown,
-    file: TFile | string,
-    options?: { location?: "afterLastMatch" | "end" }
+	propertyName: string,
+	propertyValue: unknown,
+	file: TFile | string,
+	options?: { location?: "afterLastMatch" | "end" },
 ): Promise<void>
 ```
 
-Inserts a new line `name:: value` into the note body, leaving all existing same-named fields untouched - the add-an-instance counterpart to `update()`'s replace-all. Arrays are joined with `", "`; any other non-string value is stringified.
+Adds a new `name:: value` line to the body and leaves existing fields with that name alone. Arrays are joined with `", "`, and other values are converted to strings.
 
-`options.location` controls placement (the `options` parameter is new in 1.9.0):
-
-| Value | Placement |
+| `location` | Where the line goes |
 | --- | --- |
-| `"afterLastMatch"` (default) | Just after the last body line declaring that field (full-line or bracketed); at the end of the body when none exists |
-| `"end"` | Always after the last body content line |
+| `"afterLastMatch"` (default) | After the last line with that field, or at the end of the body if there isn't one |
+| `"end"` | After the last line of the body |
 
-The insertion point is never inside YAML frontmatter or a fenced code block, and the file's existing line-ending style is preserved.
+The line never goes inside frontmatter or an ordinary code block, and the note's line endings are kept.
 
 ```js
-// Templater: append a new pick to a watchlist without disturbing earlier ones
-const {appendDataviewField} = this.app.plugins.plugins["metaedit"].api;
+// Templater: add a pick to a watchlist without touching earlier ones
+const { appendDataviewField } = app.plugins.plugins["metaedit"].api;
 await appendDataviewField("watch", "[[Dune: Part Two]]", tp.file.path(true));
 ```
 
 ## Related pages
 
-- [YAML path methods](/api/yaml-paths/) for nested frontmatter beyond what dotted names in `update()` cover
-- [Auto Properties API](/api/auto-properties/) to prompt users for values before writing them
-- [Events API](/api/events/) to react when metadata changes
-- [API examples](/api/examples/) and the [Templater metadata prompts recipe](/cookbook/templater-metadata-prompts/) for full workflows
+- [YAML path methods](/api/yaml-paths/) for nested frontmatter
+- [Auto Properties API](/api/auto-properties/) to ask the user for a value before writing it
+- [Metadata change events](/api/events/) to react when metadata changes
+- [API examples](/api/examples/) and the [Templater recipe](/cookbook/templater-metadata-prompts/)
