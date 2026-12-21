@@ -18,6 +18,7 @@ export default defineConfig(
 	createObsidianDocsConfig({
 		name: 'MetaEdit',
 		slug: 'metaedit',
+		icon: 'metaedit',
 		tagline: "Edit YAML properties, inline Dataview fields, and tags in Obsidian from one menu, with Obsidian's own property widgets.",
 		repoUrl: 'https://github.com/chhoumann/MetaEdit',
 		siteUrl: 'https://metaedit.obsidian.guide',
