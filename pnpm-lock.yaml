@@ -217,13 +217,13 @@ importers:
         version: 5.61.0
       svelte-check:
         specifier: ^4.8.0
-        version: 4.8.0(picomatch@4.0.7)(svelte@5.61.0)(typescript@6.0.3)
+        version: 4.8.0(picomatch@4.0.7)(svelte@5.61.0)(typescript@7.1.2)
       svelte-policy:
         specifier: ^0.2.1
         version: 0.2.1(svelte@5.61.0)
       typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
+        specifier: ^7.0.2
+        version: 7.1.2
       vite:
         specifier: ^8.4.2
         version: 8.4.2(@types/node@22.20.8)(yaml@2.9.1)
@@ -1110,11 +1110,6 @@ packages:
     resolution: {integrity: sha512-jBrmx4lYmaC9k/mgPbylxs7kBUxHtD8256up+HjLaDFfXScKJQyil+SWXSvhAtT7XHo+yTVlpB81PGmHP8oLSQ==}
     engines: {node: ^20.0.0 || >=22.0.0}
 
-  typescript@6.0.3:
-    resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
-    engines: {node: '>=14.17'}
-    hasBin: true
-
   typescript@7.1.2:
     resolution: {integrity: sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog==}
     engines: {node: '>=16.20.0'}
@@ -1775,7 +1770,7 @@ snapshots:
 
   style-mod@4.1.4: {}
 
-  svelte-check@4.8.0(picomatch@4.0.7)(svelte@5.61.0)(typescript@6.0.3):
+  svelte-check@4.8.0(picomatch@4.0.7)(svelte@5.61.0)(typescript@7.1.2):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@sveltejs/load-config': 0.2.4
@@ -1784,7 +1779,7 @@ snapshots:
       picocolors: 1.1.1
       sade: 1.8.1
       svelte: 5.61.0
-      typescript: 6.0.3
+      typescript: 7.1.2
     transitivePeerDependencies:
       - picomatch
 
@@ -1824,8 +1819,6 @@ snapshots:
       picomatch: 4.0.7
 
   tinypool@2.2.0: {}
-
-  typescript@6.0.3: {}
 
   typescript@7.1.2:
     optionalDependencies:
