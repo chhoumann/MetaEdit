@@ -1,8 +1,6 @@
 ---
 title: Installation
 description: Install MetaEdit from Obsidian's Community plugins browser or from a GitHub release, and check that it loaded.
-sidebar:
-  order: 1
 ---
 
 MetaEdit installs like any other Obsidian community plugin. There is nothing to configure before your first edit.

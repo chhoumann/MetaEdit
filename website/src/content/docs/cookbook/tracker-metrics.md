@@ -2,7 +2,7 @@
 title: Track daily metrics with Tracker tags
 description: "Log daily numbers like weight or mood as Tracker #tag:value tags with MetaEdit, and chart them with the Tracker plugin."
 sidebar:
-  order: 6
+  label: "Tracker metrics"
 ---
 
 The [Tracker](https://github.com/pyrochlore/obsidian-tracker) plugin charts numbers written as `#tag:value`, like `#weight:80.5`. MetaEdit writes and updates those values for you: pick the tag in the picker, choose "Tracker value (#tag:value)", and type the number. Editing again replaces the old value.

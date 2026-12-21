@@ -2,7 +2,10 @@
 
 MetaEdit edits your notes' metadata from one menu: YAML properties, inline Dataview `key:: value` fields, and tags. It uses Obsidian's own property widgets, fills in values you type often, edits whole folders at once, and has an API and CLI commands for scripts.
 
-![Creating a typed property with MetaEdit's New property modal. The key autocompletes and the value widget switches to the property's type.](docs/assets/releases/1.9.0/fluid-property-create.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="website/src/assets/media/fluid-property-create-dark.gif">
+  <img alt="Creating a property with MetaEdit's New property modal: typing rati suggests rating, and picking it switches the type from Text to Number." src="website/src/assets/media/fluid-property-create-light.gif">
+</picture>
 
 **Documentation: [metaedit.obsidian.guide](https://metaedit.obsidian.guide)**
 

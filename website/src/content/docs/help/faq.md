@@ -1,8 +1,6 @@
 ---
 title: FAQ
 description: Short answers to common MetaEdit questions about mobile, tag renames, Dataview, bulk edit, Obsidian versions, the CLI, and where settings live.
-sidebar:
-  order: 2
 ---
 
 Short answers, with links to more. For a specific problem, see [troubleshooting](/help/troubleshooting/).

@@ -2,7 +2,7 @@
 title: API examples
 description: Copy-paste MetaEdit API integrations, including a Templater task template with Auto Property prompts and two Dataview tables with Done buttons.
 sidebar:
-  order: 6
+  label: "Examples"
 ---
 
 Three integrations to copy and adapt. Rename the properties to match your vault. See the [API overview](/api/overview/) if `app.plugins.plugins["metaedit"].api` is new to you.

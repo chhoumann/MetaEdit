@@ -2,7 +2,7 @@
 title: How metadata works in Obsidian
 description: The three places Obsidian notes keep metadata, YAML frontmatter properties, inline Dataview fields, and tags, and how MetaEdit edits each one.
 sidebar:
-  order: 1
+  label: "Metadata in Obsidian"
 ---
 
 An Obsidian note can carry metadata in three places, and each behaves differently. If you already know the difference between a frontmatter property, an inline `key:: value` field, and a `#tag`, skip ahead to [what MetaEdit can edit](/concepts/what-metaedit-can-edit/).
@@ -82,7 +82,8 @@ Search, queries, and the Tag pane treat both the same. On disk they differ: a bo
 
 MetaEdit edits all three from one place. Run "MetaEdit: Run" from the command palette, or right-click a note and choose "Edit Meta", and you get the property picker: a searchable list of every editable piece of metadata in the note.
 
-![The file explorer right-click menu on Dune with "Edit Meta" and its pencil icon between "Show in system explorer" and "Rename...", next to the open note with its properties, a #book-club tag, and the inline owner and due fields](../../../assets/media/edit-meta-file-menu.png)
+![The file explorer right-click menu on Dune with "Edit Meta" and its pencil icon between "Show in system explorer" and "Rename...", next to the open note with its properties, a #book-club tag, and the inline owner and due fields](../../../assets/media/edit-meta-file-menu-light.png)
+![The file explorer right-click menu on Dune with "Edit Meta" and its pencil icon between "Show in system explorer" and "Rename...", next to the open note with its properties, a #book-club tag, and the inline owner and due fields](../../../assets/media/edit-meta-file-menu-dark.png)
 
 YAML properties open in Obsidian's own widgets. Inline fields and body tags are edited in place, and the rest of the line stays as it was.
 

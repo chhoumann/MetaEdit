@@ -1,8 +1,6 @@
 ---
 title: Troubleshooting
 description: Fixes for common MetaEdit problems, like a missing menu item, a command that does nothing, automators that never run, refused transforms, and bulk edit failures.
-sidebar:
-  order: 1
 ---
 
 Find your problem below. The exact text of every notice is in the [notices reference](/reference/notices/). If nothing here fits, [file an issue](#file-a-good-issue).
@@ -34,7 +32,8 @@ Find your problem below. The exact text of every notice is in the [notices refer
 
 **Fix:** open "Hidden properties" in the "Menu" group of MetaEdit's settings and remove the name, or turn "Hide properties" off.
 
-![The Menu group with "Hide properties" on, showing the "Hide file tags" toggle and the "Hidden properties" row below it](../../../assets/media/edit-meta-menu-panel.png)
+![The Menu settings group with Right-click menu and Hide properties turned on, the Hide file tags toggle, and the Hidden properties row showing 1](../../../assets/media/edit-meta-menu-panel-light.png)
+![The Menu settings group with Right-click menu and Hide properties turned on, the Hide file tags toggle, and the Hidden properties row showing 1](../../../assets/media/edit-meta-menu-panel-dark.png)
 
 See [what MetaEdit can edit](/concepts/what-metaedit-can-edit/).
 

@@ -1,8 +1,8 @@
 ---
 title: What's new in 1.12
-description: The changes in MetaEdit 1.10 through 1.12.2 for anyone upgrading from 1.9: type switching, a new settings tab, CLI commands, the property right-click menu, and safer writes.
+description: "The changes in MetaEdit 1.10 through 1.12.2 for anyone upgrading from 1.9: type switching, a new settings tab, CLI commands, the property right-click menu, and safer writes."
 sidebar:
-  order: 3
+  label: "What's new in 1.12"
 ---
 
 MetaEdit 1.12.2 is the current release. This page covers what changed since 1.9.0. Release-by-release notes are in the [changelog](/help/changelog/).
@@ -15,7 +15,8 @@ Since 1.11.0, MetaEdit needs Obsidian 1.13.4 or newer. On Obsidian 1.12.7 to 1.1
 
 The "Edit {key}" modal has a type pill on the left, like the create modal. Click it, or press `⌘/Ctrl+Y`, to switch between Text, List, Number, Checkbox, Date, and Date & time.
 
-![The "Edit status" modal with the type menu open under the Text pill](../../../assets/media/native-edit-type-menu.png)
+![The "Edit status" modal with the type menu open under the Text pill](../../../assets/media/native-edit-type-menu-light.png)
+![The "Edit status" modal with the type menu open under the Text pill](../../../assets/media/native-edit-type-menu-dark.png)
 
 The value carries across when the new type can hold it, so a text `2026-08-03` opens in the date picker already filled in. Nothing is written until you select **Save**. Saving writes the value in the new shape and sets the type in Obsidian's vault-wide property types, so every note with that key uses the new widget. See [change a property's type](/guides/edit-properties/#change-a-propertys-type).
 
@@ -27,7 +28,8 @@ Inline fields inside Admonition `ad-*` blocks show up in the picker again. Ordin
 
 The settings tab now uses Obsidian's own settings components, so it looks like the rest of Obsidian and shows up in settings search.
 
-![MetaEdit's settings tab with three groups: Editing, Menu, and Automation](../../../assets/media/settings-tab.png)
+![MetaEdit's settings tab with three groups: Editing, Menu, and Automation](../../../assets/media/settings-tab-light.png)
+![MetaEdit's settings tab with three groups: Editing, Menu, and Automation](../../../assets/media/settings-tab-dark.png)
 
 - Settings sit in three groups: **Editing**, **Menu**, and **Automation**.
 - Each list has its own page with a count, and a list's row only shows while its feature is on.

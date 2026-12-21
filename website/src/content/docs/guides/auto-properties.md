@@ -2,7 +2,7 @@
 title: "Auto Properties: reusable value sets"
 description: Define a set of values for a property name once, then pick from it every time you edit or create that property, with single or multi-select.
 sidebar:
-  order: 7
+  label: "Auto Properties"
 ---
 
 An Auto Property is a list of values you define once for a property name, like `status` or `genres`. From then on, editing or creating that property opens a pick-from-list prompt instead of a text box. You can add new values from the prompt as you go.
@@ -11,7 +11,8 @@ An Auto Property is a list of values you define once for a property name, like `
 
 Auto Properties are off by default. They live in the "Editing" group of [MetaEdit's settings](/reference/settings/#auto-properties).
 
-![The "Preset values" settings page showing two property cards: "status" with type Single, a description, and the values To Read, Reading, Finished, and Abandoned; and "genres" with type Multi.](../../../assets/media/autoprop-settings.png)
+![The "Preset values" settings page with two Auto Property cards: status (Single) with the description "Where this book is in your reading." and the values To Read, Reading, Finished, and Abandoned, and genres (Multi) with five values](../../../assets/media/autoprop-settings-light.png)
+![The "Preset values" settings page with two Auto Property cards: status (Single) with the description "Where this book is in your reading." and the values To Read, Reading, Finished, and Abandoned, and genres (Multi) with five values](../../../assets/media/autoprop-settings-dark.png)
 
 1. Turn on "Auto properties".
 2. Click "Preset values".
@@ -48,7 +49,8 @@ The type you set wins over the "Edit mode" setting: a Single Auto Property stays
 
 ### Single
 
-![Single-mode Auto Property prompt for "status" showing its description, the typed query "On Hold", and two action rows: Use "On Hold" and Save "On Hold" as a choice.](../../../assets/media/autoprop-single-select.png)
+![The Single Auto Property prompt for status, with its description "Where this book is in your reading.", the typed value "On Hold", and the rows Use "On Hold" and Save "On Hold" as a choice](../../../assets/media/autoprop-single-select-light.png)
+![The Single Auto Property prompt for status, with its description "Where this book is in your reading.", the typed value "On Hold", and the rows Use "On Hold" and Save "On Hold" as a choice](../../../assets/media/autoprop-single-select-dark.png)
 
 The prompt shows the property name, its description, and a field with the placeholder "Pick a value, or type a new one". Typing filters the choices. Use the arrow keys and Enter, or click.
 
@@ -61,7 +63,8 @@ With no choices defined, the prompt says "No choices defined - type a value and 
 
 ### Multi
 
-![Multi-mode Auto Property prompt showing a checkbox list with pre-checked current values, a "new" badge on values not in the choice list, the "Also add new values" checkbox, and a Confirm button.](../../../assets/media/autoprop-multi-select.png)
+![The Multi Auto Property prompt for genres: Sci-fi and Classics checked as current values, Fantasy, Mystery, and Non-fiction unchecked, a newly typed Space opera checked with a "new" badge, the "Also add new values to this property's choice list" checkbox, and a Confirm button](../../../assets/media/autoprop-multi-select-light.png)
+![The Multi Auto Property prompt for genres: Sci-fi and Classics checked as current values, Fantasy, Mystery, and Non-fiction unchecked, a newly typed Space opera checked with a "new" badge, the "Also add new values to this property's choice list" checkbox, and a Confirm button](../../../assets/media/autoprop-multi-select-dark.png)
 
 The field's placeholder is "Type a value and press Enter to add it". The list shows the property's current values first, checked and in their current order, then the other choices. Values that aren't in your list have a "new" badge.
 

@@ -2,7 +2,7 @@
 title: How MetaEdit writes to your notes
 description: The rules behind every MetaEdit write, including single atomic writes, in-place text edits, a per-note queue, stale-edit checks, reserved keys, and type preservation.
 sidebar:
-  order: 3
+  label: "Write safety"
 ---
 
 MetaEdit writes straight into your notes, so it follows strict rules about how. None of this is configurable. It applies to every edit, whether it comes from the picker, bulk edit, the automators, the CLI, or the [API](/api/overview/).

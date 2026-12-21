@@ -2,7 +2,7 @@
 title: One-click task dashboard with Dataview and Buttons
 description: Build a Dataview table of open tasks with a Done button that completes them through MetaEdit's API, and keep task counts on project notes.
 sidebar:
-  order: 2
+  label: "Task dashboard"
 ---
 
 Build a note that lists every open task in your vault and completes one with a click, using MetaEdit's `update()`. Then add [Progress Properties](/guides/progress-properties/) to project notes so their task counts keep themselves current.
@@ -88,7 +88,8 @@ dv.table(["Name", "Status", "Project", "Due Date", ""], dv.pages("#tasks")
 1. In MetaEdit's settings, turn on "Progress properties".
 2. Open "Tracked task counts". Add `Total`, `Complete`, and `Incomplete`, and set them to "Total tasks", "Completed tasks", and "Incomplete tasks".
 
-![The "Tracked task counts" settings page with Total, Complete, and Incomplete set to Total tasks, Completed tasks, and Incomplete tasks](../../../assets/media/progress-properties-panel.png)
+![The "Tracked task counts" settings page listing Total, Complete, and Incomplete, set to Total tasks, Completed tasks, and Incomplete tasks, with a + button to add another](../../../assets/media/progress-properties-panel-light.png)
+![The "Tracked task counts" settings page listing Total, Complete, and Incomplete, set to Total tasks, Completed tasks, and Incomplete tasks, with a + button to add another](../../../assets/media/progress-properties-panel-dark.png)
 
 3. Add the three properties to each project note yourself. MetaEdit only updates properties that exist.
 
@@ -108,7 +109,8 @@ Incomplete: 0
 
 A few seconds after you change the note, the counts read `Total: 4`, `Complete: 2`, and `Incomplete: 2`:
 
-![A Website relaunch note whose Total, Complete, and Incomplete properties were updated to 4, 2, and 2 by Progress Properties, above its four-item checklist](../../../assets/media/task-dashboard-note-counts.png)
+![A Website relaunch note whose Total, Complete, and Incomplete properties were updated to 4, 2, and 2 by Progress Properties, above its four-item checklist](../../../assets/media/task-dashboard-note-counts-light.png)
+![A Website relaunch note whose Total, Complete, and Incomplete properties were updated to 4, 2, and 2 by Progress Properties, above its four-item checklist](../../../assets/media/task-dashboard-note-counts-dark.png)
 
 :::caution[Rules to remember]
 The note needs YAML frontmatter, and names match exactly. Only `[x]` and `[X]` count as complete; `[/]` and `[-]` count as incomplete. Updates run about 5 seconds after a change.

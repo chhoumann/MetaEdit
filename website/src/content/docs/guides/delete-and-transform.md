@@ -2,7 +2,7 @@
 title: Delete and transform properties
 description: Remove a property from a note, or move it between YAML frontmatter and an inline Dataview field, from MetaEdit's property picker.
 sidebar:
-  order: 5
+  label: "Delete and transform"
 ---
 
 Property rows in the picker have two buttons on the right: a trash icon that deletes the property, and a transform icon that moves it between YAML frontmatter and an inline `key:: value` field.
@@ -11,7 +11,8 @@ Property rows in the picker have two buttons on the right: a trash icon that del
 
 Open the picker with "MetaEdit: Run" or "Edit Meta", then hover or tap a property row:
 
-![The property picker over a note, with each property row showing a trash icon and a transform icon on the right](../../../assets/media/suggester-row-actions.png)
+![The property picker over the Dune note: the bold "New YAML property" and "New Dataview field" rows, the #book-club tag row, YAML rows from author to tags, and the inline owner and due rows, each property row with delete and transform icons, above the footer hint "#tag rename in this note · vault-wide: Tag pane"](../../../assets/media/property-picker-light.png)
+![The property picker over the Dune note: the bold "New YAML property" and "New Dataview field" rows, the #book-club tag row, YAML rows from author to tags, and the inline owner and due rows, each property row with delete and transform icons, above the footer hint "#tag rename in this note · vault-wide: Tag pane"](../../../assets/media/property-picker-dark.png)
 
 | Icon | Tooltip | What it does |
 | --- | --- | --- |

@@ -2,7 +2,7 @@
 title: YAML path methods
 description: Read and write nested YAML frontmatter values with MetaEdit's getYamlPath, updateYamlPath, and addOrUpdateYamlPath.
 sidebar:
-  order: 3
+  label: "YAML paths"
 ---
 
 `getYamlPath`, `updateYamlPath`, and `addOrUpdateYamlPath` read and write values inside nested frontmatter, addressed by a path like `book.meta.rating` or `book.quotes[0]`. They were added in MetaEdit 1.9.0.

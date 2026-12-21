@@ -2,7 +2,7 @@
 title: Create new properties
 description: Add a typed YAML property with MetaEdit's "New property" modal, which autocompletes keys and adopts known types, or append an inline Dataview field.
 sidebar:
-  order: 2
+  label: "Create properties"
 ---
 
 The top of the property picker has two create rows. "New YAML property" opens a type-aware modal that writes a typed frontmatter property. "New Dataview field" adds an inline `key:: value` field to the note body.
@@ -11,7 +11,8 @@ The top of the property picker has two create rows. "New YAML property" opens a 
 
 Run "MetaEdit: Run", or right-click a note and choose "Edit Meta", then pick "New YAML property". A "New property" modal opens with one row, like Obsidian's own add-property row:
 
-![Creating a "rating" property in the New property modal: the key autocompletes and the value widget switches to Number automatically](../../../assets/media/fluid-property-create.gif)
+![Creating a property in the "New property" modal: typing rati suggests rating, picking it switches the type pill from Text to Number, and the value 8 goes into the number field](../../../assets/media/fluid-property-create-light.gif)
+![Creating a property in the "New property" modal: typing rati suggests rating, picking it switches the type pill from Text to Number, and the value 8 goes into the number field](../../../assets/media/fluid-property-create-dark.gif)
 
 The row has a **type pill**, a **key field** ("Property name"), and a **value area** that holds Obsidian's widget for the current type. It starts as an empty Text value. The footer has **Add**, **Cancel**, and an info icon whose tooltip reads "⌘/Ctrl+↵ to add · ⌘/Ctrl+Y to change type".
 
@@ -29,7 +30,8 @@ When the key settles (you press Enter or Tab, or click into the value), a key yo
 
 Click the pill or press `⌘/Ctrl+Y` to open the type menu:
 
-![The "New property" modal over a book note with the type menu open under the pill: Text checked, then List, Number, Checkbox, Date, Date & time](../../../assets/media/fluid-create-type-menu.png)
+![The "New property" modal with the key pages and the type menu open under the Text pill, listing Text (checked), List, Number, Checkbox, Date, and Date & time](../../../assets/media/fluid-create-type-menu-light.png)
+![The "New property" modal with the key pages and the type menu open under the Text pill, listing Text (checked), List, Number, Checkbox, Date, and Date & time](../../../assets/media/fluid-create-type-menu-dark.png)
 
 Choose Text, List, Number, Checkbox, Date, or Date & time. A type you pick stays put: the key no longer changes it. Your text carries across where the new type can hold it, so `42` survives a switch to Number and `2026-07-15` survives a switch to Date. Switching back to Text never loses anything.
 
@@ -37,7 +39,8 @@ Choose Text, List, Number, Checkbox, Date, or Date & time. A type you pick stays
 
 While the type is Text and you haven't picked one, MetaEdit watches the value. If it looks like another type, a hint appears under the row:
 
-![Close-up of the New property modal: type pill Text, key "finished", value "2026-07-15", and the hint "Looks like a date. Change to Date" below](../../../assets/media/fluid-create-inference-hint.png)
+![The "New property" modal with type Text, key finished, value 2026-07-15, and the hint "Looks like a date. Change to Date" under the row](../../../assets/media/fluid-create-inference-hint-light.png)
+![The "New property" modal with type Text, key finished, value 2026-07-15, and the hint "Looks like a date. Change to Date" under the row](../../../assets/media/fluid-create-inference-hint-dark.png)
 
 Click "Change to {Type}" to switch and keep your value.
 
@@ -84,7 +87,8 @@ If the key has an active Auto Property, the pill and value area are replaced by 
 
 "New Dataview field" asks for a name ("Enter a property name"), then a value ("Enter a property value"), and adds `name:: value` to the note body.
 
-![The "Enter a property name" prompt with "review" typed into it](../../../assets/media/new-dataview-field-prompt.png)
+![The "Enter a property name" prompt with "review" typed into it](../../../assets/media/new-dataview-field-prompt-light.png)
+![The "Enter a property name" prompt with "review" typed into it](../../../assets/media/new-dataview-field-prompt-dark.png)
 
 The name prompt suggests the same names as the YAML modal. If the name has an active Auto Property, its prompt supplies the value. Cancelling either prompt writes nothing, and the value is trimmed.
 

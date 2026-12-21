@@ -2,7 +2,7 @@
 title: Build a reading tracker
 description: Set up typed book-note properties, two Auto Properties for status and genres, and a Dataview bookshelf that stays current.
 sidebar:
-  order: 1
+  label: "Reading tracker"
 ---
 
 Track your reading with a few typed properties, two [Auto Properties](/guides/auto-properties/) for the values you set most, and a Dataview table that turns a folder into a bookshelf. Once it's set up, logging a book takes a few keystrokes.
@@ -34,7 +34,8 @@ Obsidian stores property types for the whole vault. Once `rating` is a Number an
 4. Click "Add auto property". Name it `status`, keep it "Single", set the description to `Where this book is in your reading.`, and use "Add value" to add `To Read`, `Reading`, `Finished`, and `Abandoned`.
 5. Click "Add auto property" again. Name it `genres`, choose "Multi", and add your genres.
 
-![The "Preset values" settings page with a Single "status" property (values To Read, Reading, Finished, Abandoned and a description) and a Multi "genres" property](../../../assets/media/autoprop-settings.png)
+![The "Preset values" settings page with two Auto Property cards: status (Single) with the description "Where this book is in your reading." and the values To Read, Reading, Finished, and Abandoned, and genres (Multi) with five values](../../../assets/media/autoprop-settings-light.png)
+![The "Preset values" settings page with two Auto Property cards: status (Single) with the description "Where this book is in your reading." and the values To Read, Reading, Finished, and Abandoned, and genres (Multi) with five values](../../../assets/media/autoprop-settings-dark.png)
 
 :::tip[Paste the whole list]
 Paste a list of genres, one per line or separated by commas, into one value box. MetaEdit splits it into separate values and skips duplicates.
@@ -51,7 +52,8 @@ An Auto Property named `Status` never opens for a property named `status`. Use t
 3. Pick "New YAML property".
 4. Type `rating`, press Tab, type `8`, and press `⌘/Ctrl+↵`. If your vault knows `rating` as a Number, the widget is already Number. If not, click the "Change to Number" hint first.
 
-![Creating a "rating" property in the New property modal: the key autocompletes and the value widget switches to Number automatically](../../../assets/media/fluid-property-create.gif)
+![Creating a property in the "New property" modal: typing rati suggests rating, picking it switches the type pill from Text to Number, and the value 8 goes into the number field](../../../assets/media/fluid-property-create-light.gif)
+![Creating a property in the "New property" modal: typing rati suggests rating, picking it switches the type pill from Text to Number, and the value 8 goes into the number field](../../../assets/media/fluid-property-create-dark.gif)
 
 5. Do the same for `author` (Text) and `started` (Date).
 6. For `status`, type the key and press Tab. The modal shows `"status" uses an Auto Property – press ⌘/Ctrl+↵ to choose its value.` Press `⌘/Ctrl+↵` and pick from your four values. Do the same for `genres`.
@@ -80,7 +82,8 @@ When you start a book:
 2. Pick `started`.
 3. Choose the date in "Edit started" and click **Save**.
 
-![The Edit started modal showing Obsidian's native date picker widget](../../../assets/media/native-date-widget.png)
+![The "Edit started" modal with the Date type pill and Obsidian's date field showing 06/14/2026, with Save and Cancel buttons](../../../assets/media/native-date-widget-light.png)
+![The "Edit started" modal with the Date type pill and Obsidian's date field showing 06/14/2026, with Save and Cancel buttons](../../../assets/media/native-date-widget-dark.png)
 
 The value is saved as a date, not as quoted text.
 
@@ -90,11 +93,13 @@ Run "MetaEdit: Run" and pick `status`. The prompt lists your values and filters 
 
 Type a value that isn't in the list, like `On Hold`, and two rows appear: `Use "On Hold"` uses it once, and `Save "On Hold" as a choice` adds it to the list.
 
-![The status Auto Property prompt with "On Hold" typed, showing the Use and Save-as-a-choice rows](../../../assets/media/autoprop-single-select.png)
+![The Single Auto Property prompt for status, with its description "Where this book is in your reading.", the typed value "On Hold", and the rows Use "On Hold" and Save "On Hold" as a choice](../../../assets/media/autoprop-single-select-light.png)
+![The Single Auto Property prompt for status, with its description "Where this book is in your reading.", the typed value "On Hold", and the rows Use "On Hold" and Save "On Hold" as a choice](../../../assets/media/autoprop-single-select-dark.png)
 
 `genres` lets you pick several. Current genres start checked, new ones have a "new" badge, and Enter adds what you typed. Check "Also add new values to this property's choice list" to keep new genres, then click **Confirm**.
 
-![The genres Multi Auto Property prompt with checkboxes, a "new" badge on an unlisted value, and the Also-add-new-values checkbox](../../../assets/media/autoprop-multi-select.png)
+![The Multi Auto Property prompt for genres: Sci-fi and Classics checked as current values, Fantasy, Mystery, and Non-fiction unchecked, a newly typed Space opera checked with a "new" badge, the "Also add new values to this property's choice list" checkbox, and a Confirm button](../../../assets/media/autoprop-multi-select-light.png)
+![The Multi Auto Property prompt for genres: Sci-fi and Classics checked as current values, Fantasy, Mystery, and Non-fiction unchecked, a newly typed Space opera checked with a "new" badge, the "Also add new values to this property's choice list" checkbox, and a Confirm button](../../../assets/media/autoprop-multi-select-dark.png)
 
 ## Step 6: the bookshelf
 

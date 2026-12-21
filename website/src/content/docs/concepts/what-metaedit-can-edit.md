@@ -2,12 +2,13 @@
 title: What MetaEdit can (and can't) edit
 description: How MetaEdit turns a note into property picker rows, including row order, nested YAML rows, repeated tags, and the rules for recognizing inline fields.
 sidebar:
-  order: 2
+  label: "What MetaEdit can edit"
 ---
 
 When you run "MetaEdit: Run" or choose "Edit Meta", MetaEdit reads the note and builds the property picker, with one row per editable piece of metadata. This page explains how note content maps to rows, and what never appears. It assumes you know the [three places metadata lives](/concepts/metadata-in-obsidian/).
 
-![The property picker over the Dune note: the bold "New YAML property" and "New Dataview field" rows, the #book-club tag row, YAML rows from author to tags, and the inline owner and due rows, each property row with delete and transform icons, above the footer hint "#tag rename in this note · vault-wide: Tag pane"](../../../assets/media/property-picker.png)
+![The property picker over the Dune note: the bold "New YAML property" and "New Dataview field" rows, the #book-club tag row, YAML rows from author to tags, and the inline owner and due rows, each property row with delete and transform icons, above the footer hint "#tag rename in this note · vault-wide: Tag pane"](../../../assets/media/property-picker-light.png)
+![The property picker over the Dune note: the bold "New YAML property" and "New Dataview field" rows, the #book-club tag row, YAML rows from author to tags, and the inline owner and due rows, each property row with delete and transform icons, above the footer hint "#tag rename in this note · vault-wide: Tag pane"](../../../assets/media/property-picker-dark.png)
 
 ## Row order
 

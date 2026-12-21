@@ -2,7 +2,7 @@
 title: Auto Properties API
 description: Ask the user for an Auto Property value with autoprop, and read or replace the Auto Properties settings with getAutoProperties and setAutoProperties.
 sidebar:
-  order: 4
+  label: "Auto Properties"
 ---
 
 Three methods work with [Auto Properties](/guides/auto-properties/). `autoprop` opens the same value prompt users see in the picker. `getAutoProperties` and `setAutoProperties` read and replace the settings.
@@ -33,7 +33,8 @@ An Auto Property with no type set follows [Edit mode](/reference/settings/#edit-
 
 In the prompt, the user can type a value that isn't in the list and use it once, or save it as a new choice.
 
-![Auto Property value prompt for the status property with the typed query "On Hold", offering rows to use the value once or save it as a new choice](../../../assets/media/autoprop-single-select.png)
+![The Single Auto Property prompt for status, with its description "Where this book is in your reading.", the typed value "On Hold", and the rows Use "On Hold" and Save "On Hold" as a choice](../../../assets/media/autoprop-single-select-light.png)
+![The Single Auto Property prompt for status, with its description "Where this book is in your reading.", the typed value "On Hold", and the rows Use "On Hold" and Save "On Hold" as a choice](../../../assets/media/autoprop-single-select-dark.png)
 
 `autoprop` opens a modal, so call it only when someone is at the keyboard, not from background events.
 

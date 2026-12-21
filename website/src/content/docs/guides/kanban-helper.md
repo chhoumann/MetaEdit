@@ -2,7 +2,7 @@
 title: "Kanban board helper: sync lanes to note properties"
 description: Write a Kanban card's lane name into the linked note's property whenever you move the card, with MetaEdit's Kanban board helper.
 sidebar:
-  order: 9
+  label: "Kanban board helper"
 ---
 
 Move a card to another lane on a Kanban board and the linked note's property changes to match. Drag `[[Dune review]]` from "Drafting" to "Published", and about 5 seconds later the note's `status` reads `Published`.
@@ -22,7 +22,8 @@ For a full setup, see the [Kanban status sync recipe](/cookbook/kanban-status-sy
 4. Click **+** ("Add board") and pick a board. The list shows every note with a `kanban-plugin` frontmatter key that you haven't added yet.
 5. In the board's row, type the property to update in the "Property in linked notes" field, for example `status`. The "Lanes:" line under the board name shows its current lanes.
 
-![The "Boards" settings page with a board named Editorial calendar, "Lanes: Ideas, Drafting, Published" under its name, and status in its property field](../../../assets/media/kanban-helper-panel.png)
+![The "Boards" settings page with the Editorial calendar board, "Lanes: Ideas, Drafting, Published" under its name, and status in its property field](../../../assets/media/kanban-helper-panel-light.png)
+![The "Boards" settings page with the Editorial calendar board, "Lanes: Ideas, Drafting, Published" under its name, and status in its property field](../../../assets/media/kanban-helper-panel-dark.png)
 
 If there are no boards left to add, you see "MetaEdit found no other Kanban boards in this vault."
 

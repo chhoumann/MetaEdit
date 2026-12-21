@@ -2,7 +2,7 @@
 title: Property methods
 description: Read, create, update, and append note properties with MetaEdit's JavaScript API, covering YAML frontmatter, inline Dataview fields, and body tags.
 sidebar:
-  order: 2
+  label: "Property methods"
 ---
 
 These seven methods read and write properties by name. They follow the [shared API rules](/api/overview/#rules-every-method-follows): `file` is a `TFile` or a vault path, files MetaEdit can't edit are ignored, and failures reject the promise.

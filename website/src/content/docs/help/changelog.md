@@ -1,8 +1,6 @@
 ---
 title: Changelog
 description: MetaEdit version history, with each release's date, minimum Obsidian version, and user-facing changes.
-sidebar:
-  order: 3
 ---
 
 Every MetaEdit release, newest first. Commit-level notes are on the [GitHub releases page](https://github.com/chhoumann/MetaEdit/releases).

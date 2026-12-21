@@ -2,7 +2,7 @@
 title: Commands and menus
 description: Every way to use MetaEdit, from the command palette and right-click menus to the property picker and the Obsidian CLI.
 sidebar:
-  order: 1
+  label: "Commands and menus"
 ---
 
 ## Command palette
@@ -25,7 +25,8 @@ When the active file isn't a vault Markdown note, for example a PDF, a canvas, o
 
 MetaEdit adds these items to Obsidian's right-click menus, each with a pencil icon:
 
-![The file explorer right-click menu on Dune with "Edit Meta" and its pencil icon between "Show in system explorer" and "Rename...", next to the open note with its properties, a #book-club tag, and the inline owner and due fields](../../../assets/media/edit-meta-file-menu.png)
+![The file explorer right-click menu on Dune with "Edit Meta" and its pencil icon between "Show in system explorer" and "Rename...", next to the open note with its properties, a #book-club tag, and the inline owner and due fields](../../../assets/media/edit-meta-file-menu-light.png)
+![The file explorer right-click menu on Dune with "Edit Meta" and its pencil icon between "Show in system explorer" and "Rename...", next to the open note with its properties, a #book-club tag, and the inline owner and due fields](../../../assets/media/edit-meta-file-menu-dark.png)
 
 | Item | Where | Shown when |
 | --- | --- | --- |
@@ -58,7 +59,8 @@ Turning off ["Right-click menu"](/reference/settings/#right-click-menu) removes 
 
 "MetaEdit: Run" and "Edit Meta" on a note open the property picker, a searchable list of everything you can edit in the note.
 
-![The property picker over a note, with bold "New YAML property" and "New Dataview field" rows, property rows with trash and transform icons on the right, and the tag hint in the footer](../../../assets/media/suggester-row-actions.png)
+![The property picker over the Dune note: the bold "New YAML property" and "New Dataview field" rows, the #book-club tag row, YAML rows from author to tags, and the inline owner and due rows, each property row with delete and transform icons, above the footer hint "#tag rename in this note · vault-wide: Tag pane"](../../../assets/media/property-picker-light.png)
+![The property picker over the Dune note: the bold "New YAML property" and "New Dataview field" rows, the #book-club tag row, YAML rows from author to tags, and the inline owner and due rows, each property row with delete and transform icons, above the footer hint "#tag rename in this note · vault-wide: Tag pane"](../../../assets/media/property-picker-dark.png)
 
 ### Rows
 

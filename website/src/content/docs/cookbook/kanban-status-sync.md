@@ -2,7 +2,7 @@
 title: Kanban-driven project status
 description: Sync a Kanban board to a status property on every project note with MetaEdit's Kanban board helper, then query it with Dataview.
 sidebar:
-  order: 4
+  label: "Kanban status sync"
 ---
 
 Drag a card to a new lane and, a few seconds later, MetaEdit writes the lane name into the linked note's `status`. A Dataview query then groups your projects by status, and it stays in sync without you opening a note.
@@ -70,7 +70,8 @@ Names match exactly, including case. A board set to `status` won't update `Statu
 
 The board's row shows `Lanes: Backlog, In Progress, Done` under its name.
 
-![The "Boards" settings page with a board named Editorial calendar, "Lanes: Ideas, Drafting, Published" under its name, and status in its property field](../../../assets/media/kanban-helper-panel.png)
+![The "Boards" settings page with the Editorial calendar board, "Lanes: Ideas, Drafting, Published" under its name, and status in its property field](../../../assets/media/kanban-helper-panel-light.png)
+![The "Boards" settings page with the Editorial calendar board, "Lanes: Ideas, Drafting, Published" under its name, and status in its property field](../../../assets/media/kanban-helper-panel-dark.png)
 
 The screenshot shows a different board. Yours lists `Projects` with the lanes from step 1.
 

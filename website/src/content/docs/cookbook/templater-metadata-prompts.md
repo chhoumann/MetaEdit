@@ -2,7 +2,7 @@
 title: Prompt for metadata in Templater templates
 description: Use MetaEdit's autoprop() in Templater templates to ask for property values as a note is created, handle cancelled prompts, and write typed frontmatter.
 sidebar:
-  order: 3
+  label: "Templater prompts"
 ---
 
 A Templater template can stop and ask for metadata with the same prompts MetaEdit uses. This recipe calls `autoprop()` from a template, handles `null`, and shows two ways to get the answer into the note.
@@ -22,7 +22,8 @@ A Templater template can stop and ask for metadata with the same prompts MetaEdi
 
 It only asks; your template does the writing.
 
-![The status Auto Property prompt with a typed value, showing the use-once and save-as-a-choice rows](../../../assets/media/autoprop-single-select.png)
+![The Single Auto Property prompt for status, with its description "Where this book is in your reading.", the typed value "On Hold", and the rows Use "On Hold" and Save "On Hold" as a choice](../../../assets/media/autoprop-single-select-light.png)
+![The Single Auto Property prompt for status, with its description "Where this book is in your reading.", the typed value "On Hold", and the rows Use "On Hold" and Save "On Hold" as a choice](../../../assets/media/autoprop-single-select-dark.png)
 
 ```js
 <%*

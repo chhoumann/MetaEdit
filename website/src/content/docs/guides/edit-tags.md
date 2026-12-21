@@ -1,8 +1,6 @@
 ---
 title: Edit tags
 description: Rename one body tag in place, change the last segment of a nested tag, write Obsidian Tracker values, and edit frontmatter tags with Obsidian's tags widget.
-sidebar:
-  order: 4
 ---
 
 MetaEdit edits tags in both places they live. Body `#tags` are renamed one occurrence at a time, right in the text. A frontmatter `tags` property is edited as a list in Obsidian's tags widget.
@@ -32,7 +30,8 @@ To hide tag rows from the picker, turn on "Hide properties" in the "Menu" settin
 
 Picking a tag row opens a chooser with up to three actions:
 
-![The tag action chooser for a nested body tag, showing two rows: Rename tag and Edit last segment](../../../assets/media/tag-action-chooser.png)
+![The tag action chooser for the nested tag #project/website-relaunch, listing Rename tag and Edit last segment](../../../assets/media/tag-action-chooser-light.png)
+![The tag action chooser for the nested tag #project/website-relaunch, listing Rename tag and Edit last segment](../../../assets/media/tag-action-chooser-dark.png)
 
 | Action | Shown when |
 | --- | --- |
@@ -48,7 +47,8 @@ The prompt reads "Rename #tag to" and is filled in with the tag name without `#`
 
 The prompt suggests tags already used in your vault, most-used first:
 
-![The rename prompt for a tag, with a dropdown suggesting existing vault tags](../../../assets/media/tag-rename-autocomplete.png)
+![The "Rename #project/website-relaunch to" prompt with "book" typed and the vault tags book and book-club suggested below](../../../assets/media/tag-rename-autocomplete-light.png)
+![The "Rename #project/website-relaunch to" prompt with "book" typed and the vault tags book and book-club suggested below](../../../assets/media/tag-rename-autocomplete-dark.png)
 
 Escape, an empty value, or the unchanged name does nothing.
 

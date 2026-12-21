@@ -2,7 +2,7 @@
 title: API overview
 description: Get MetaEdit's JavaScript API from a plugin, Templater, or Dataview, and learn the rules every method shares.
 sidebar:
-  order: 1
+  label: "Overview"
 ---
 
 MetaEdit has a JavaScript API with 14 methods. Other plugins, Templater templates, and `dataviewjs` blocks can use it to read and write note metadata. For shell scripts, see the [Obsidian CLI commands](/reference/commands-and-menus/#obsidian-cli).

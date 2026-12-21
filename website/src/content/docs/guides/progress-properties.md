@@ -2,7 +2,7 @@
 title: "Progress Properties: automatic task counts"
 description: Keep task counts in your notes' properties up to date with MetaEdit's Progress Properties, with setup, counting rules, timing, and troubleshooting.
 sidebar:
-  order: 8
+  label: "Progress Properties"
 ---
 
 Progress Properties keep a note's task counts current. You tell MetaEdit which property holds which count, and a few seconds after you change a note, its counts match its checklist.
@@ -17,7 +17,8 @@ It works with YAML properties and inline fields, on desktop and mobile.
 4. Click **+** ("Add property") and enter a property name. Then choose its count in the row's dropdown: "Total tasks", "Completed tasks", or "Incomplete tasks". New rows start as "Total tasks".
 5. Remove a row with its **x**. Changes save as you make them.
 
-![The "Tracked task counts" settings page listing Total set to Total tasks, Complete set to Completed tasks, and Incomplete set to Incomplete tasks, each with a delete button, and a "+" button at the top right](../../../assets/media/progress-properties-panel.png)
+![The "Tracked task counts" settings page listing Total, Complete, and Incomplete, set to Total tasks, Completed tasks, and Incomplete tasks, with a + button to add another](../../../assets/media/progress-properties-panel-light.png)
+![The "Tracked task counts" settings page listing Total, Complete, and Incomplete, set to Total tasks, Completed tasks, and Incomplete tasks, with a + button to add another](../../../assets/media/progress-properties-panel-dark.png)
 
 Use any names you like: `Total`, `done`, `tasks-left`. Names match exactly, including case, so `Total` won't update a note's `total`.
 
@@ -68,7 +69,8 @@ Incomplete: 2
 
 There are four items, including the nested one. Two are `[x]`. The other two, the unchecked item and the `[/]`, are incomplete. Obsidian's default theme draws `[/]` with a checkmark, but MetaEdit still counts it as incomplete.
 
-![A Website relaunch note whose Total, Complete, and Incomplete properties show 4, 2, and 2 after Progress Properties updated them, above the checklist with its nested sub-task and the in-progress Migrate DNS item, which the default theme draws with a checkmark](../../../assets/media/progress-note-counts.png)
+![A Website relaunch note whose Total, Complete, and Incomplete properties show 4, 2, and 2 after Progress Properties updated them, above the checklist with its nested sub-task and the in-progress Migrate DNS item, which the default theme draws with a checkmark](../../../assets/media/progress-note-counts-light.png)
+![A Website relaunch note whose Total, Complete, and Incomplete properties show 4, 2, and 2 after Progress Properties updated them, above the checklist with its nested sub-task and the in-progress Migrate DNS item, which the default theme draws with a checkmark](../../../assets/media/progress-note-counts-dark.png)
 
 ## How and when updates run
 

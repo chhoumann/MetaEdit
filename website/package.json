@@ -1,26 +1,25 @@
 {
-  "name": "metaedit-docs",
-  "type": "module",
-  "version": "0.0.1",
-  "private": true,
-  "packageManager": "pnpm@12.14.0",
-  "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro",
-    "deploy": "astro build && wrangler deploy"
-  },
-  "dependencies": {
-    "@astrojs/starlight": "0.43.3",
-    "@fontsource/ibm-plex-mono": "^5.3.2",
-    "@fontsource/ibm-plex-sans": "^5.3.1",
-    "astro": "^7.5.1",
-    "sharp": "^0.35.6"
-  },
-  "devDependencies": {
-    "starlight-links-validator": "^0.27.2",
-    "wrangler": "^4.173.1"
-  }
+	"name": "metaedit-docs",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"check": "astro check",
+		"preview": "astro preview",
+		"deploy": "astro build && wrangler deploy"
+	},
+	"dependencies": {
+		"@astrojs/markdown-satteri": "^0.4.10",
+		"@astrojs/starlight": "^0.43.3",
+		"@fontsource-variable/inter": "^5.3.2",
+		"@fontsource-variable/jetbrains-mono": "^5.3.1",
+		"astro": "^7.5.1"
+	},
+	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
+		"typescript": "^6.0.3",
+		"wrangler": "^4.173.1"
+	},
+	"packageManager": "pnpm@12.29.0"
 }

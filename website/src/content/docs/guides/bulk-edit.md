@@ -2,12 +2,13 @@
 title: Bulk edit metadata across notes
 description: Add or update one YAML property on every note in a folder or selection, and choose what happens to notes that already have it.
 sidebar:
-  order: 6
+  label: "Bulk edit"
 ---
 
 Bulk edit writes one YAML frontmatter property to many notes in one pass. You choose the notes with a right-click, enter the property and value, and pick what happens to notes that already have it.
 
-![Right-clicking the Library folder, choosing "Bulk edit metadata in this folder (and subfolders)", entering format and Ebook, picking "Skip notes that already have it", and the notice "MetaEdit bulk "format": 2 added, 2 skipped across 4 notes."](../../../assets/media/bulk-edit-flow.gif)
+![Right-clicking the Library folder, choosing "Bulk edit metadata in this folder (and subfolders)", entering format and Ebook, picking "Skip notes that already have it", and the notice "MetaEdit bulk "format": 2 added, 2 skipped across 4 notes."](../../../assets/media/bulk-edit-flow-light.gif)
+![Right-clicking the Library folder, choosing "Bulk edit metadata in this folder (and subfolders)", entering format and Ebook, picking "Skip notes that already have it", and the notice "MetaEdit bulk "format": 2 added, 2 skipped across 4 notes."](../../../assets/media/bulk-edit-flow-dark.gif)
 
 ## Start a bulk edit
 
@@ -37,9 +38,10 @@ Entering `__proto__`, `constructor`, or `prototype` stops right away with `MetaE
 
 ## Choose a conflict policy
 
-MetaEdit checks every note's frontmatter. If none of them have the property, it's added to all of them. If some do, a modal opens, such as `3 notes already have "status"`, with the line "Choose how to handle notes that already define this property."
+MetaEdit checks every note's frontmatter. If none of them have the property, it's added to all of them. If some do, a modal opens, such as `4 notes already have "status"`, with the line "Choose how to handle notes that already define this property."
 
-![Conflict policy modal titled '3 notes already have "status"' listing the three policies: Skip notes that already have it, Merge into a list, and Overwrite existing values, each with a one-line description.](../../../assets/media/bulk-conflict-policy.png)
+![The bulk edit conflict modal titled 4 notes already have "status", offering Skip notes that already have it, Merge into a list, and Overwrite existing values, each with a one-line description](../../../assets/media/bulk-conflict-policy-light.png)
+![The bulk edit conflict modal titled 4 notes already have "status", offering Skip notes that already have it, Merge into a list, and Overwrite existing values, each with a one-line description](../../../assets/media/bulk-conflict-policy-dark.png)
 
 | Policy | Description in the modal | Effect on a note that has the property |
 | --- | --- | --- |
@@ -59,7 +61,8 @@ Escape or clicking outside the modal stops the whole bulk edit.
 
 "Overwrite existing values" opens one more modal. Its title counts every note in scope, not just the conflicting ones.
 
-![Confirmation modal titled 'Overwrite "status" across 4 notes?' warning that existing values will be replaced and bulk edits cannot be undone, with a red Overwrite button.](../../../assets/media/bulk-overwrite-confirm.png)
+![The confirmation modal titled Overwrite "status" across 4 notes?, warning that existing values will be replaced and bulk edits cannot be undone with Ctrl+Z, with a red Overwrite button](../../../assets/media/bulk-overwrite-confirm-light.png)
+![The confirmation modal titled Overwrite "status" across 4 notes?, warning that existing values will be replaced and bulk edits cannot be undone with Ctrl+Z, with a red Overwrite button](../../../assets/media/bulk-overwrite-confirm-dark.png)
 
 It reads: "Existing values will be replaced wherever the property is present. Bulk edits cannot be undone with Ctrl+Z." Only the red **Overwrite** button goes ahead.
 

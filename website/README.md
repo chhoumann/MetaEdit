@@ -13,24 +13,29 @@ participate in the plugin's build, lint, or test pipeline.
 ```bash
 pnpm install        # install dependencies
 pnpm run dev        # local dev server at localhost:4321
+pnpm run check      # astro check: 0 errors, 0 warnings, 0 hints
 pnpm run build      # production build into dist/
 pnpm run deploy     # build + wrangler deploy (needs a Cloudflare-authenticated wrangler)
 ```
 
 ## Layout
 
+- `astro.config.mjs` - the whole site config, built with `createObsidianDocsConfig` from
+  the shared theme. It holds the sidebar, which also orders `llms.txt` and
+  `llms-full.txt`. Every page must appear in it or the build fails.
 - `src/content/docs/` - all pages, one directory per sidebar section
   (`getting-started/`, `concepts/`, `guides/`, `api/`, `cookbook/`, `reference/`, `help/`).
-  Sidebar labels come from `astro.config.mjs`; ordering within a section comes from each
-  page's `sidebar.order` frontmatter.
-- `src/assets/media/` - screenshots and GIFs referenced by pages. The 1.9.0 release
-  assets in `docs/assets/releases/1.9.0/` are copied here; new captures are taken from a
-  live Obsidian vault in dark mode ("MetaEdit Demo" staging notes).
-- `src/styles/custom.css` - the theme: violet keys / teal values identity, IBM Plex
-  Sans + Mono, the hero "properties card", and screenshot framing.
-- `scripts/generate-og-image.mjs` - regenerates `public/og.png` (run after changing the
-  tagline or branding).
+- `src/obsidian-guide-theme/` - the shared obsidian.guide Starlight theme. It is a synced
+  copy; don't edit it here. Update it from the theme's source repo with its
+  `scripts/sync-theme.mjs`, and check for drift with `--check`.
+- `src/assets/media/` - screenshots and GIFs, in light and dark pairs named
+  `<name>-light.<ext>` and `<name>-dark.<ext>`. Embed both on consecutive lines; the site
+  shows the one that matches the reader's theme. They are captured from a live,
+  headless Obsidian with `obsidian-e2e capture` on a sample vault.
 - `wrangler.jsonc` - Cloudflare Workers config (assets-only + custom domain route).
+
+Before opening a PR, run `pnpm install --frozen-lockfile`, `pnpm run check` (0 errors,
+0 warnings, 0 hints), and `pnpm run build`.
 
 ## Deploying
 

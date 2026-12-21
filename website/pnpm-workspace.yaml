@@ -16,6 +16,19 @@ allowBuilds:
   workerd: false
 
 overrides:
-  css-what@<8.1.0: ^8.1.0
-  postcss-selector-parser@<7.1.6: ^7.1.6
+  # svgo 4.1.0 (through Astro) pins css-what 7, which GHSA-2xp8-p559-r942,
+  # GHSA-9j36-46c5-8qff and GHSA-4x64-245j-54h4 affect (fixed in 8.1.0). css-what
+  # 8 only became ESM-only, and svgo imports it as ESM. Drop this once svgo
+  # moves to css-what 8.1.
+  css-what: ^8.1.0
+  # Starlight's code highlighter (@expressive-code/core) pins postcss-nested 6,
+  # whose postcss-selector-parser 6 is affected by GHSA-rj75-hqrm-r3gf (fixed in
+  # 7.1.6). postcss-nested 7 only drops Node 12-16. Drop this once
+  # expressive-code moves to postcss-nested 7.
+  postcss-nested: ^7.0.2
+  # Starlight 0.43.3 depends on @astrojs/markdown-satteri ^0.4, but
+  # @astrojs/mdx 8.2 (also through Starlight) wants ^0.5 as a peer. 8.1.x is
+  # the newest mdx that matches. Drop this once Starlight moves to satteri 0.5.
+  "@astrojs/mdx": ~8.1.6
+  # Wrangler's undici before 7.30.1 is affected by published advisories.
   undici@>=7.0.0 <7.30.1: ^7.30.1

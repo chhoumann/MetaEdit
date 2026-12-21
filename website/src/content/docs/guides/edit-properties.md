@@ -2,7 +2,7 @@
 title: Edit properties with native widgets
 description: Edit a property from MetaEdit's picker with Obsidian's own widgets (date pickers, number fields, checkboxes, list chips), change its type, and know which editor opens when.
 sidebar:
-  order: 1
+  label: "Edit properties"
 ---
 
 Pick a property in MetaEdit's property picker and the matching editor opens. Most YAML properties get the same widget Obsidian's Properties view uses: a date picker for dates, a checkbox for booleans, chips for lists.
@@ -36,11 +36,13 @@ YAML lists and the `tags` key are top-level YAML properties, so they take route 
 
 Picking an eligible YAML property opens a modal titled "Edit {key}". For `started` it reads "Edit started":
 
-![The "Edit started" modal with Obsidian's native date picker widget](../../../assets/media/native-date-widget.png)
+![The "Edit started" modal with the Date type pill and Obsidian's date field showing 06/14/2026, with Save and Cancel buttons](../../../assets/media/native-date-widget-light.png)
+![The "Edit started" modal with the Date type pill and Obsidian's date field showing 06/14/2026, with Save and Cancel buttons](../../../assets/media/native-date-widget-dark.png)
 
 A list gets chips:
 
-![The "Edit stack" modal with Obsidian's native list widget showing chips for "Astro" and "Cloudflare Workers", with Save and Cancel buttons](../../../assets/media/native-list-widget.png)
+![The "Edit genres" modal with the List type pill and Obsidian's list widget showing the chips Sci-fi and Classics, with Save and Cancel buttons](../../../assets/media/native-list-widget-light.png)
+![The "Edit genres" modal with the List type pill and Obsidian's list widget showing the chips Sci-fi and Classics, with Save and Cancel buttons](../../../assets/media/native-list-widget-dark.png)
 
 MetaEdit picks the widget the way Obsidian does. A type you set in the Properties view wins. Next come Obsidian's stored property info and its expected type for the key. Last is the value's shape: a list opens List, a boolean opens Checkbox, a number opens Number, and an ISO date opens Date or Date & time. `tags` and `tag` open Obsidian's tags widget, and `aliases` opens the aliases widget.
 
@@ -50,7 +52,8 @@ MetaEdit picks the widget the way Obsidian does. A type you set in the Propertie
 
 The pill on the left shows the property's type. Click it, or press <kbd>Cmd/Ctrl</kbd>+<kbd>Y</kbd>, to pick another one. The choices match Obsidian's own "Property type" menu: Text, List, Number, Checkbox, Date, and Date & time.
 
-![The "Edit status" modal with the type menu open under the Text pill: Text checked, then List, Number, Checkbox, Date, Date & time](../../../assets/media/native-edit-type-menu.png)
+![The "Edit status" modal with the type menu open under the Text pill: Text checked, then List, Number, Checkbox, Date, Date & time](../../../assets/media/native-edit-type-menu-light.png)
+![The "Edit status" modal with the type menu open under the Text pill: Text checked, then List, Number, Checkbox, Date, Date & time](../../../assets/media/native-edit-type-menu-dark.png)
 
 Switching type swaps the widget and carries the value across when the new type can hold it. A Text `2026-08-03` opens in the date picker filled in, a list folds into one comma-separated text value, and a value the new type can't hold starts empty. Nothing is written until **Save**.
 

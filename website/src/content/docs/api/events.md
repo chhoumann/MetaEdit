@@ -2,7 +2,7 @@
 title: Metadata change events
 description: Subscribe to metadata changes across the vault with onMetadataChange, and compare MetaEdit's before and after snapshots to see what changed.
 sidebar:
-  order: 5
+  label: "Change events"
 ---
 
 `onMetadataChange` calls your code when a note's metadata changes. It hands you MetaEdit's parsed properties and the previous snapshot, so you can work out what changed. It was added in MetaEdit 1.9.0.

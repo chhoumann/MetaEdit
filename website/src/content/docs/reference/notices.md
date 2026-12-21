@@ -2,7 +2,7 @@
 title: Notices and error messages
 description: Every notice MetaEdit can show, word for word, with when it appears and what to do.
 sidebar:
-  order: 3
+  label: "Notices"
 ---
 
 Every notice MetaEdit can show, with placeholders in `{braces}`. Use find-in-page to look up the one you saw. For problems without a notice, see [troubleshooting](/help/troubleshooting/).

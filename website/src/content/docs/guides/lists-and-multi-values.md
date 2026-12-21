@@ -2,7 +2,7 @@
 title: Work with lists and multi-value properties
 description: How MetaEdit edits YAML lists with Obsidian's chip widget, keeps frontmatter tags tidy, and uses the Edit mode setting to treat other values as lists.
 sidebar:
-  order: 3
+  label: "Lists and multi-values"
 ---
 
 MetaEdit handles list values in three ways. YAML lists open Obsidian's list widget. Frontmatter tags open Obsidian's tags widget. Inline fields and nested values can use MetaEdit's list editor when the "Edit mode" setting says so.
@@ -11,7 +11,8 @@ MetaEdit handles list values in three ways. YAML lists open Obsidian's list widg
 
 A top-level frontmatter list opens the "Edit {key}" modal with Obsidian's chip editor, the same one the Properties view uses:
 
-![The "Edit stack" modal with Obsidian's native list widget showing chips for "Astro" and "Cloudflare Workers", with Save and Cancel buttons](../../../assets/media/native-list-widget.png)
+![The "Edit genres" modal with the List type pill and Obsidian's list widget showing the chips Sci-fi and Classics, with Save and Cancel buttons](../../../assets/media/native-list-widget-light.png)
+![The "Edit genres" modal with the List type pill and Obsidian's list widget showing the chips Sci-fi and Classics, with Save and Cancel buttons](../../../assets/media/native-list-widget-dark.png)
 
 Add, remove, and edit chips, then select **Save**. The value is saved as a YAML list. Each element is its own chip, so values containing commas or `[[wikilinks]]` are never split. **Cancel**, or saving without changes, writes nothing.
 
@@ -46,7 +47,8 @@ Inline fields and nested YAML values are single values by default and open a tex
 
 With "List for chosen properties" selected, a "List properties" row appears. Open it and use **+** ("Add property") to add names. The **x** on a row removes it.
 
-![The Editing group with "Edit mode" set to "List for chosen properties" and the "List properties" row below it](../../../assets/media/edit-mode-some-multi.png)
+![The Editing settings group with Edit mode set to "List for chosen properties", the List properties row showing 2, Auto properties turned on, and the Preset values row](../../../assets/media/edit-mode-some-multi-light.png)
+![The Editing settings group with Edit mode set to "List for chosen properties", the List properties row showing 2, Auto properties turned on, and the Preset values row](../../../assets/media/edit-mode-some-multi-dark.png)
 
 Names match exactly and case-sensitively: `genres` doesn't match `Genres`. The list is kept when you switch to another mode. See the [settings reference](/reference/settings/#edit-mode).
 
