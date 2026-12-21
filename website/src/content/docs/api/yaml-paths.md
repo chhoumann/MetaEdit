@@ -1,17 +1,13 @@
 ---
 title: YAML path methods
-description: Read and write nested YAML frontmatter values with MetaEdit's path-based API methods getYamlPath, updateYamlPath, and addOrUpdateYamlPath.
+description: Read and write nested YAML frontmatter values with MetaEdit's getYamlPath, updateYamlPath, and addOrUpdateYamlPath.
 sidebar:
-  order: 3
+  label: "YAML paths"
 ---
 
-`getYamlPath`, `updateYamlPath`, and `addOrUpdateYamlPath` read and write values inside nested frontmatter - objects within objects, and elements of lists - addressed by a path such as `book.meta.rating` or `book.quotes[0]`.
+`getYamlPath`, `updateYamlPath`, and `addOrUpdateYamlPath` read and write values inside nested frontmatter, addressed by a path like `book.meta.rating` or `book.quotes[0]`. They were added in MetaEdit 1.9.0.
 
-:::note[New in 1.9.0]
-All three YAML path methods are new in MetaEdit 1.9.0. On earlier versions they do not exist - use the [availability check](/api/overview/#check-availability) and verify the methods are present before calling them.
-:::
-
-The examples on this page work against this frontmatter:
+The examples use this frontmatter:
 
 ```yaml
 ---
@@ -27,44 +23,44 @@ book:
 ---
 ```
 
-All three methods follow the [shared API conventions](/api/overview/#shared-conventions): `file` accepts a `TFile` or vault path, an unresolvable file is a silent no-op, and every failure below rejects the returned promise with a thrown error (never a notice). Path errors are `YamlPathError` instances (`error.name === "YamlPathError"`).
+The methods follow the [shared API rules](/api/overview/#rules-every-method-follows). Every failure below rejects the promise with an error whose `name` is `"YamlPathError"`.
 
 ## Path syntax
 
-A path is either a string or an array of segments:
+A path is a string or an array of segments:
 
 ```ts
 type MetaEditYamlPath = string | readonly (string | number)[];
 ```
 
-In the string form, dots separate keys and `[N]` indexes into arrays:
+In a string, dots separate keys and `[N]` picks a list element:
 
-| Path | Segments | Resolves to (example above) |
+| Path | Segments | Value in the example |
 | --- | --- | --- |
 | `"book.title"` | `["book", "title"]` | `"Dune"` |
 | `"book.meta.progress.page"` | `["book", "meta", "progress", "page"]` | `217` |
 | `"book.quotes[0]"` | `["book", "quotes", 0]` | `"Fear is the mind-killer."` |
 
-A key that contains a literal dot or bracket cannot be written in the string form - pass a segment array instead:
+A key containing a dot or bracket can't be written as a string. Pass an array:
 
 ```js
 // frontmatter key "weird.key" with a nested "child"
 await api.updateYamlPath(["weird.key", "child"], 1, file);
 ```
 
-Invalid paths reject the promise before anything is read or written:
+Invalid paths reject before anything is read or written:
 
-| Input | Error message |
+| Input | Error |
 | --- | --- |
 | Not a string or array | `YAML path must be a string or path segment array.` |
-| Empty or whitespace-only string, or empty array | `YAML path cannot be empty.` |
-| Empty segment, as in `"a..b"` | `Invalid YAML path 'a..b'. Empty path segments are not supported.` |
-| Path part starting with a bracket, as in `"[0].a"` | `Invalid YAML path '[0].a'. Bracket paths must follow a property name.` |
-| Non-numeric index, as in `"a[x]"` | `Invalid YAML path 'a[x]'. Only numeric array indexes are supported.` |
-| Empty string segment in the array form | `YAML path string segments cannot be empty.` |
-| Negative or non-integer index in the array form | `YAML path array index '<segment>' must be a non-negative integer.` |
+| Empty string, blank string, or empty array | `YAML path cannot be empty.` |
+| An empty segment, like `"a..b"` | `Invalid YAML path 'a..b'. Empty path segments are not supported.` |
+| A part starting with a bracket, like `"[0].a"` | `Invalid YAML path '[0].a'. Bracket paths must follow a property name.` |
+| A non-numeric index, like `"a[x]"` | `Invalid YAML path 'a[x]'. Only numeric array indexes are supported.` |
+| An empty string segment in an array | `YAML path string segments cannot be empty.` |
+| A negative or fractional index in an array | `YAML path array index '{segment}' must be a non-negative integer.` |
 
-Writes additionally refuse the reserved keys `__proto__`, `constructor`, and `prototype` anywhere in the path - leaf or parent - rejecting with `Cannot write YAML path '<path>': '<segment>' is a reserved property name.` Reads are not blocked for those segments. See [write safety](/concepts/write-safety/).
+Writes also refuse `__proto__`, `constructor`, and `prototype` anywhere in the path with `Cannot write YAML path '{path}': '{segment}' is a reserved property name.` Reads aren't blocked. See [write safety](/concepts/write-safety/#reserved-property-names-are-refused).
 
 ## `getYamlPath()`
 
@@ -72,14 +68,14 @@ Writes additionally refuse the reserved keys `__proto__`, `constructor`, and `pr
 getYamlPath(path: MetaEditYamlPath, file: TFile | string): Promise<any>
 ```
 
-Reads the frontmatter value at the path. Frontmatter is parsed from the live file content, falling back to Obsidian's metadata cache.
+Reads the value at the path from the file. If the YAML can't be parsed, it falls back to Obsidian's metadata cache.
 
-Resolves to `undefined` when the file cannot be resolved, the note has no parseable frontmatter, or the path does not exist - a missing key, a wrong container type, or an out-of-range index all read as `undefined` rather than throwing. Only invalid path syntax rejects. Since YAML cannot store `undefined`, in practice `undefined` means the path is missing.
+Resolves to `undefined` when the file can't be used, the note has no frontmatter, or the path doesn't exist. A missing key, the wrong container type, and an out-of-range index all read as `undefined`. Only invalid path syntax rejects.
 
 ```js
 const api = app.plugins.plugins["metaedit"].api;
-const rating = await api.getYamlPath("book.meta.rating", file);   // 4
-const missing = await api.getYamlPath("book.meta.isbn", file);    // undefined
+const rating = await api.getYamlPath("book.meta.rating", file); // 4
+const isbn = await api.getYamlPath("book.meta.isbn", file); // undefined
 ```
 
 ## `updateYamlPath()`
@@ -88,75 +84,76 @@ const missing = await api.getYamlPath("book.meta.isbn", file);    // undefined
 updateYamlPath(path: MetaEditYamlPath, propertyValue: unknown, file: TFile | string): Promise<void>
 ```
 
-Strict update: the entire path, including the leaf, must already exist. It never creates parents or the leaf - use `addOrUpdateYamlPath()` for that. On success, the leaf (an object key or an existing array element) is assigned the value verbatim.
+Changes a value that already exists. The whole path, including the last segment, must exist. It never creates anything; use `addOrUpdateYamlPath()` for that.
 
 ```js
 await api.updateYamlPath("book.meta.progress.page", 218, file);
 await api.updateYamlPath("book.quotes[1]", "Fear is the little-death.", file);
 ```
 
-It rejects with a `YamlPathError` when:
+It rejects when:
 
-| Condition | Error message |
+| Condition | Error |
 | --- | --- |
-| An intermediate parent is missing | `Cannot write YAML path: '<parentPath>' does not exist.` |
-| The leaf is missing | `Cannot write YAML path '<path>': path does not exist.` |
-| A key segment lands on a non-object | `Cannot write YAML path '<path>': '<location>' is not an object.` |
-| An index segment lands on a non-array | `Cannot write YAML path '<path>': '<location>' is not an array.` |
-| An array index is out of range | `Cannot write YAML path '<path>': array index <n> is out of range.` |
-| A reserved segment appears anywhere | `Cannot write YAML path '<path>': '<segment>' is a reserved property name.` |
+| A parent is missing | `Cannot write YAML path: '{parentPath}' does not exist.` |
+| The last segment is missing | `Cannot write YAML path '{path}': path does not exist.` |
+| A key lands on something that isn't an object | `Cannot write YAML path '{path}': '{location}' is not an object.` |
+| An index lands on something that isn't a list | `Cannot write YAML path '{path}': '{location}' is not an array.` |
+| An index is out of range | `Cannot write YAML path '{path}': array index {n} is out of range.` |
+| A reserved segment appears | `Cannot write YAML path '{path}': '{segment}' is a reserved property name.` |
 
 ## `addOrUpdateYamlPath()`
 
 ```ts
 addOrUpdateYamlPath(
-    path: MetaEditYamlPath,
-    propertyValue: unknown,
-    file: TFile | string,
-    options?: { createParents?: boolean }
+	path: MetaEditYamlPath,
+	propertyValue: unknown,
+	file: TFile | string,
+	options?: { createParents?: boolean },
 ): Promise<void>
 ```
 
-Sets the value at the path, creating what is missing. The leaf may always be created; missing intermediate parents are created as empty objects when `options.createParents` is `true`, which is the default. A frontmatter block is created if the note has none.
+Sets the value at the path and creates what's missing. The last segment is always created if needed. Missing parents are created as empty objects when `createParents` is `true`, which is the default. The frontmatter block is created if the note has none.
 
 ```js
-// Creates book.meta.finished even if "finished" did not exist yet
+// Adds book.meta.finished
 await api.addOrUpdateYamlPath("book.meta.finished", true, file);
 
-// With createParents (the default), this builds review: {status: pending} from nothing
+// Builds review: { status: pending } from nothing
 await api.addOrUpdateYamlPath("review.status", "pending", file);
 ```
 
-Arrays are the limit of what it will create:
+It never creates lists:
 
-- It never creates an array. A missing parent whose next segment is a numeric index rejects with `Cannot create array parent at '<location>'. Array creation is not supported.`
-- An array index in the path must already exist and be in range - you cannot append to a list by writing one index past the end. Out-of-range indexes reject with `Cannot write YAML path '<path>': array index <n> is out of range.`
+- A missing parent that would need to be a list rejects with `Cannot create array parent at '{location}'. Array creation is not supported.`
+- An index must already exist. You can't append by writing one past the end; that rejects with `Cannot write YAML path '{path}': array index {n} is out of range.`
 
-The remaining failure cases match `updateYamlPath()`: with `createParents: false` a missing parent rejects with `Cannot write YAML path: '<parentPath>' does not exist.`, wrong container types reject with the `is not an object` / `is not an array` messages, and reserved segments reject anywhere in the path.
+Other failures match `updateYamlPath()`. With `createParents: false`, a missing parent rejects with `Cannot write YAML path: '{parentPath}' does not exist.`
 
 ## Concurrency
 
-The write methods - `updateYamlPath()`, `addOrUpdateYamlPath()`, and `update()` when it targets a nested leaf - go through Obsidian's `processFrontMatter` and MetaEdit's per-file write queue, so concurrent MetaEdit writes to the same note - from your code, another plugin using the API, or the MetaEdit UI - are serialized rather than racing. `getYamlPath()` reads outside the queue, so it can return the old value while a write to the same note is still pending. See [write safety](/concepts/write-safety/).
+`updateYamlPath()`, `addOrUpdateYamlPath()`, and `update()` on a nested path each make one write through MetaEdit's per-note queue, so they don't race other MetaEdit writes to the same note. `getYamlPath()` doesn't wait for that queue, so it can return the old value while a write is pending. See [write safety](/concepts/write-safety/).
 
-There is one optimistic check to know about: when [`update()`](/api/properties/#update) targets a nested leaf by its dotted name, it validates that the value is still what it read before writing. If the note changed in between, the write rejects with:
+`update()` on a nested path also checks that the value is still what it read. If the note changed in between, it rejects with:
 
 ```text
-Cannot write YAML path '<path>': current value changed before update.
+Cannot write YAML path '{path}': current value changed before update.
 ```
 
-Recover by re-reading and retrying:
+Read again and retry:
 
 ```js
-const page = await api.getYamlPath("book.meta.progress.page", file);
+const path = "book.meta.progress.page";
+const page = await api.getYamlPath(path, file);
 try {
-    await api.update("book.meta.progress.page", page + 1, file);
+	await api.update(path, page + 1, file);
 } catch (error) {
-    const current = await api.getYamlPath("book.meta.progress.page", file);
-    await api.updateYamlPath("book.meta.progress.page", current + 1, file);
+	const current = await api.getYamlPath(path, file);
+	await api.updateYamlPath(path, current + 1, file);
 }
 ```
 
-`updateYamlPath()` and `addOrUpdateYamlPath()` do not perform this check - they write the value you pass, last write wins within the serialized queue.
+`updateYamlPath()` and `addOrUpdateYamlPath()` don't do this check. They write the value you pass.
 
 ## Examples
 
@@ -169,26 +166,26 @@ const path = dv.current().file.path;
 
 const button = dv.el("button", "Rating +1");
 button.onclick = async () => {
-    const rating = await api.getYamlPath("book.meta.rating", path);
-    await api.addOrUpdateYamlPath("book.meta.rating", (rating ?? 0) + 1, path);
+	const rating = await api.getYamlPath("book.meta.rating", path);
+	await api.addOrUpdateYamlPath("book.meta.rating", (rating ?? 0) + 1, path);
 };
 ```
 
-### Initialize a nested review object from a Templater template
+### Set up a nested review object from a Templater template
 
 ```js
 <%*
-const {addOrUpdateYamlPath} = this.app.plugins.plugins["metaedit"].api;
+const { addOrUpdateYamlPath } = app.plugins.plugins["metaedit"].api;
 
 tp.hooks.on_all_templates_executed(async () => {
-    const file = tp.file.find_tfile(tp.file.path(true));
-    await addOrUpdateYamlPath("review.status", "pending", file);
-    await addOrUpdateYamlPath("review.due", tp.date.now("YYYY-MM-DD"), file);
+	const file = tp.file.find_tfile(tp.file.path(true));
+	await addOrUpdateYamlPath("review.status", "pending", file);
+	await addOrUpdateYamlPath("review.due", tp.date.now("YYYY-MM-DD"), file);
 });
 %>
 ```
 
-The hook matters: Templater writes the rendered template into the note after your code runs, so frontmatter written mid-render can be overwritten by its output. `tp.hooks.on_all_templates_executed` fires once that write is done - the same pattern as the [Templater metadata prompts recipe](/cookbook/templater-metadata-prompts/). This produces:
+Templater writes the rendered template into the note after your code runs, which can overwrite frontmatter written during the render. `tp.hooks.on_all_templates_executed` runs after that write. The result:
 
 ```yaml
 ---
@@ -200,6 +197,6 @@ review:
 
 ## Related pages
 
-- [Property methods](/api/properties/) - `update()` and `getPropertyValue()` also resolve nested leaves by dotted name, and cover inline Dataview fields and tags
-- [API overview](/api/overview/) for shared conventions and the full method index
-- [What MetaEdit can edit](/concepts/what-metaedit-can-edit/) for how nested frontmatter appears in the property picker
+- [Property methods](/api/properties/): `update()` and `getPropertyValue()` also accept nested paths
+- [API overview](/api/overview/)
+- [What MetaEdit can edit](/concepts/what-metaedit-can-edit/#nested-yaml), for how nested frontmatter shows in the picker

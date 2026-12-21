@@ -1,31 +1,96 @@
 ---
 title: Commands and menus
-description: Use MetaEdit from the command palette, the Obsidian CLI, or a right-click menu.
+description: Every way to use MetaEdit, from the command palette and right-click menus to the property picker and the Obsidian CLI.
 sidebar:
-  order: 1
+  label: "Commands and menus"
 ---
-
-Use the property picker to edit a vault Markdown note, or select files and folders for a [bulk edit](/guides/bulk-edit/). You can also read and set properties from the Obsidian CLI.
 
 ## Command palette
 
 | Command | ID | What it does |
 | --- | --- | --- |
-| "MetaEdit: Run" | `metaedit:metaEditRun` | Opens the property picker for the active markdown note |
+| "MetaEdit: Run" | `metaedit:metaEditRun` | Opens the property picker for the active Markdown note |
 
-The command is registered as "Run", so the command palette displays it with the plugin-name prefix: "MetaEdit: Run". Use the full id `metaedit:metaEditRun` when you bind a hotkey programmatically, build an Obsidian URI, or trigger it from another plugin:
+Use the ID to bind a hotkey programmatically, build an Obsidian URI, or run the command from another plugin:
 
 ```js
 app.commands.executeCommandById("metaedit:metaEditRun");
 ```
 
-:::note[No active markdown note]
-If the active file is not a markdown note (a PDF or canvas is focused, or no file is open), the command silently does nothing. The only trace is a developer-console message: "MetaEdit: no active markdown file." No notice is shown.
+:::note[No active note]
+When the active file isn't a vault Markdown note, for example a PDF, a canvas, or nothing at all, the command does nothing. The developer console logs `MetaEdit: (LOG) MetaEdit: no active markdown file.` at the Verbose level.
 :::
+
+## Right-click menus
+
+MetaEdit adds these items to Obsidian's right-click menus, each with a pencil icon:
+
+![The file explorer right-click menu on Dune with "Edit Meta" and its pencil icon between "Show in system explorer" and "Rename...", next to the open note with its properties, a #book-club tag, and the inline owner and due fields](../../../assets/media/edit-meta-file-menu-light.png)
+![The file explorer right-click menu on Dune with "Edit Meta" and its pencil icon between "Show in system explorer" and "Rename...", next to the open note with its properties, a #book-club tag, and the inline owner and due fields](../../../assets/media/edit-meta-file-menu-dark.png)
+
+| Item | Where | Shown when |
+| --- | --- | --- |
+| "Edit Meta" | A file in the file explorer, an internal link in a note, or a day in the Calendar plugin | The target is a vault Markdown note |
+| "Edit Meta" | A property in the Properties view, on Obsidian 1.16 and newer | One property is selected and it's editable and not hidden |
+| "Bulk edit metadata in this folder (and subfolders)" | A folder in the file explorer | The folder has a Markdown note at any depth |
+| "Bulk edit metadata in selected notes" | A multi-selection in the file explorer | The selection has a Markdown note, directly or in a folder |
+
+### "Edit Meta" on a note
+
+Opens the [property picker](#the-property-picker) for that note. The note doesn't have to be open.
+
+### "Edit Meta" on a property
+
+Opens the editor for that one property, skipping the picker. It isn't offered for multiple selected properties, for Bases columns, for properties hidden with ["Hide properties"](/reference/settings/#hide-properties), or for keys whose value is an object or a list of objects.
+
+### "Bulk edit metadata in this folder (and subfolders)"
+
+Collects every `.md` file in the folder and its subfolders and starts [bulk edit](/guides/bulk-edit/).
+
+### "Bulk edit metadata in selected notes"
+
+Select files or folders in the file explorer with Ctrl/Cmd-click or Shift-click, then right-click. Folders are searched to any depth, other files are ignored, and a note found twice is edited once.
+
+:::caution[One switch for all of them]
+Turning off ["Right-click menu"](/reference/settings/#right-click-menu) removes every MetaEdit item from the right-click menus right away.
+:::
+
+## The property picker
+
+"MetaEdit: Run" and "Edit Meta" on a note open the property picker, a searchable list of everything you can edit in the note.
+
+![The property picker over the Dune note: the bold "New YAML property" and "New Dataview field" rows, the #book-club tag row, YAML rows from author to tags, and the inline owner and due rows, each property row with delete and transform icons, above the footer hint "#tag rename in this note · vault-wide: Tag pane"](../../../assets/media/property-picker-light.png)
+![The property picker over the Dune note: the bold "New YAML property" and "New Dataview field" rows, the #book-club tag row, YAML rows from author to tags, and the inline owner and due rows, each property row with delete and transform icons, above the footer hint "#tag rename in this note · vault-wide: Tag pane"](../../../assets/media/property-picker-dark.png)
+
+### Rows
+
+1. "New YAML property", in bold. Opens the [create modal](/guides/create-properties/).
+2. "New Dataview field", in bold. Asks for a name and value and adds `key:: value` to the body.
+3. The note's body `#tags`, then YAML properties, then inline fields.
+
+A tag that appears more than once gets a row per occurrence, labeled like `#tag (line N, i/n)`. See [edit tags](/guides/edit-tags/).
+
+### Rows that are hidden
+
+- Properties listed under ["Hidden properties"](/reference/settings/#hidden-properties) while "Hide properties" is on, and all body tags when "Hide file tags" is on. Hiding never deletes data.
+- YAML values that are an object, or a list with objects or lists in it. Their nested values have their own rows.
+
+### Row buttons
+
+| Icon | Tooltip | What it does |
+| --- | --- | --- |
+| Trash | "Delete property" | Deletes the property and closes the picker |
+| Arrows | "Transform to YAML ⇄ Dataview" | Moves the property between frontmatter and an inline field |
+
+Top-level YAML properties and inline fields have them. Tags and nested YAML rows don't. See [delete and transform](/guides/delete-and-transform/).
+
+### Footer and keys
+
+The footer reads "#tag rename in this note · vault-wide: Tag pane". Type to filter, use Up and Down to move, Enter to pick, and Escape to close.
 
 ## Obsidian CLI
 
-With MetaEdit enabled, use a vault-relative path including `.md`. If you have multiple vaults open, put `vault="My Vault"` before the command.
+With MetaEdit enabled and the [Obsidian CLI](https://obsidian.md/help/cli) set up, you can read and set properties from a terminal. Pass a vault path that includes `.md`. With more than one vault open, put `vault="My Vault"` before the command.
 
 ```sh
 obsidian metaedit:read path="Books/Dune.md"
@@ -33,85 +98,37 @@ obsidian metaedit:read path="Books/Dune.md" name=status
 obsidian metaedit:set path="Books/Dune.md" name=status value="In progress"
 ```
 
-- `metaedit:read` returns a JSON array with each property's name, type, and value. Pass `name` to read one JSON value, including `false`, `0`, or `null`. A missing name in the note returns an error.
-- `metaedit:set` updates a text field or creates a missing key in frontmatter. A matching YAML key takes priority over an inline field. For repeated inline fields, the command updates every occurrence. It refuses to overwrite numbers, booleans, lists, objects, and body tags with text. Success returns the note path and property name as JSON.
-- Both commands report an error for missing notes, external files, and attachments. Check the command output for an `Error:` message before parsing JSON.
+### `metaedit:read`
 
-## Context menu items
-
-MetaEdit adds up to three items to Obsidian's right-click menus, all with a pencil icon.
-
-![The file explorer context menu on Dune.md showing the "Edit Meta" item with a pencil icon, next to an open note with native properties, inline Dataview fields, and a task list](../../../assets/media/edit-meta-file-menu.png)
-
-| Menu item | Where it appears | Visible when |
+| Option | Required | Meaning |
 | --- | --- | --- |
-| "Edit Meta" | Right-click on a file in the file explorer, on an internal link in a note, or on a day in the Calendar plugin | The target is a single `.md` file |
-| "Edit Meta" | Right-click a single property in the active note on Obsidian 1.16+ | The property is editable and visible in MetaEdit |
-| "Bulk edit metadata in this folder (and subfolders)" | Right-click on a folder in the file explorer | The folder contains at least one markdown file at any depth |
-| "Bulk edit metadata in selected notes" | Right-click on a multi-selection in the file explorer | The selection contains at least one `.md` file, or a folder containing markdown at any depth |
+| `path` | Yes | Vault path of the note, including `.md` |
+| `name` | No | One property to read |
 
-### "Edit Meta"
+Without `name`, it prints a JSON array of `{ "name", "type", "value" }` objects, where `type` is `"YAML"`, `"Dataview"`, or `"Tag"`. With `name`, it prints that property's value as JSON, including `false`, `0`, and `null`. A name the note doesn't have is an error.
 
-From a file, link, or calendar day, this opens the [property picker](#the-property-picker) for the clicked note. The note can be closed.
+### `metaedit:set`
 
-On Obsidian 1.16 and later, right-click one property in the active note and choose "Edit Meta" to open its editor directly. The action stays hidden for multiple properties, Bases columns, and [hidden rows](#rows-that-are-hidden).
-
-### "Bulk edit metadata in this folder (and subfolders)"
-
-Collects every `.md` file in the folder, recursing into subfolders, and starts the [bulk edit](/guides/bulk-edit/) flow. The first prompt shows the scope as `<folder name> (and subfolders)`. Folders with no markdown anywhere beneath them do not show the item.
-
-### "Bulk edit metadata in selected notes"
-
-Select multiple files or folders in the file explorer (Ctrl/Cmd-click or Shift-click), then right-click the selection. Selected folders are expanded recursively, non-markdown files are ignored, and duplicates are edited once. The scope label in the first prompt is the note's name when exactly one note resolves, otherwise `<N> selected items`.
-
-:::caution[All three items share one toggle]
-Turning off the ["Right-click menu" setting](/reference/settings/#right-click-menu) immediately removes all MetaEdit actions from context menus, including both bulk items.
-:::
-
-## The property picker
-
-Both "MetaEdit: Run" and the file menu’s "Edit Meta" action open the property picker, a fuzzy-search modal over everything editable in the note.
-
-![The property picker over a note, with bold "New YAML property" and "New Dataview field" rows, property rows with trash and transform icons on the right, and the tag-rename footer hint](../../../assets/media/suggester-row-actions.png)
-
-### Row order
-
-1. "New YAML property" - always first, shown bold. Opens the type-aware [creation flow](/guides/create-properties/).
-2. "New Dataview field" - always second, shown bold. Prompts for a name and value, then appends a `key:: value` line to the note body.
-3. The note's properties, in parse order: body `#tags`, then YAML frontmatter properties, then inline Dataview fields.
-
-When the same body tag appears more than once, each occurrence gets its own row, disambiguated as `#tag (line N, i/n)` so you can pick the exact one to edit. See [edit tags](/guides/edit-tags/).
-
-### Rows that are hidden
-
-- Properties filtered by the ["Hide properties" setting](/reference/settings/#hide-properties): exact-name matches from the "Hidden properties" list, and all body-tag rows when "Hide file tags" is on. Nothing is filtered while "Hide properties" is off, and filtering never deletes data.
-- YAML values that are parent containers (an object, or a list containing objects or lists) are always hidden - they cannot be edited as a single value.
-
-### Row actions
-
-Property rows that support structure editing show two flush-right icon buttons:
-
-| Icon | Tooltip | What it does |
+| Option | Required | Meaning |
 | --- | --- | --- |
-| Trash | "Delete property" | Deletes the property from the note and closes the picker |
-| Replace | "Transform to YAML ⇄ Dataview" | Converts between a frontmatter property and an inline `key:: value` field |
+| `path` | Yes | Vault path of the note, including `.md` |
+| `name` | Yes | The property to set |
+| `value` | Yes | The new text value |
 
-The buttons are click or tap only - there is no keyboard shortcut for them. Body-tag rows and nested YAML rows show no action buttons. See [delete and transform](/guides/delete-and-transform/).
+- If the note has a YAML key with that name, it's updated. Otherwise an inline field with that name is updated, every occurrence of it. If neither exists, the key is added to frontmatter.
+- It only writes text. It refuses to replace a number, boolean, list, object, or body tag, and it refuses multi-line values for inline fields.
+- On success it prints `{ "path", "name" }` as JSON.
 
-### Footer and keyboard
+Both commands fail with an `Error:` message for a missing note, an attachment, a file outside the vault, or a reserved name like `__proto__`. Check for it before parsing the output as JSON.
 
-The picker footer shows one permanent instruction: `#tag - rename in this note · vault-wide: Tag pane`. MetaEdit renames a tag occurrence in the current note only; vault-wide renames belong to Obsidian's Tag pane.
+## What MetaEdit doesn't add
 
-Standard fuzzy-modal keys apply: type to filter, Up/Down to move, Enter to choose, Esc to close.
-
-## What MetaEdit deliberately does not add
-
-- **No ribbon icon.** Open the picker from the command palette, a hotkey, or a file menu.
-- **No bulk edit command.** Bulk edit is context-menu only - right-click a folder or a selection.
-- **No vault-wide tag rename.** Tag edits touch one occurrence in one note; use Obsidian's Tag pane for the whole vault.
+- **A ribbon icon.** Use the command palette, a hotkey, or a right-click menu.
+- **A bulk edit command.** Bulk edit is only in the file explorer's right-click menu.
+- **Vault-wide tag rename.** Use Obsidian's Tag pane.
 
 ## Related pages
 
-- [Quick start](/getting-started/quick-start/) - a first tour of the picker
-- [Settings reference](/reference/settings/) - every toggle that shapes these menus
-- [Notices and error messages](/reference/notices/) - what each popup means
+- [Quick start](/getting-started/quick-start/)
+- [Settings reference](/reference/settings/)
+- [Notices and error messages](/reference/notices/)

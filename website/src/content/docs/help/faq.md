@@ -1,56 +1,58 @@
 ---
 title: FAQ
-description: Short answers to common MetaEdit questions - mobile support, tag renames, Dataview, bulk edit limits, version requirements, and where settings live.
-sidebar:
-  order: 2
+description: Short answers to common MetaEdit questions about mobile, tag renames, Dataview, bulk edit, Obsidian versions, the CLI, and where settings live.
 ---
 
-Quick answers, with links to the full story. For symptom-driven help, see [troubleshooting](/help/troubleshooting/).
+Short answers, with links to more. For a specific problem, see [troubleshooting](/help/troubleshooting/).
 
 ## Does MetaEdit work on mobile?
 
-Yes, fully. There are no desktop-only features - the property picker, native widgets, Auto Properties, bulk edit, and both automators all work on phones and tablets. The plugin requires Obsidian 1.13.4 or newer on every platform.
+Yes. Every feature works on phones and tablets: the picker, native widgets, Auto Properties, bulk edit, and both automators. The CLI commands are desktop only, since the Obsidian CLI is. MetaEdit needs Obsidian 1.13.4 or newer on every platform.
 
 ## Why is there no ribbon icon?
 
-By design. MetaEdit is built around one command and the right-click menu: run "MetaEdit: Run" from the command palette (or bind it to a hotkey under Settings, "Hotkeys"), or right-click a note and choose "Edit Meta". See [commands and menus](/reference/commands-and-menus/).
+MetaEdit is built around one command and the right-click menu. Run "MetaEdit: Run" from the command palette, give it a hotkey under Settings, "Hotkeys", or right-click a note and choose "Edit Meta". See [commands and menus](/reference/commands-and-menus/).
 
-## Can MetaEdit rename a tag across my whole vault?
+## Can MetaEdit rename a tag across my vault?
 
-No, deliberately. MetaEdit renames one `#tag` occurrence in one note, precisely. Vault-wide renames are Obsidian's job - use the Tag pane, exactly as the picker's footer says: "#tag - rename in this note · vault-wide: Tag pane". See [edit tags](/guides/edit-tags/).
+No. MetaEdit renames one `#tag` occurrence in one note. For a vault-wide rename, use Obsidian's Tag pane, as the picker footer says. See [edit tags](/guides/edit-tags/).
 
-## Do I need Dataview installed?
+## Do I need Dataview?
 
-No. Inline `key:: value` fields are plain text in your notes, and MetaEdit reads and writes them directly. The Dataview plugin is what queries and renders those fields - useful alongside MetaEdit, but never required. See [how metadata works in Obsidian](/concepts/metadata-in-obsidian/).
+No. Inline `key:: value` fields are plain text, and MetaEdit reads and writes them itself. Dataview is what queries those fields. See [how metadata works in Obsidian](/concepts/metadata-in-obsidian/).
 
 ## Can bulk edit change inline fields or delete properties?
 
-No. Bulk edit adds or updates one YAML frontmatter property across many notes - nothing else. It never touches inline Dataview fields and cannot delete a property. For deletes, transforms, and inline fields, use the per-note actions in the picker. See [bulk edit](/guides/bulk-edit/) and [delete and transform](/guides/delete-and-transform/).
+No. Bulk edit adds or updates one YAML property across many notes. For inline fields, deletes, and transforms, use the picker on each note. See [bulk edit](/guides/bulk-edit/).
 
 ## Can I undo a bulk edit?
 
-Not with `Ctrl+Z` - bulk edits are real file writes across many notes, and the "Overwrite existing values" confirmation modal warns you about exactly this. Back up first, or lean on Obsidian's File Recovery core plugin to restore individual notes. Choosing "Skip notes that already have it" or "Merge into a list" limits the blast radius. See [bulk edit](/guides/bulk-edit/).
+Not with Ctrl+Z. Bulk edits write real files, which is why "Overwrite existing values" asks you to confirm. Back up first, or use Obsidian's File recovery core plugin to restore single notes. "Skip notes that already have it" and "Merge into a list" never replace a value.
 
 ## Which Obsidian version do I need?
 
-MetaEdit requires Obsidian 1.13.4 or newer. On older Obsidian versions the community plugin browser automatically serves you the newest MetaEdit release your app can run, down to 1.8.4 on anything older than 1.12.7. See the [changelog](/help/changelog/#how-older-obsidian-versions-are-served).
+1.13.4 or newer. On older versions, Obsidian installs the newest MetaEdit your app supports: 1.10.3 on Obsidian 1.12.7 to 1.13.3, and 1.8.4 on anything older. See the [changelog](/help/changelog/#how-older-obsidian-versions-are-served).
 
 ## What's the difference between "New YAML property" and "New Dataview field"?
 
-"New YAML property" creates a property in the note's frontmatter block through the type-aware creation modal, so the value gets a real type (number, date, list, checkbox) and shows up in Obsidian's Properties view. "New Dataview field" appends a plain-text `key:: value` line to the note body - untyped, but visible in the note itself and queryable by Dataview. Frontmatter is the better default for structured data; inline fields shine for values you want to read in context. See [how metadata works in Obsidian](/concepts/metadata-in-obsidian/) and [create new properties](/guides/create-properties/).
+"New YAML property" adds a typed property to the frontmatter, which shows in the Properties view. "New Dataview field" adds a plain-text `key:: value` line to the body. Use frontmatter for structured data, and inline fields for values you want to read next to the text. See [create new properties](/guides/create-properties/).
+
+## Can I script MetaEdit?
+
+Yes. Plugins, Templater, and `dataviewjs` can use the [JavaScript API](/api/overview/). Shell scripts can use the `metaedit:read` and `metaedit:set` [CLI commands](/reference/commands-and-menus/#obsidian-cli).
 
 ## Why can't I create a property called `__proto__`?
 
-`__proto__`, `constructor`, and `prototype` are reserved. They collide with JavaScript's object machinery, so writing them as frontmatter keys could be silently dropped or corrupt data while appearing to succeed. MetaEdit refuses them on every YAML write path. See [how MetaEdit writes to your notes](/concepts/write-safety/).
+`__proto__`, `constructor`, and `prototype` collide with JavaScript object internals. Writing them could silently do nothing while looking successful, so MetaEdit refuses them everywhere. See [write safety](/concepts/write-safety/#reserved-property-names-are-refused).
 
-## Are property and Auto Property name matches case-sensitive?
+## Are names case-sensitive?
 
-Yes. Everywhere MetaEdit matches names - Auto Properties, "Hidden properties", "List properties", Progress Properties, Kanban properties - the match is exact and case-sensitive. `Status` and `status` are different keys.
+Yes, everywhere MetaEdit matches names: Auto Properties, "Hidden properties", "List properties", Progress Properties, and Kanban boards. `Status` and `status` are different.
 
 ## Where are MetaEdit's settings stored?
 
-In your vault at `.obsidian/plugins/metaedit/data.json`. Settings sync with the vault if you sync that folder. The [settings reference](/reference/settings/) documents every field.
+In `.obsidian/plugins/metaedit/data.json` in your vault. They sync if you sync that folder. See the [settings reference](/reference/settings/).
 
-## Where did the body-tag delete and transform actions go?
+## Where did delete and transform go for body tags?
 
-Removed in 1.9.0. Body tags have no `key:` line, so those two actions could not target the right text safely. Renaming a tag and editing the last segment of a nested tag remain, and frontmatter `tags` editing is unaffected. See [what's new in 1.9.0](/getting-started/whats-new/) and [edit tags](/guides/edit-tags/).
+They were removed in 1.9.0. A body tag has no `key:` line, so those actions couldn't target the right text. Renaming a tag and changing its last segment still work. See [edit tags](/guides/edit-tags/).

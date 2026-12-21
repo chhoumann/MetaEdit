@@ -1,92 +1,68 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import starlight from '@astrojs/starlight';
-import starlightLinksValidator from 'starlight-links-validator';
+import { createObsidianDocsConfig } from './src/obsidian-guide-theme/config/createObsidianDocsConfig.ts';
 
-// https://astro.build/config
-export default defineConfig({
-	site: 'https://metaedit.obsidian.guide',
-	integrations: [
-		starlight({
-			plugins: [starlightLinksValidator()],
-			title: 'MetaEdit',
-			description:
-				'MetaEdit is an Obsidian plugin for editing note metadata: YAML properties, inline Dataview fields, and tags - from one menu, with Obsidian’s native property widgets.',
-			logo: {
-				src: './src/assets/logo.svg',
-				alt: 'MetaEdit',
+// Screenshots come in light and dark pairs named *-light.* and *-dark.*. Astro
+// keeps the file name in the built image URL, so this shows the one that
+// matches the current theme. Screenshots span the full content width like code
+// blocks and tables, and a hairline frame keeps a light screenshot from
+// blending into the light page.
+const themedImages = `
+.sl-markdown-content p:has(> img) { max-width: none; }
+.sl-markdown-content img { border: 1px solid var(--og-line-strong); border-radius: var(--og-radius); }
+:root[data-theme='light'] .sl-markdown-content img[src*='-dark.'],
+:root[data-theme='dark'] .sl-markdown-content img[src*='-light.'] { display: none; }
+`;
+
+export default defineConfig(
+	createObsidianDocsConfig({
+		name: 'MetaEdit',
+		slug: 'metaedit',
+		tagline: "Edit YAML properties, inline Dataview fields, and tags in Obsidian from one menu, with Obsidian's own property widgets.",
+		repoUrl: 'https://github.com/chhoumann/MetaEdit',
+		siteUrl: 'https://metaedit.obsidian.guide',
+		editBaseUrl: 'https://github.com/chhoumann/MetaEdit/edit/master/website/',
+		sidebar: [
+			{
+				label: 'Start here',
+				items: ['index', 'getting-started/installation', 'getting-started/quick-start', 'getting-started/whats-new'],
 			},
-			favicon: '/favicon.svg',
-			social: [
-				{
-					icon: 'github',
-					label: 'GitHub',
-					href: 'https://github.com/chhoumann/MetaEdit',
-				},
-			],
-			editLink: {
-				baseUrl: 'https://github.com/chhoumann/MetaEdit/edit/master/website/',
+			{
+				label: 'Concepts',
+				items: ['concepts/metadata-in-obsidian', 'concepts/what-metaedit-can-edit', 'concepts/write-safety'],
 			},
-			lastUpdated: true,
-			customCss: [
-				'@fontsource/ibm-plex-sans/400.css',
-				'@fontsource/ibm-plex-sans/400-italic.css',
-				'@fontsource/ibm-plex-sans/500.css',
-				'@fontsource/ibm-plex-sans/600.css',
-				'@fontsource/ibm-plex-sans/700.css',
-				'@fontsource/ibm-plex-mono/400.css',
-				'@fontsource/ibm-plex-mono/500.css',
-				'@fontsource/ibm-plex-mono/600.css',
-				'./src/styles/custom.css',
-			],
-			sidebar: [
-				{
-					label: 'Getting started',
-					items: [{ autogenerate: { directory: 'getting-started' } }],
-				},
-				{
-					label: 'Concepts',
-					items: [{ autogenerate: { directory: 'concepts' } }],
-				},
-				{
-					label: 'Guides',
-					items: [{ autogenerate: { directory: 'guides' } }],
-				},
-				{
-					label: 'Developer API',
-					items: [{ autogenerate: { directory: 'api' } }],
-				},
-				{
-					label: 'Cookbook',
-					items: [{ autogenerate: { directory: 'cookbook' } }],
-				},
-				{
-					label: 'Reference',
-					items: [{ autogenerate: { directory: 'reference' } }],
-				},
-				{
-					label: 'Help',
-					items: [{ autogenerate: { directory: 'help' } }],
-				},
-			],
-			head: [
-				{
-					tag: 'meta',
-					attrs: { name: 'theme-color', content: '#8b74e8' },
-				},
-				{
-					tag: 'meta',
-					attrs: { property: 'og:image', content: 'https://metaedit.obsidian.guide/og.png' },
-				},
-				{
-					tag: 'meta',
-					attrs: { name: 'twitter:card', content: 'summary_large_image' },
-				},
-				{
-					tag: 'meta',
-					attrs: { name: 'twitter:image', content: 'https://metaedit.obsidian.guide/og.png' },
-				},
-			],
-		}),
-	],
-});
+			{
+				label: 'Guides',
+				items: [
+					'guides/edit-properties',
+					'guides/create-properties',
+					'guides/lists-and-multi-values',
+					'guides/edit-tags',
+					'guides/delete-and-transform',
+					'guides/bulk-edit',
+					'guides/auto-properties',
+					'guides/progress-properties',
+					'guides/kanban-helper',
+				],
+			},
+			{
+				label: 'Developer API',
+				items: ['api/overview', 'api/properties', 'api/yaml-paths', 'api/auto-properties', 'api/events', 'api/examples'],
+			},
+			{
+				label: 'Cookbook',
+				items: [
+					'cookbook/reading-tracker',
+					'cookbook/task-dashboard',
+					'cookbook/templater-metadata-prompts',
+					'cookbook/kanban-status-sync',
+					'cookbook/bulk-cleanups',
+					'cookbook/tracker-metrics',
+				],
+			},
+			{ label: 'Reference', items: ['reference/commands-and-menus', 'reference/settings', 'reference/notices'] },
+			{ label: 'Help', items: ['help/troubleshooting', 'help/faq', 'help/changelog'] },
+		],
+		head: [{ tag: 'style', content: themedImages }],
+	}),
+);

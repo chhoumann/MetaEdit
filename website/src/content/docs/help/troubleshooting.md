@@ -1,128 +1,116 @@
 ---
 title: Troubleshooting
-description: Symptom-by-symptom fixes for MetaEdit problems - missing menu items, silent commands, automators that never fire, bulk edit failures, and safety notices.
-sidebar:
-  order: 1
+description: Fixes for common MetaEdit problems, like a missing menu item, a command that does nothing, automators that never run, refused transforms, and bulk edit failures.
 ---
 
-Find your symptom below; each section explains what causes it and how to fix it. Exact notice texts are collected in the [notices reference](/reference/notices/). If nothing here matches, [file an issue](#file-a-good-issue) with the details listed at the end.
+Find your problem below. The exact text of every notice is in the [notices reference](/reference/notices/). If nothing here fits, [file an issue](#file-a-good-issue).
 
 ## "MetaEdit: Run" does nothing
 
-**Cause:** there is no active markdown file. If a PDF, canvas, or image is focused, or no file is open at all, the command has nothing to edit. By design it stays silent: the only trace is the message `MetaEdit: no active markdown file.` in the developer console. No popup appears.
+**Cause:** the active file isn't a vault Markdown note. A PDF, canvas, or image is focused, or nothing is open. The command doesn't show a notice in this case.
 
-**Fix:** click into a markdown note first, then run "MetaEdit: Run" again. To edit a note without opening it, right-click it in the file explorer and choose "Edit Meta" instead.
-
-See [commands and menus](/reference/commands-and-menus/) for every way to open the property picker.
+**Fix:** click into a Markdown note and run it again. To edit a note without opening it, right-click it in the file explorer and choose "Edit Meta".
 
 ## "Edit Meta" is missing from the right-click menu
 
-**Cause:** one of three things.
+**Cause:** one of these:
 
-- The "Right-click menu" setting is off. It gates all of MetaEdit's context-menu items, including the two bulk edit items.
-- The file is not a markdown note. "Edit Meta" only appears for `.md` files.
-- You right-clicked somewhere MetaEdit does not attach to. The item appears on file explorer entries, internal links in notes, and Calendar plugin days - not on tab headers or editor text selections.
+- "Right-click menu" is off. It controls every MetaEdit right-click item.
+- The file isn't a Markdown note in your vault.
+- You right-clicked somewhere MetaEdit doesn't add to. It adds to the file explorer, internal links in notes, Calendar plugin days, and, on Obsidian 1.16 and newer, properties in the Properties view.
 
-**Fix:** open Settings, go to the MetaEdit tab, and turn on "Right-click menu" in the "Menu" group (its description reads "Show Edit Meta when you right-click a note, link, or note property.", and it also controls the bulk items). The change applies immediately, no restart needed.
-
-See the [settings reference](/reference/settings/#right-click-menu) for details.
+**Fix:** turn on "Right-click menu" in the "Menu" group of MetaEdit's settings. It applies right away. See the [settings reference](/reference/settings/#right-click-menu).
 
 ## A property is missing from the picker
 
-**Cause:** the property is being filtered or is not individually editable.
+**Cause:**
 
-- "Hide properties" is on and the property's key is on the "Hidden properties" list. Matching is exact and case-sensitive.
-- "Hide file tags" is on, which removes body `#tag` rows from the picker. A frontmatter `tags` property stays visible and editable.
-- The value is a parent container - an object, or a list containing objects or lists. These are always hidden by design because they cannot be edited as one value; their nested leaves appear as individual child rows instead.
+- "Hide properties" is on and the property is in "Hidden properties". Names match exactly, including case.
+- "Hide file tags" is on, which hides body `#tag` rows. A frontmatter `tags` property still shows.
+- The value is an object or a list of objects. Those never get a row; their nested values do.
+- The field is inside an ordinary code block, which MetaEdit treats as an example.
 
-**Fix:** open Settings, go to the MetaEdit tab, and open "Hidden properties" in the "Menu" group. Remove the key with its "x" button, or turn "Hide properties" off - when it is off, nothing is filtered.
+**Fix:** open "Hidden properties" in the "Menu" group of MetaEdit's settings and remove the name, or turn "Hide properties" off.
 
-![The Menu group with "Hide properties" on, showing the "Hide file tags" toggle and the "Hidden properties" row below it](../../../assets/media/edit-meta-menu-panel.png)
+![The Menu settings group with Right-click menu and Hide properties turned on, the Hide file tags toggle, and the Hidden properties row showing 1](../../../assets/media/edit-meta-menu-panel-light.png)
+![The Menu settings group with Right-click menu and Hide properties turned on, the Hide file tags toggle, and the Hidden properties row showing 1](../../../assets/media/edit-meta-menu-panel-dark.png)
 
-:::note
-Filtering only hides rows in the picker. It never deletes data, and hidden-but-present keys are still excluded from new-property name suggestions so you cannot accidentally create a duplicate.
-:::
+See [what MetaEdit can edit](/concepts/what-metaedit-can-edit/).
 
-See [what MetaEdit can (and can't) edit](/concepts/what-metaedit-can-edit/) for the container rule.
+## Progress Properties or the Kanban helper never run
 
-## Progress Properties or the Kanban Board Helper never fire
+Check these:
 
-Both automators share the same gates. Work through this checklist:
+1. **The setting is on.** "Progress properties" and "Kanban board helper" are off by default, in the "Automation" group.
+2. **The note has YAML frontmatter.** Notes without it are skipped, even if the counts are inline fields.
+3. **The property exists in the note.** Neither feature creates properties. Add `Total: 0`, or your property, first.
+4. **It isn't an Excalidraw note.** Notes with a frontmatter key containing "excalidraw" are skipped.
+5. **You waited about 5 seconds.** The queue runs 5 seconds after a note changes.
+6. **The content changed.** Saving the same content again does nothing.
 
-1. **The toggle is on.** "Progress properties" and "Kanban board helper" both default to off in the "Automation" group of the MetaEdit settings tab.
-2. **The note has YAML frontmatter.** A note with no frontmatter block is never processed, even if the property you track is an inline Dataview field.
-3. **The property already exists in the note.** Neither automator ever creates a property - both only update existing ones. Add `total: 0` (or your key) yourself first.
-4. **The note is not an Excalidraw note.** Notes whose frontmatter contains any key with "excalidraw" in it are skipped to avoid fighting Excalidraw's auto-save.
-5. **You waited out the debounce.** Automators run 5 seconds after the last change, and the timer resets while you keep typing.
-6. **The content actually changed.** Re-saving identical content is skipped.
-7. **The change happened inside Obsidian.** Automators react to Obsidian's file-modify event; edits made outside Obsidian's vault API may not trigger them.
-
-See [Progress Properties](/guides/progress-properties/) and the [Kanban Board Helper](/guides/kanban-helper/) for setup walkthroughs.
+See [Progress Properties](/guides/progress-properties/#how-and-when-updates-run) and the [Kanban board helper](/guides/kanban-helper/).
 
 ## The Kanban helper updates the wrong note, or nothing
 
-**Cause:** the helper is deliberately conservative about which link it syncs and which note it resolves to.
+- **Only the card's first link counts.** A card is a top-level line like `- [ ] [[Note]] ...`. Later links on the line and indented items are ignored.
+- **A card above the first heading has no lane** and is skipped.
+- **Ambiguous links are skipped.** If several notes share the linked name and Obsidian can't resolve it, the card is skipped.
+- **A renamed board loses its settings row.** Boards are matched by file name. The row shows "Board not found."; remove it and add the board again.
+- **The linked note needs the property.** Otherwise you see `MetaEdit: (WARNING) '{property}' not found in "{note}" (Kanban board '{board}').`
 
-- **Only the leading link counts.** A card must be a top-level task line like `- [ ] [[Note]] ...`; trailing links on the same line (Kanban date links such as `@[[2026-07-01]]`, `see [[ref]]` mentions) and indented sub-items are ignored.
-- **Heading-less cards have no lane.** A card above the first heading is skipped because there is no lane name to write.
-- **Ambiguous basenames are refused.** If several notes share the linked basename and Obsidian's cache cannot resolve which one is meant, the helper skips that card rather than write to the wrong note.
-- **A renamed board file breaks the configuration.** Boards are matched by file basename and the stored name does not follow a rename; the board's row on the "Boards" settings page then shows "Board not found." Re-add the board under its new name.
-- **The linked note must already have the property.** If it is missing you get a notice per affected card: `MetaEdit: (WARNING) '<property>' not found in "<note>" (Kanban board '<board>').`
-
-**Fix:** structure cards as `- [ ] [[Note]]` under a heading, keep board file names stable, and add the configured property to each linked note. Details in the [Kanban Board Helper guide](/guides/kanban-helper/).
+See the [Kanban board helper guide](/guides/kanban-helper/).
 
 ## "current value changed before update."
 
-The full notice reads `MetaEdit could not update '<key>': current value changed before update.`
+The full notice is `MetaEdit could not update '{key}': current value changed before update.`
 
-**Cause:** the note changed underneath the open edit modal - sync ran, another plugin wrote to the file, or you edited the note while the modal was open. MetaEdit compares the value it read when the modal opened against the file at save time, and refuses to write rather than overwrite a change it never saw.
+**Cause:** the note changed while the editor was open, from sync, another plugin, or your own typing. MetaEdit won't overwrite a change it didn't see.
 
-**Fix:** nothing is wrong - this is the safety net doing its job. Reopen the picker, which reads the current value, and make the edit again. See [how MetaEdit writes to your notes](/concepts/write-safety/).
+**Fix:** reopen the picker, which reads the current value, and edit again. See [write safety](/concepts/write-safety/#stale-edits-are-refused).
 
-## A transform removed my property
+## A transform was refused
 
-**Cause:** "Transform to YAML ⇄ Dataview" works as delete-then-re-add. If the re-add step fails after the delete succeeded, the property can end up removed, and MetaEdit tells you exactly that: `MetaEdit could not transform '<key>': <reason>. It may have been removed - reopen the note to check.`
+The notice is `MetaEdit could not transform '{key}': {reason}`. The note is unchanged; MetaEdit never leaves half a transform behind.
 
-**Fix:** reopen the note and check. If the property is gone, re-create it with "New YAML property" or "New Dataview field" from the picker. The failure reason in the notice (and the developer console) tells you what to fix before retrying - a reserved key name, for example, is refused for the Dataview-to-YAML direction up front.
+**Fix:** the reason says what's in the way. Usually the destination already has a property with that name, or the value has line breaks and can't be an inline field. The [notices reference](/reference/notices/#delete-and-transform) lists every reason and what to do.
 
-See [delete and transform properties](/guides/delete-and-transform/).
+## Numbers or checkboxes saved as text
 
-## Numbers or checkboxes are saved as strings
+**Cause:** one of these:
 
-**Cause:** the edit ran in fallback mode. When Obsidian's native property widgets are unavailable, MetaEdit shows a plain text input instead, preceded by a note reading "Obsidian native property widgets are not available." or "Obsidian's native `<type>` property widget is not available." Everything committed through that text input is stored as a string.
+- The editor fell back to a plain text field, with a note like "Obsidian native property widgets are not available." Values saved this way are text.
+- The counts came from Progress Properties before 1.12.1, which wrote YAML counts as text. Newer versions write numbers on the next update.
+- The property was moved from an inline field to YAML. Inline values are text, so they stay text.
 
-**Fix:** on Obsidian 1.13.4 or newer (which MetaEdit requires) the native widgets are normally always present, so fallback mode should be rare. If you see those notes regularly, update Obsidian. To repair an already-stringified value, edit the property again with the native widget, or fix its type in Obsidian's Properties view.
-
-See [edit properties with native widgets](/guides/edit-properties/).
+**Fix:** edit the property again with its widget, or set its type in the Properties view. See [edit properties](/guides/edit-properties/#change-a-propertys-type).
 
 ## Bulk edit reported failures
 
-**Cause:** one or more notes could not be written - most commonly malformed frontmatter. A failing note never aborts the batch; the rest of the notes were still processed, and the summary notice appends "(see console for failed notes)".
+**Cause:** some notes couldn't be written, most often because of malformed frontmatter. The other notes were still processed, and the summary ends with "(see console for failed notes)".
 
-**Fix:** open the developer console (see [below](#open-the-developer-console)). The failures are logged once as `MetaEdit bulk: failed to update <n> note(s) for "<key>":` followed by each note's path and error. Fix the listed notes, then run the same bulk edit again - re-running is idempotent, so already-correct notes are not rewritten (they count as "unchanged" under "Merge into a list" or "Overwrite existing values", or "skipped" under "Skip notes that already have it").
+**Fix:** open the [developer console](#open-the-developer-console). Look for `MetaEdit bulk: failed to update {n} note(s) for "{key}":` with each path and error. Fix those notes and run the same bulk edit again. Notes that already have the value are reported as unchanged or skipped, not rewritten.
 
-See [bulk edit metadata across notes](/guides/bulk-edit/).
+## "Hide properties" turned itself on after an update
 
-## The "Hide properties" toggle turned itself on after an update
+**Cause:** a one-time settings migration. Old versions hid the listed properties even with the toggle off. Newer versions respect the toggle, so on upgrade MetaEdit turns it on once for anyone who had a list, keeping the picker the same.
 
-**Cause:** a one-time settings migration. Older MetaEdit versions filtered your hidden-property list even while the feature toggle was off (a bug). Now that the toggle is honored, the upgrade turns the feature on once for users who had built up a hidden list, so their picker keeps looking the way it always did.
-
-**Fix:** nothing is broken. If you want no filtering, turn the toggle off - the migration runs only once, so it will not flip back on. See the [settings reference](/reference/settings/#hide-properties).
+**Fix:** turn it off if you don't want it. It won't turn itself back on. See the [settings reference](/reference/settings/#hide-properties).
 
 ## Open the developer console
 
-Several MetaEdit messages go to the console only:
+- **Windows and Linux:** press `Ctrl+Shift+I` and open the Console tab.
+- **macOS:** press `Cmd+Option+I` and open the Console tab.
+- **Android:** connect with USB debugging and open `chrome://inspect` in desktop Chrome.
+- **iOS:** there's no console.
 
-- **Windows/Linux:** press `Ctrl+Shift+I`, then open the Console tab.
-- **macOS:** press `Cmd+Option+I`, then open the Console tab.
-- **Mobile:** there is no built-in console. On Android you can attach Chrome's remote debugger via `chrome://inspect` with USB debugging enabled; iOS does not expose one.
+MetaEdit's `(LOG)` messages only show when the console's level filter includes Verbose.
 
 ## File a good issue
 
-If your problem is not covered here, open an issue on [GitHub](https://github.com/chhoumann/MetaEdit/issues) and include:
+Open an issue on [GitHub](https://github.com/chhoumann/MetaEdit/issues) with:
 
-- Your Obsidian version (Settings, then "About") and platform (desktop or mobile, OS).
-- Your MetaEdit version (Settings, then "Community plugins"). MetaEdit requires Obsidian 1.13.4 or newer; the [changelog](/help/changelog/#how-older-obsidian-versions-are-served) explains how older Obsidian installs are served an older release.
-- Exact steps to reproduce, including how you triggered MetaEdit ("MetaEdit: Run", "Edit Meta", or a bulk item) and the relevant note content (frontmatter, inline fields, tags).
-- The exact text of any notice, plus anything in the developer console.
-- Relevant settings: "Edit mode", "Auto properties", "Hide properties", and the automator toggles.
+- Your Obsidian version (Settings, "About") and platform.
+- Your MetaEdit version (Settings, "Community plugins").
+- Steps to reproduce, including how you started MetaEdit ("MetaEdit: Run", "Edit Meta", a bulk item, the API, or the CLI) and the relevant note content.
+- The exact text of any notice, and anything in the developer console.
+- The relevant settings: "Edit mode", "Auto properties", "Hide properties", and the automation toggles.

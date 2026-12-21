@@ -1,54 +1,54 @@
 ---
 title: What MetaEdit can (and can't) edit
-description: How MetaEdit parses a note into property picker rows - row order, nested YAML dot-path rows, duplicate tag disambiguation, and inline field recognition rules.
+description: How MetaEdit turns a note into property picker rows, including row order, nested YAML rows, repeated tags, and the rules for recognizing inline fields.
 sidebar:
-  order: 2
+  label: "What MetaEdit can edit"
 ---
 
-When you run "MetaEdit: Run" or choose "Edit Meta" from a right-click menu, MetaEdit parses the note and builds the property picker: one row per editable piece of metadata. This page explains exactly how note content maps to those rows, and what never shows up. It assumes you know the [three homes of metadata](/concepts/metadata-in-obsidian/).
+When you run "MetaEdit: Run" or choose "Edit Meta", MetaEdit reads the note and builds the property picker, with one row per editable piece of metadata. This page explains how note content maps to rows, and what never appears. It assumes you know the [three places metadata lives](/concepts/metadata-in-obsidian/).
 
-![The property picker over a Dune book note: the bold rows "New YAML property" and "New Dataview field", then status, rating, started, and tags rows with action icons on the right, and the tag hint in the footer](../../../assets/media/property-picker.png)
+![The property picker over the Dune note: the bold "New YAML property" and "New Dataview field" rows, the #book-club tag row, YAML rows from author to tags, and the inline owner and due rows, each property row with delete and transform icons, above the footer hint "#tag rename in this note · vault-wide: Tag pane"](../../../assets/media/property-picker-light.png)
+![The property picker over the Dune note: the bold "New YAML property" and "New Dataview field" rows, the #book-club tag row, YAML rows from author to tags, and the inline owner and due rows, each property row with delete and transform icons, above the footer hint "#tag rename in this note · vault-wide: Tag pane"](../../../assets/media/property-picker-dark.png)
 
 ## Row order
 
-The picker always lists, in this order:
+The picker lists, in this order:
 
-1. Two creation rows, always present: "New YAML property" and "New Dataview field". See [create properties](/guides/create-properties/).
+1. "New YAML property" and "New Dataview field", always present. See [create properties](/guides/create-properties/).
 2. Body tags, one row per occurrence.
-3. YAML frontmatter properties: top-level keys first, then nested dot-path rows.
-4. Inline Dataview fields.
+3. YAML frontmatter: top-level keys first, then nested rows.
+4. Inline Dataview fields, in the order they appear in the note.
 
-Type to fuzzy-filter, use the arrow keys, and press Enter to pick a row. The footer reminds you of the tag handoff: '#tag - rename in this note · vault-wide: Tag pane'.
+## Body tags get one row per occurrence
 
-## Body tags: one row per occurrence
+Each occurrence of a body tag is its own row, because each row edits that exact spot in the text. When a tag appears more than once, the rows show the line number and which occurrence it is, like `#book-club (line 16, 1/2)` and `#book-club (line 21, 2/2)`. `#book-club` and `#book-club/june` are different tags and are counted separately.
 
-Every occurrence of a body tag gets its own row, because each row edits that exact spot in the text. When the same tag appears more than once, the rows are disambiguated with the line number and an occurrence ordinal, like `#book-club (line 16, 1/2)` and `#book-club (line 21, 2/2)`. The line is omitted if it is unknown. `#book-club` and `#book-club/june` are different tags, so they never share a counter.
+Tag rows come from Obsidian's metadata cache, so tags inside code blocks never appear. Tag rows have no delete or transform buttons, and a rename only changes this note. For a vault-wide rename, use Obsidian's Tag pane. See [edit tags](/guides/edit-tags/).
 
-Tag rows come from Obsidian's metadata cache, so tags inside code blocks never appear. Tag rows carry no Delete or Transform buttons, and renaming is scoped to this note only - for a vault-wide rename, use Obsidian's Tag pane. See [edit tags](/guides/edit-tags/).
+## Nested YAML
 
-## Nested YAML: virtual dot-path rows
+Each top-level frontmatter key is one row. Nested values work differently:
 
-Top-level frontmatter keys map one-to-one to rows. Nested values are handled differently:
+- Every nested **scalar** (a string, number, boolean, date, or null under a nested key) gets its own row, named by its path: `publish.date`, `sources[0].name`. List positions use `[N]`.
+- **Parent containers** get no row. A key whose value is an object, or a list that contains objects or lists, can't be edited as one value, so you edit its leaves instead.
+- A top-level **list of scalars**, like `genres` below, is one row that opens Obsidian's list widget. Its elements don't get rows. See [lists and multi-values](/guides/lists-and-multi-values/).
+- A plain list *inside* another key, like `publish.platforms` below, gets no rows at all. Only the [API](/api/yaml-paths/) can write those elements.
 
-- Every nested **scalar** (a string, number, boolean, date, or null under a nested key) is surfaced as its own virtual row, named by its dot path: `publish.date`, `sources[0].name`. List positions use bracket indexes.
-- **Parent containers** are hidden. A key whose value is an object, or a list containing objects or lists, gets no row of its own, because it cannot be edited as one value. Its scalar leaves are what you edit.
-- A plain **list of scalars** (like `genres` below) stays a single row and opens Obsidian's native list widget - see [lists and multi-values](/guides/lists-and-multi-values/). Its elements do not get individual rows.
-- A plain list *nested inside* another key (like `publish.platforms` below) produces no rows at all: its elements are addressed by index, and only the [developer API](/api/yaml-paths/) can write those paths.
+Nested rows can be edited but not deleted or transformed, so they have no row buttons.
 
-Nested rows can be edited but not deleted or transformed as a unit, so they show no row action buttons. Top-level rows get the "Delete property" and "Transform to YAML ⇄ Dataview" buttons - see [delete and transform](/guides/delete-and-transform/).
+## Inline field rules
 
-## Inline field recognition rules
+MetaEdit reads inline fields the way Dataview does:
 
-MetaEdit recognizes inline fields the way Dataview does. The rules worth knowing:
-
-- A **full-line field** is `key:: value`, where the field takes the whole line.
-- **Bracketed fields**, `[key:: value]` and `(key:: value)`, can sit mid-sentence, and several can share one line.
-- On any given line, **bracketed fields win**: if a line contains bracketed fields, its full-line reading is ignored. A line yields one or the other, never both.
-- Leading blockquote markers and one list marker are **stripped from full-line keys**: `> - due:: tomorrow` yields the key `due`.
-- Fields inside the frontmatter block or inside **fenced code blocks** (`` ``` `` or `~~~`) are examples, not metadata, and never become rows.
-- **Wikilinks without `::` are never misread**: `[[A Wikilink]]` yields nothing. But a wikilink whose text contains `::` is different: `[[my-key:: value]]` is parsed as the bracketed field `my-key`, starting at the inner bracket. Such a link shows up as a picker row, and editing it rewrites the text inside the link.
-- A bracketed value **ending in a backslash keeps its closing bracket**: `[path:: C:\notes\]` parses with the value `C:\notes\`. Backslash is not an escape character.
-- If the **same field name appears several times**, each occurrence is listed, and editing the field updates every instance in the note.
+- A **full-line field** is `key:: value` taking up the line.
+- **Bracketed fields**, `[key:: value]` and `(key:: value)`, can sit inside a sentence, and several can share a line.
+- If a line has any bracketed fields, only those count. A line never yields both a full-line field and bracketed fields.
+- Leading `>` quote markers and one list marker are dropped from a full-line key, so `> - due:: tomorrow` is the key `due`.
+- Fields inside frontmatter or inside a fenced code block (```` ``` ```` or `~~~`) are examples, not metadata, and never become rows.
+- Fields inside an Admonition block (a fence whose info string starts with `ad-`, such as ```` ```ad-note ````) **do** count, because Admonition renders that content as Markdown. A plain code block nested inside the Admonition is still skipped.
+- `[[A Wikilink]]` is not a field. A link whose text contains `::`, like `[[my-key:: value]]`, is read as the bracketed field `my-key` and shows up as a row.
+- A backslash is not an escape character: `[path:: C:\notes\]` has the value `C:\notes\`.
+- When a field name appears several times, every occurrence is listed. Editing the value changes every occurrence with that name. Deleting removes only the occurrence you picked.
 
 ## Worked example
 
@@ -76,32 +76,32 @@ Return the borrowed copy soon (due:: 2026-07-15).
 Next #book-club meeting: bring chapter notes.
 ```
 
-That note produces these rows, after the two creation rows:
+After the two create rows, the picker shows:
 
-| Picker row | Comes from | Notes |
+| Row | Comes from | Notes |
 | --- | --- | --- |
 | `#book-club (line 16, 1/2)` | The body tag on line 16 | Edits this occurrence only |
 | `#book-club (line 21, 2/2)` | The body tag on line 21 | Edits this occurrence only |
-| `title` | Top-level YAML key | Native text widget |
-| `rating` | Top-level YAML key | Native number widget |
-| `genres` | Top-level YAML list of scalars | Native list widget (chips) |
-| `publish.date` | Nested scalar under `publish` | Virtual dot-path row |
-| `sources[0].name` | Scalar inside a list of objects | Virtual dot-path row |
-| `sources[0].page` | Scalar inside a list of objects | Virtual dot-path row |
+| `title` | Top-level YAML key | Text widget |
+| `rating` | Top-level YAML key | Number widget |
+| `genres` | Top-level list of scalars | List widget |
+| `publish.date` | Nested scalar | Nested row |
+| `sources[0].name` | Scalar in a list of objects | Nested row |
+| `sources[0].page` | Scalar in a list of objects | Nested row |
 | `status` | Full-line inline field | Value rewritten in place |
 | `due` | Bracketed inline field | Brackets and sentence stay intact |
 
-Not listed: `publish` and `sources` (parent containers), the individual `genres` elements (the list is one row), and `publish.platforms` (a nested plain list, reachable only through the API).
+Not listed: `publish` and `sources` (parent containers), the elements of `genres` (the list is one row), and `publish.platforms` (a nested plain list, API only).
 
 ## What never appears
 
-- **Non-markdown files.** "MetaEdit: Run" silently does nothing when the active file is not a markdown note (a PDF or canvas, for example); the only trace is a developer-console message.
-- **Anything inside code fences**, whether it looks like a field or a tag.
-- **Parent YAML containers** as a single editable value, as described above.
-- **Rows hidden by settings.** The "Hide properties" settings can hide named properties and body tags from the picker. Filtering only hides rows - it never deletes data, turning the feature off means nothing is filtered, and hidden-but-present keys are still excluded from new-property name suggestions. Matching is exact and case-sensitive, and hiding body tags never affects the frontmatter `tags` property. See the [settings reference](/reference/settings/).
+- **Files that aren't vault Markdown notes.** Attachments, canvases, PDFs, and files outside the vault are skipped. "MetaEdit: Run" does nothing when one of them is active.
+- **Anything inside an ordinary code block**, whether it looks like a field or a tag.
+- **Parent YAML containers**, as described above.
+- **Rows you hid in settings.** "Hide properties" can hide properties by exact name and hide all body tags. Hiding never deletes data, and hidden keys still count as taken when you create a property. See the [settings reference](/reference/settings/#hide-properties).
 
 :::note[Legacy and malformed frontmatter]
-Legacy frontmatter closed with `...` instead of `---` still parses. If the YAML itself is malformed, MetaEdit falls back to Obsidian's metadata cache, and failing that shows no YAML rows - tag and inline-field parsing keep working either way.
+Frontmatter closed with `...` instead of `---` is still read. If the YAML is malformed, MetaEdit falls back to Obsidian's metadata cache, and if that has nothing, it shows no YAML rows. Tags and inline fields still work either way.
 :::
 
 Next: [how MetaEdit writes to your notes](/concepts/write-safety/).

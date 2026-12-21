@@ -1,101 +1,92 @@
 ---
-title: Runnable examples
-description: Three battle-tested MetaEdit API integrations, copy-paste ready - a Templater task template with Auto Property prompts and two Dataview done-button tables.
+title: API examples
+description: Copy-paste MetaEdit API integrations, including a Templater task template with Auto Property prompts and two Dataview tables with Done buttons.
 sidebar:
-  order: 6
+  label: "Examples"
 ---
 
-These three integrations have shipped with MetaEdit's README for years and are verified against MetaEdit 1.9.0. Paste each one as-is, then rename properties to match your vault. They all reach the API the same way; see the [API overview](/api/overview/) if `app.plugins.plugins["metaedit"].api` is new to you.
+Three integrations to copy and adapt. Rename the properties to match your vault. See the [API overview](/api/overview/) if `app.plugins.plugins["metaedit"].api` is new to you.
 
 ## New task template
 
-**Requires:** [Templater](https://github.com/SilentVoid13/Templater).
+**Needs:** [Templater](https://github.com/SilentVoid13/Templater).
 
-Creates a task note whose `Status` and `Priority` inline fields are filled through Auto Property prompts while the template runs, plus counter fields that Progress Properties can keep current as you check tasks off.
+Creates a task note whose `Status` and `Priority` come from Auto Property prompts, with task counts that Progress Properties keeps up to date.
 
 ```md
 <%*
-const {autoprop} = this.app.plugins.plugins["metaedit"].api;
+const { autoprop } = app.plugins.plugins["metaedit"].api;
+const status = (await autoprop("Status")) ?? "To Do";
+const priority = (await autoprop("Priority")) ?? "";
 _%>
-#tasks 
-Complete:: 0
-Project::
-Status:: <% await autoprop("Status") %>
-Priority:: <% await autoprop("Priority") %>
-Due Date::
-
-Complete:: 0
-Energy::
-Estimated Time::
-
-Total:: 1
-Complete:: 0
-Incomplete:: 1
-
 ---
+Total: 0
+Complete: 0
+Incomplete: 0
+---
+#tasks
+
+Status:: <% status %>
+Priority:: <% priority %>
+Project::
+Due Date::
 
 - [ ] <% tp.file.cursor() %>
 ```
 
-How it works: [`autoprop`](/api/auto-properties/) opens the Auto Property value prompt for `Status`, then for `Priority`, and returns whatever you pick; Templater interpolates the result into the inline Dataview fields. For the prompts to appear, Auto Properties named exactly `Status` and `Priority` must exist and be enabled in [MetaEdit's settings](/reference/settings/) - name matching is case-sensitive, and `autoprop` returns `null` (which renders literally) when the property is missing or the prompt is cancelled.
+[`autoprop`](/api/auto-properties/) opens the prompt for `Status`, then `Priority`, and Templater writes the answers into the inline fields. Create Auto Properties named exactly `Status` and `Priority`, and turn Auto Properties on in [settings](/reference/settings/#auto-properties). The `??` defaults keep a cancelled prompt from printing `null`.
 
-The `Total`, `Complete`, and `Incomplete` lines are there for [Progress Properties](/guides/progress-properties/): add those three names on the "Tracked task counts" settings page and MetaEdit updates the counts whenever the note's tasks change. The template pre-creates the fields because the automator only updates properties that already exist.
+The `Total`, `Complete`, and `Incomplete` properties are for [Progress Properties](/guides/progress-properties/). Add those three names under "Tracked task counts" and MetaEdit updates them as you check tasks off. The template creates them because MetaEdit only updates properties that exist.
 
-## Complete a task from a Dataview table (Buttons version)
+## Complete a task from a Dataview table (Buttons)
 
-**Requires:** [Dataview](https://github.com/blacksmithgu/obsidian-dataview) and [Buttons](https://github.com/shabegom/buttons/).
+**Needs:** [Dataview](https://github.com/blacksmithgu/obsidian-dataview) with JavaScript queries on, and [Buttons](https://github.com/shabegom/buttons).
 
-Renders a table of open `#tasks` notes with a "Done!" button per row. Clicking a button sets that note's `Status` to `Completed`, and the row drops out of the table on the next refresh.
-
-````md
-```dataviewjs
-const {update} = this.app.plugins.plugins["metaedit"].api
-const {createButton} = app.plugins.plugins["buttons"]
-
-dv.table(["Name", "Status", "Project", "Due Date", ""], dv.pages("#tasks")
-    .sort(t => t["due-date"], 'desc')
-    .where(t => t.status != "Completed")
-    .map(t => [t.file.link, t.status, t.project, t["due-date"], 
-    createButton({app, el: this.container, args: {name: "Done!"}, clickOverride: {click: update, params: ['Status', 'Completed', t.file.path]}})])
-    )
-```
-````
-
-How it works: [`update`](/api/properties/) does the write. Buttons' `createButton` uses `clickOverride` to call `update("Status", "Completed", t.file.path)` when clicked. Dataview's `t.file.path` is the vault-relative path string, which `update` accepts in place of a `TFile`. Because the task template above stores `Status` as an inline Dataview field, `update` rewrites every `Status::` instance in the note - it is replace-by-design. Dataview lowercases field keys, which is why the table reads the same field back as `t.status`.
-
-## Complete a task from a Dataview table (HTML buttons version)
-
-**Requires:** [Dataview](https://github.com/blacksmithgu/obsidian-dataview).
-
-The same table without the Buttons plugin: `dataviewjs` builds plain HTML `button` elements itself.
+Shows open `#tasks` notes with a "Done!" button on each row. Clicking it sets that note's `Status` to `Completed`, and the row drops off on the next refresh.
 
 ````md
 ```dataviewjs
-const {update} = this.app.plugins.plugins["metaedit"].api;
-const buttonMaker = (pn, pv, fpath) => {
-    const btn = this.container.createEl('button', {"text": "Done!"});
-    const file = this.app.vault.getAbstractFileByPath(fpath)
-    btn.addEventListener('click', async (evt) => {
-        evt.preventDefault();
-        await update(pn, pv, file);
-    });
-    return btn;
-}
+const { update } = app.plugins.plugins["metaedit"].api;
+const { createButton } = app.plugins.plugins["buttons"];
+
 dv.table(["Name", "Status", "Project", "Due Date", ""], dv.pages("#tasks")
-    .sort(t => t["due-date"], 'desc')
-    .where(t => t.status != "Completed")
-    .map(t => [t.file.link, t.status, t.project, t["due-date"], 
-    buttonMaker('Status', 'Completed', t.file.path)])
-    )
+	.sort((t) => t["due-date"], "desc")
+	.where((t) => t.status != "Completed")
+	.map((t) => [t.file.link, t.status, t.project, t["due-date"],
+		createButton({ app, el: this.container, args: { name: "Done!" }, clickOverride: { click: update, params: ["Status", "Completed", t.file.path] } })]));
 ```
 ````
 
-How it works: the same [`update`](/api/properties/) call carries the example, wired to a hand-built button's click handler. Here `buttonMaker` first resolves the path to a `TFile` with `app.vault.getAbstractFileByPath(fpath)` before calling `update`. That lookup is optional - `update` accepts either a `TFile` or a vault-relative path string, so passing `fpath` directly works too.
+[`update`](/api/properties/#update) does the write. Buttons calls `update("Status", "Completed", t.file.path)` on click; `t.file.path` is the vault path, which `update` accepts. `Status` is an inline field, so `update` rewrites every `Status::` in the note. Dataview lowercases field names, which is why the table reads it as `t.status`.
 
-## Build on these
+## Complete a task from a Dataview table (plain buttons)
 
-The cookbook grows each pattern into a full workflow:
+**Needs:** [Dataview](https://github.com/blacksmithgu/obsidian-dataview) with JavaScript queries on.
 
-- [Task dashboard](/cookbook/task-dashboard/) - the done-button table with grouping, priorities, and progress counts.
-- [Templater metadata prompts](/cookbook/templater-metadata-prompts/) - more `autoprop`-driven templates.
-- [Reading tracker](/cookbook/reading-tracker/) - status and rating workflows built on the same API calls.
+The same table without Buttons:
+
+````md
+```dataviewjs
+const { update } = app.plugins.plugins["metaedit"].api;
+
+const doneButton = (path) => {
+	const button = this.container.createEl("button", { text: "Done!" });
+	button.addEventListener("click", async (evt) => {
+		evt.preventDefault();
+		await update("Status", "Completed", path);
+	});
+	return button;
+};
+
+dv.table(["Name", "Status", "Project", "Due Date", ""], dv.pages("#tasks")
+	.sort((t) => t["due-date"], "desc")
+	.where((t) => t.status != "Completed")
+	.map((t) => [t.file.link, t.status, t.project, t["due-date"], doneButton(t.file.path)]));
+```
+````
+
+## Going further
+
+- [Task dashboard](/cookbook/task-dashboard/): the Done button table, plus task counts on project notes.
+- [Templater metadata prompts](/cookbook/templater-metadata-prompts/): more `autoprop` templates.
+- [Reading tracker](/cookbook/reading-tracker/): status and rating workflows.
