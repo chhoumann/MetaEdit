@@ -94,12 +94,11 @@ dv.table(["Name", "Status", "Project", "Due Date", ""], dv.pages("#tasks")
 
 ```md
 ---
+status: In Progress
 Total: 0
 Complete: 0
 Incomplete: 0
 ---
-
-# Website relaunch
 
 - [x] Choose a platform
 - [x] Migrate content

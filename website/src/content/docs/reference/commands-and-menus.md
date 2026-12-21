@@ -25,7 +25,7 @@ When the active file isn't a vault Markdown note, for example a PDF, a canvas, o
 
 MetaEdit adds these items to Obsidian's right-click menus, each with a pencil icon:
 
-![The file explorer right-click menu on Dune.md showing the "Edit Meta" item with a pencil icon, next to an open note with properties, inline fields, and a task list](../../../assets/media/edit-meta-file-menu.png)
+![The file explorer right-click menu on Dune with "Edit Meta" and its pencil icon between "Show in system explorer" and "Rename...", next to the open note with its properties, a #book-club tag, and the inline owner and due fields](../../../assets/media/edit-meta-file-menu.png)
 
 | Item | Where | Shown when |
 | --- | --- | --- |

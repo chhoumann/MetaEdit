@@ -7,7 +7,7 @@ sidebar:
 
 Bulk edit writes one YAML frontmatter property to many notes in one pass. You choose the notes with a right-click, enter the property and value, and pick what happens to notes that already have it.
 
-![Animated demo: right-clicking a folder in the file explorer, choosing the bulk edit menu item, entering a property name and value, and picking a conflict policy.](../../../assets/media/bulk-edit-flow.gif)
+![Right-clicking the Library folder, choosing "Bulk edit metadata in this folder (and subfolders)", entering format and Ebook, picking "Skip notes that already have it", and the notice "MetaEdit bulk "format": 2 added, 2 skipped across 4 notes."](../../../assets/media/bulk-edit-flow.gif)
 
 ## Start a bulk edit
 

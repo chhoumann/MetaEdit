@@ -5,25 +5,31 @@ sidebar:
   order: 2
 ---
 
-You need MetaEdit [installed](/getting-started/installation/) and a note. The examples use this book note, but any note works:
+You need MetaEdit [installed](/getting-started/installation/) and a note. The examples use this book note (`Library/Dune.md`), but any note works:
 
 ```md
 ---
-status: reading
+author: Frank Herbert
+status: Reading
 rating: 8
 started: 2026-06-14
+genres:
+  - Sci-fi
+  - Classics
 tags:
-  - sci-fi
+  - book
 ---
+Finally reading this with the #book-club crowd.
 
-Finally reading this. #book-club
+owner:: Sam
+Return the borrowed copy before the next meeting (due:: 2026-07-15).
 ```
 
 ## 1. Open the property picker
 
 With the note open, open the command palette (`⌘/Ctrl+P`) and run **MetaEdit: Run**.
 
-![The property picker over a book note: the "New YAML property" and "New Dataview field" rows, then property rows with delete and transform icons, and the tag hint in the footer](../../../assets/media/property-picker.png)
+![The property picker over the Dune note: the bold "New YAML property" and "New Dataview field" rows, the #book-club tag row, YAML rows from author to tags, and the inline owner and due rows, each property row with delete and transform icons, above the footer hint "#tag rename in this note · vault-wide: Tag pane"](../../../assets/media/property-picker.png)
 
 The picker lists two action rows, **New YAML property** and **New Dataview field**, then everything MetaEdit can edit in the note: body `#tags`, YAML properties, and inline `key:: value` fields. Type to filter, use the arrow keys, and press Enter to pick.
 
@@ -61,7 +67,7 @@ That's the core loop. Everything else in MetaEdit builds on the picker.
 - On Obsidian 1.16 and newer, right-click a property in the Properties view and choose **Edit Meta** to open its editor directly.
 - Right-click a folder or a multi-selection to [bulk edit](/guides/bulk-edit/) a property across many notes.
 
-![The file explorer right-click menu on a note showing the "Edit Meta" item with a pencil icon](../../../assets/media/edit-meta-file-menu.png)
+![The file explorer right-click menu on Dune with "Edit Meta" and its pencil icon between "Show in system explorer" and "Rename...", next to the open note with its properties, a #book-club tag, and the inline owner and due fields](../../../assets/media/edit-meta-file-menu.png)
 
 :::caution
 **MetaEdit: Run** does nothing when the active file isn't a Markdown note, for example when a PDF or canvas is focused. Click into a note and run it again.

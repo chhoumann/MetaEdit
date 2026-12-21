@@ -9,7 +9,7 @@ Bulk edit writes one YAML property to many notes, with a policy for notes that a
 
 New to bulk edit? The [bulk edit guide](/guides/bulk-edit/) covers the flow. In short: right-click a folder and choose "Bulk edit metadata in this folder (and subfolders)", or select notes and choose "Bulk edit metadata in selected notes".
 
-![Right-clicking a folder, choosing the bulk edit menu item, entering a property name and value, then picking a conflict policy](../../../assets/media/bulk-edit-flow.gif)
+![Right-clicking the Library folder, choosing "Bulk edit metadata in this folder (and subfolders)", entering format and Ebook, picking "Skip notes that already have it", and the notice "MetaEdit bulk "format": 2 added, 2 skipped across 4 notes."](../../../assets/media/bulk-edit-flow.gif)
 
 ## Pick a policy
 

@@ -43,12 +43,11 @@ With `Total`, `Complete`, and `Incomplete` set up as above, take this note:
 
 ```md
 ---
+status: In Progress
 Total: 0
 Complete: 0
 Incomplete: 0
 ---
-
-# Website relaunch
 
 - [x] Draft copy
 - [ ] Design hero
@@ -60,15 +59,16 @@ A few seconds later the frontmatter reads:
 
 ```yaml
 ---
+status: In Progress
 Total: 4
 Complete: 2
 Incomplete: 2
 ---
 ```
 
-There are four items, including the nested one. Two are `[x]`. The other two, the unchecked item and the `[/]`, are incomplete.
+There are four items, including the nested one. Two are `[x]`. The other two, the unchecked item and the `[/]`, are incomplete. Obsidian's default theme draws `[/]` with a checkmark, but MetaEdit still counts it as incomplete.
 
-![A Website relaunch note whose Total, Complete, and Incomplete properties show 4, 2, and 2 after Progress Properties updated them, above the checklist with its nested sub-task and the in-progress Migrate DNS item](../../../assets/media/progress-note-counts.png)
+![A Website relaunch note whose Total, Complete, and Incomplete properties show 4, 2, and 2 after Progress Properties updated them, above the checklist with its nested sub-task and the in-progress Migrate DNS item, which the default theme draws with a checkmark](../../../assets/media/progress-note-counts.png)
 
 ## How and when updates run
 
