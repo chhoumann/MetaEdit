@@ -3,7 +3,7 @@
 # are exempt because they are published from the same release pipeline we audit.
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
-  # TypeScript 7.1.2 (published 2026-12-17) for the @typescript/native typecheck;
+  # TypeScript 7.1.2 (published 2026-12-17) for typechecking;
   # remove these entries after 2026-12-24 UTC.
   - "@typescript/typescript-aix-ppc64@7.1.2"
   - "@typescript/typescript-android-arm64@7.1.2"
