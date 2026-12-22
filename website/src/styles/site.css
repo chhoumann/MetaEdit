@@ -1,0 +1,197 @@
+/*
+ * MetaEdit's own look, layered over the shared obsidian.guide theme. The theme
+ * folder is a synced copy, so everything specific to this site lives here.
+ * `html` in front of the theme's selectors makes these win in any load order.
+ */
+
+@font-face {
+	font-family: 'Familjen Grotesk Variable';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 400 700;
+	src: url('@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+html:root {
+	--me-display: 'Familjen Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
+
+	/* Leaf Green, hue 138: the MetaEdit ramp the obsidian.guide hub and the icon use. */
+	--og-brand-100: #c4e9b7;
+	--og-brand-200: #9ad885;
+	--og-brand-300: #73c455;
+	--og-brand-400: #57ad33;
+	--og-brand-500: #459422;
+	--og-brand-600: #377b17;
+	--og-brand-700: #2b6310;
+	--og-brand-800: #1f4c0a;
+	--og-brand-900: #143604;
+}
+
+html:root[data-theme='light'] {
+	--og-canvas: #fcfdfc;
+	--og-chrome: #fcfdfc;
+	--og-sidebar: #f8faf8;
+	--og-surface: #ffffff;
+	--og-raised: #ffffff;
+	--og-well: #f2f6f3;
+	--og-well-strong: #e4ebe6;
+
+	--og-ink: #131a16;
+	--og-ink-body: #2d3731;
+	--og-ink-2: #55615a;
+	--og-ink-3: #66726b;
+
+	--og-line: rgb(16 40 26 / 0.1);
+	--og-line-strong: rgb(16 40 26 / 0.18);
+
+	--og-accent: var(--og-brand-600);
+	--og-accent-strong: var(--og-brand-700);
+	--og-accent-soft: color-mix(in srgb, var(--og-brand-600) 8%, transparent);
+	--og-accent-line: color-mix(in srgb, var(--og-brand-600) 34%, transparent);
+	--og-on-accent: #ffffff;
+
+	--og-success: var(--og-brand-600);
+	--og-caution: #8a6100;
+	--og-danger: #c23a32;
+
+	--og-shadow-pop:
+		0 0 0 1px var(--og-line-strong), 0 14px 34px -12px rgb(16 40 26 / 0.24), 0 2px 6px rgb(16 40 26 / 0.07);
+	--og-backdrop: rgb(12 28 19 / 0.22);
+}
+
+html:root,
+html:root[data-theme='dark'] {
+	--og-canvas: #0f1316;
+	--og-chrome: #0f1316;
+	--og-sidebar: #11161a;
+	--og-surface: #161b1f;
+	--og-raised: #1c2226;
+	--og-well: #161c20;
+	--og-well-strong: #242c31;
+
+	--og-ink: #f2f6f4;
+	--og-ink-body: #cbd4d1;
+	--og-ink-2: #98a4a2;
+	--og-ink-3: #85918f;
+
+	--og-line: rgb(214 235 230 / 0.09);
+	--og-line-strong: rgb(214 235 230 / 0.17);
+
+	--og-accent: var(--og-brand-300);
+	--og-accent-strong: var(--og-brand-200);
+	--og-accent-soft: color-mix(in srgb, var(--og-brand-300) 11%, transparent);
+	--og-accent-line: color-mix(in srgb, var(--og-brand-300) 36%, transparent);
+	--og-on-accent: #0b0b0e;
+
+	--og-success: var(--og-brand-300);
+	--og-caution: #d9c25a;
+	--og-danger: #f08a7e;
+
+	--og-backdrop: rgb(5 8 9 / 0.66);
+}
+
+/* Titles and section headings use the landing page's typeface. */
+.og-title-row h1#_top,
+html .sl-markdown-content h2:not(:where(.not-content *)) {
+	font-family: var(--me-display);
+	font-weight: 640;
+	letter-spacing: -0.026em;
+}
+
+/* The bars are opaque, so page text never shows through them. */
+html .page > .header,
+html .og-toc-bar {
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+/* Screenshots come in light and dark pairs named *-light.* and *-dark.*. Astro
+ * keeps the file name in the built URL, so this shows the one that matches the
+ * current theme. */
+.sl-markdown-content p:has(> img) {
+	max-width: none;
+}
+.sl-markdown-content img {
+	border: 1px solid var(--og-line-strong);
+	border-radius: var(--og-radius);
+}
+/* Small captures stay at the size they have in Obsidian. */
+.sl-markdown-content img:is([src*='edit-meta-file-menu'], [src*='kanban-note']) {
+	max-width: min(100%, 23.5rem);
+}
+.sl-markdown-content
+	img:is(
+		[src*='note-counts'],
+		[src*='property-picker'],
+		[src*='settings-'],
+		[src*='autoprop-settings'],
+		[src*='edit-mode-some-multi'],
+		[src*='progress-properties-panel'],
+		[src*='kanban-helper-panel']
+	) {
+	max-width: min(100%, 32.75rem);
+}
+html:root[data-theme='light'] .sl-markdown-content img[src*='-dark.'],
+html:root[data-theme='dark'] .sl-markdown-content img[src*='-light.'] {
+	display: none;
+}
+
+/* Long code in a table wraps instead of pushing the other columns out of view. */
+html .sl-markdown-content .og-table td code {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+html .sl-markdown-content .og-table td {
+	min-width: 7rem;
+}
+
+/* A blockquote on this site is always a message MetaEdit shows, so it looks like
+ * the pop-up Obsidian shows it in. */
+html:root[data-theme='light'] {
+	--me-notice: #14301f;
+	--me-notice-line: transparent;
+}
+html:root[data-theme='dark'] {
+	--me-notice: #1d2b25;
+	--me-notice-line: rgb(214 235 230 / 0.17);
+}
+html .sl-markdown-content blockquote:not(:where(.not-content *)) {
+	width: fit-content;
+	max-width: min(100%, 38rem);
+	padding: 0.6875rem 1rem 0.75rem;
+	border: 1px solid var(--me-notice-line);
+	border-radius: 8px;
+	background-color: var(--me-notice);
+	color: #f1f8f2;
+	font-size: 0.9375rem;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+html .sl-markdown-content blockquote:not(:where(.not-content *)) > p:first-of-type::before {
+	content: none;
+}
+html .sl-markdown-content blockquote + blockquote:not(:where(.not-content *)) {
+	margin-top: 0.5rem;
+}
+
+/* The part of a message that depends on your vault. */
+html .sl-markdown-content blockquote code:not(:where(.not-content *)) {
+	padding: 0.0625rem 0.25rem;
+	border: 0;
+	border-radius: 3px;
+	background-color: color-mix(in srgb, var(--og-brand-300) 26%, transparent);
+	color: var(--og-brand-100);
+	font-family: inherit;
+	font-size: 1em;
+	font-weight: 550;
+	line-height: inherit;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+html .sl-markdown-content blockquote + p {
+	margin-top: 1rem;
+}
+html .sl-markdown-content blockquote ~ p + p {
+	margin-top: 0.625rem;
+}

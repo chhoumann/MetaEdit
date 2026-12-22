@@ -60,7 +60,7 @@ Invalid paths reject before anything is read or written:
 | An empty string segment in an array | `YAML path string segments cannot be empty.` |
 | A negative or fractional index in an array | `YAML path array index '{segment}' must be a non-negative integer.` |
 
-Writes also refuse `__proto__`, `constructor`, and `prototype` anywhere in the path with `Cannot write YAML path '{path}': '{segment}' is a reserved property name.` Reads aren't blocked. See [write safety](/concepts/write-safety/#reserved-property-names-are-refused).
+Writes also refuse `__proto__`, `constructor`, and `prototype` anywhere in the path with `Cannot write YAML path '{path}': '{segment}' is a reserved property name.` Reads aren't blocked. See [how writes work](/concepts/write-safety/#reserved-property-names-are-refused).
 
 ## `getYamlPath()`
 
@@ -132,7 +132,7 @@ Other failures match `updateYamlPath()`. With `createParents: false`, a missing 
 
 ## Concurrency
 
-`updateYamlPath()`, `addOrUpdateYamlPath()`, and `update()` on a nested path each make one write through MetaEdit's per-note queue, so they don't race other MetaEdit writes to the same note. `getYamlPath()` doesn't wait for that queue, so it can return the old value while a write is pending. See [write safety](/concepts/write-safety/).
+`updateYamlPath()`, `addOrUpdateYamlPath()`, and `update()` on a nested path each make one write through MetaEdit's per-note queue, so they don't race other MetaEdit writes to the same note. `getYamlPath()` doesn't wait for that queue, so it can return the old value while a write is pending. See [how writes work](/concepts/write-safety/).
 
 `update()` on a nested path also checks that the value is still what it read. If the note changed in between, it rejects with:
 
@@ -199,4 +199,4 @@ review:
 
 - [Property methods](/api/properties/): `update()` and `getPropertyValue()` also accept nested paths
 - [API overview](/api/overview/)
-- [What MetaEdit can edit](/concepts/what-metaedit-can-edit/#nested-yaml), for how nested frontmatter shows in the picker
+- [What shows up in the menu](/concepts/what-metaedit-can-edit/#nested-properties), for how nested frontmatter is listed

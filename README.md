@@ -1,85 +1,99 @@
-# MetaEdit for Obsidian
+<p align="center">
+  <a href="https://metaedit.obsidian.guide">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.svg">
+      <img alt="MetaEdit, a plugin for Obsidian: change any note's properties from one menu" src="docs/readme/hero-light.svg" width="100%">
+    </picture>
+  </a>
+</p>
 
-MetaEdit edits your notes' metadata from one menu: YAML properties, inline Dataview `key:: value` fields, and tags. It uses Obsidian's own property widgets, fills in values you type often, edits whole folders at once, and has an API and CLI commands for scripts.
+<p align="center">
+  <a href="https://obsidian.md/plugins?id=metaedit"><b>Install in Obsidian</b></a> &nbsp;&nbsp;
+  <a href="https://metaedit.obsidian.guide/getting-started/quick-start/"><b>Read the guide</b></a> &nbsp;&nbsp;
+  <a href="https://metaedit.obsidian.guide/cookbook/reading-tracker/"><b>Recipes</b></a> &nbsp;&nbsp;
+  <a href="https://metaedit.obsidian.guide/api/overview/"><b>API</b></a> &nbsp;&nbsp;
+  <a href="https://github.com/chhoumann/MetaEdit/releases"><b>Releases</b></a>
+</p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="website/src/assets/media/fluid-property-create-dark.gif">
-  <img alt="Creating a property with MetaEdit's New property modal: typing rati suggests rating, and picking it switches the type from Text to Number." src="website/src/assets/media/fluid-property-create-light.gif">
-</picture>
-
-**Documentation: [metaedit.obsidian.guide](https://metaedit.obsidian.guide)**
-
-## Features
-
-- **Edit any property from one picker.** Run "MetaEdit: Run" or right-click a note and choose "Edit Meta". YAML properties open in Obsidian's widgets, and you can change a property's type from the same modal.
-- **Create typed properties.** The key autocompletes from your vault, and the value widget follows the key's type.
-- **Inline Dataview fields.** Read, edit, add, and delete `key:: value`, `[key:: value]`, and `(key:: value)` fields, including inside Admonition blocks.
-- **Move properties** between YAML and inline fields in one write.
-- **Tags.** Rename one body `#tag` in place, or edit frontmatter `tags` as a list.
-- **Auto Properties.** Pick values for a property from a list you define, as one value or several.
-- **Bulk edit.** Set a property on every note in a folder or selection, and choose whether existing values are skipped, merged into a list, or overwritten.
-- **Progress Properties.** Keep total, completed, and incomplete task counts up to date.
-- **Kanban board helper.** When a card changes lane, write the lane name into the linked note.
-- **Hide properties** you don't want in the picker.
-- **API and CLI** for Templater, Dataview, other plugins, and the Obsidian CLI.
-
-## Installation
-
-MetaEdit is in Obsidian's community plugin browser. Open **Settings** -> **Community plugins** -> **Browse**, search for **MetaEdit**, then install and enable it.
-
-To install manually, download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/chhoumann/MetaEdit/releases/latest) into `.obsidian/plugins/metaedit/` in your vault, then enable MetaEdit.
-
-MetaEdit 1.12 needs Obsidian 1.13.4 or newer and works on desktop and mobile. Older Obsidian versions get the newest MetaEdit release they support.
+Your notes carry details: a status, a due date, a rating, a tag. Some sit in the properties at the top, and some are in the middle of a sentence.
+MetaEdit puts all of them in one menu, so changing one takes a couple of key presses.
 
 ## Quick start
 
-1. Open a note and run **MetaEdit: Run** from the command palette.
-2. Pick a property to edit it, or pick **New YAML property** to add one.
+1. In Obsidian, open **Settings** -> **Community plugins** -> **Browse**, search for **MetaEdit**, then install and enable it.
+2. Open a note, press `Ctrl/⌘+P`, and choose **MetaEdit: Run**.
+3. Pick a property to change it, or **New YAML property** to add one.
 
-See the [quick start](https://metaedit.obsidian.guide/getting-started/quick-start/) for a two-minute walkthrough.
+You need Obsidian 1.13.4 or newer, on desktop or mobile. [Try it in your browser first](https://metaedit.obsidian.guide) if you like.
 
-## API
+## What it does
+
+### Gives every property the right editor
+
+Dates open a date picker, lists open as chips, and numbers stay numbers. New properties take the type your vault already uses for that name.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="website/src/assets/media/fluid-property-create-dark.gif">
+  <img alt="Adding a rating: typing rati suggests rating, the type switches from Text to Number, and 8 is typed as the value" src="website/src/assets/media/fluid-property-create-light.gif" width="680">
+</picture>
+
+### Remembers your values
+
+Write down the statuses you use once, and [pick from the list](https://metaedit.obsidian.guide/guides/auto-properties/) from then on.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="website/src/assets/media/autoprop-single-choices-dark.png">
+  <img alt="The status window with the choices To Read, Reading, Finished, and Abandoned" src="website/src/assets/media/autoprop-single-choices-light.png" width="620">
+</picture>
+
+### Updates whole folders
+
+Right-click a folder, name a property, and give it a value. You decide what happens to [notes that already have one](https://metaedit.obsidian.guide/guides/bulk-edit/).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="website/src/assets/media/bulk-edit-flow-dark.gif">
+  <img alt="A table of seven books, five without a format. Right-clicking the Library folder, choosing Bulk edit, and entering format and Ebook fills in the five empty cells" src="website/src/assets/media/bulk-edit-flow-light.gif" width="100%">
+</picture>
+
+### Keeps some properties current by itself
+
+Move a card on a Kanban board, and [the note it links to](https://metaedit.obsidian.guide/guides/kanban-helper/) changes its status. Check off a task, and [the note's task counts](https://metaedit.obsidian.guide/guides/progress-properties/) follow.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="website/src/assets/media/kanban-drag-dark.png">
+  <img alt="A Kanban board with the lanes Reading and Finished. The card Dune is being dragged into Finished" src="website/src/assets/media/kanban-drag-light.png" width="620">
+</picture>
+
+It also [renames tags](https://metaedit.obsidian.guide/guides/edit-tags/), edits inline `key:: value` fields without needing Dataview, and [moves details](https://metaedit.obsidian.guide/guides/delete-and-transform/) between the top of a note and its text.
+
+## Scripts and templates
+
+Templater, Dataview, and other plugins can use MetaEdit's API:
 
 ```js
-const api = app.plugins.plugins["metaedit"].api;
+const { autoprop, update, addOrUpdateProperty } = app.plugins.plugins["metaedit"].api;
 
-await api.update("status", "done", "Projects/Website.md");
-await api.addOrUpdateProperty("rating", 8, file);
-await api.addOrUpdateYamlPath("book.progress.page", 217, file);
-const status = await api.autoprop("status"); // opens the Auto Property prompt
+const status = await autoprop("status"); // shows your list and returns the pick
+await update("status", "Finished", "Books/Dune.md");
+await addOrUpdateProperty("rating", 8, "Books/Dune.md");
 ```
 
-| Method | What it does |
-| --- | --- |
-| `getPropertyValue(name, file)` | Read one property |
-| `getPropertiesInFile(file)` | List every property MetaEdit can read in a note |
-| `getFilesWithProperty(name)` | Find notes whose frontmatter has a key |
-| `update(name, value, file)` | Change an existing property |
-| `createYamlProperty(name, value, file)` | Add a frontmatter property without overwriting |
-| `addOrUpdateProperty(name, value, file)` | Update a property, or add it to frontmatter |
-| `appendDataviewField(name, value, file, options?)` | Add another inline field |
-| `getYamlPath(path, file)` | Read a nested frontmatter value |
-| `updateYamlPath(path, value, file)` | Change an existing nested value |
-| `addOrUpdateYamlPath(path, value, file, options?)` | Set a nested value, creating parents |
-| `autoprop(name)` | Ask the user for an Auto Property value |
-| `getAutoProperties()` / `setAutoProperties(list)` | Read or replace Auto Properties |
-| `onMetadataChange(callback)` | Subscribe to metadata changes |
-
-`file` is a `TFile` or a vault path. The [API reference](https://metaedit.obsidian.guide/api/overview/) covers every parameter, return value, and error.
-
-## CLI
+From a terminal, use the [Obsidian CLI](https://obsidian.md/help/cli):
 
 ```sh
 obsidian metaedit:read path="Books/Dune.md"
-obsidian metaedit:read path="Books/Dune.md" name=status
-obsidian metaedit:set path="Books/Dune.md" name=status value="In progress"
+obsidian metaedit:set path="Books/Dune.md" name=status value="Finished"
 ```
 
-See [commands and menus](https://metaedit.obsidian.guide/reference/commands-and-menus/#obsidian-cli).
+The [API reference](https://metaedit.obsidian.guide/api/overview/) covers all 14 methods, including nested YAML and change events.
+
+## Install by hand
+
+Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/chhoumann/MetaEdit/releases/latest) into `.obsidian/plugins/metaedit/` in your vault, then enable MetaEdit under **Community plugins**.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and test the plugin, and [`website/`](website/) has the docs.
 
 ## License
 

@@ -1,0 +1,21 @@
+---
+/** A real Obsidian screenshot, as a light and dark pair. Only the one matching the theme loads. */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+	name: string;
+	alt: string;
+	sizes: string;
+	class?: string;
+}
+
+const { name, alt, sizes, class: className } = Astro.props;
+const media = import.meta.glob<{ default: ImageMetadata }>('../assets/media/*.png');
+const load = async (theme: string) => (await media[`../assets/media/${name}-${theme}.png`]!()).default;
+const [light, dark] = await Promise.all([load('light'), load('dark')]);
+const widths = [...new Set([480, 800, 1240, 1600, 2560].map((w) => Math.min(w, light.width)))];
+---
+
+<Image src={light} alt={alt} {widths} {sizes} class:list={['shot', 'only-light', className]} loading="lazy" />
+<Image src={dark} alt={alt} {widths} {sizes} class:list={['shot', 'only-dark', className]} loading="lazy" />

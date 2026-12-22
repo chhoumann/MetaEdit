@@ -1,102 +1,46 @@
 ---
-title: "Progress Properties: automatic task counts"
-description: Keep task counts in your notes' properties up to date with MetaEdit's Progress Properties, with setup, counting rules, timing, and troubleshooting.
-sidebar:
-  label: "Progress Properties"
+title: Progress Properties
+description: Let MetaEdit count the tasks in a note and keep the totals in its properties.
 ---
 
-Progress Properties keep a note's task counts current. You tell MetaEdit which property holds which count, and a few seconds after you change a note, its counts match its checklist.
+Check off a task, and a few seconds later the note's own properties say 2 of 4 done.
+That's useful on its own, and more so when you list your projects in a table and can see how far along each one is.
 
-It works with YAML properties and inline fields, on desktop and mobile.
+![A project note whose properties Total, Complete, and Incomplete say 4, 2, and 2, above its checklist](../../../assets/media/progress-note-counts-light.png)
+![A project note whose properties Total, Complete, and Incomplete say 4, 2, and 2, above its checklist](../../../assets/media/progress-note-counts-dark.png)
 
 ## Set it up
 
-1. Open Settings and go to MetaEdit.
-2. Turn on "Progress properties". It starts working right away.
-3. Click "Tracked task counts".
-4. Click **+** ("Add property") and enter a property name. Then choose its count in the row's dropdown: "Total tasks", "Completed tasks", or "Incomplete tasks". New rows start as "Total tasks".
-5. Remove a row with its **x**. Changes save as you make them.
+First, tell MetaEdit which properties hold the counts:
 
-![The "Tracked task counts" settings page listing Total, Complete, and Incomplete, set to Total tasks, Completed tasks, and Incomplete tasks, with a + button to add another](../../../assets/media/progress-properties-panel-light.png)
-![The "Tracked task counts" settings page listing Total, Complete, and Incomplete, set to Total tasks, Completed tasks, and Incomplete tasks, with a + button to add another](../../../assets/media/progress-properties-panel-dark.png)
+1. Open **Settings**, go to **MetaEdit**, and turn on **Progress Properties**.
+2. Select **Tracked task counts**, then **+**, and type a property name. Any name works.
+3. Choose what it counts: all tasks, completed tasks, or incomplete tasks.
 
-Use any names you like: `Total`, `done`, `tasks-left`. Names match exactly, including case, so `Total` won't update a note's `total`.
+![The Tracked task counts page, with Total, Complete, and Incomplete each set to a kind of count](../../../assets/media/progress-properties-panel-light.png)
+![The Tracked task counts page, with Total, Complete, and Incomplete each set to a kind of count](../../../assets/media/progress-properties-panel-dark.png)
 
-:::caution[Add the property to each note]
-MetaEdit only updates properties that already exist. Add the property to a note first, for example `Total: 0` in frontmatter or `Total:: 0` in the body. Notes without it are skipped.
-:::
+Then add those properties to the notes you want counted, with `0` as the value. MetaEdit only fills in properties that are already there, so the rest of your notes stay as they are.
 
-## Counting rules
+To add one to a whole folder, use [bulk edit](/guides/bulk-edit/).
 
-| Count | What it counts |
-| --- | --- |
-| "Total tasks" | Every checklist item, whatever its marker, including nested ones |
-| "Completed tasks" | Items marked `[x]` or `[X]` |
-| "Incomplete tasks" | Total minus completed |
+## What counts as done
 
-Custom markers like `[/]`, `[-]`, `[>]`, and `[?]` count as incomplete.
+Tasks marked `[x]` are complete. Everything else is incomplete, including markers some themes use, like `[/]` and `[-]`. Obsidian may draw a check mark for those, but MetaEdit counts them as unfinished.
 
-YAML properties get numbers, like `Total: 4`. Inline fields get the number as text, like `Total:: 4`. Only counts that changed are written, and all of a note's counts are written together.
+Subtasks count like any other task.
 
-## Example
+## When it updates
 
-With `Total`, `Complete`, and `Incomplete` set up as above, take this note:
+About five seconds after you change the note. Opening a note doesn't trigger it, so notes you haven't touched since you turned this on keep their old numbers until you edit them.
 
-```md
----
-status: In Progress
-Total: 0
-Complete: 0
-Incomplete: 0
----
+Excalidraw drawings are skipped.
 
-- [x] Draft copy
-- [ ] Design hero
-	- [x] Pick imagery
-- [/] Migrate DNS
-```
+## If the numbers don't change
 
-A few seconds later the frontmatter reads:
+1. Does the note have the property? MetaEdit won't add it.
+2. Is the name exactly the same, including upper and lower case?
+3. Does the note have properties at the top? It needs at least one, even if your counts are inline fields.
+4. Is there a list in the note at all?
 
-```yaml
----
-status: In Progress
-Total: 4
-Complete: 2
-Incomplete: 2
----
-```
-
-There are four items, including the nested one. Two are `[x]`. The other two, the unchecked item and the `[/]`, are incomplete. Obsidian's default theme draws `[/]` with a checkmark, but MetaEdit still counts it as incomplete.
-
-![A Website relaunch note whose Total, Complete, and Incomplete properties show 4, 2, and 2 after Progress Properties updated them, above the checklist with its nested sub-task and the in-progress Migrate DNS item, which the default theme draws with a checkmark](../../../assets/media/progress-note-counts-light.png)
-![A Website relaunch note whose Total, Complete, and Incomplete properties show 4, 2, and 2 after Progress Properties updated them, above the checklist with its nested sub-task and the in-progress Migrate DNS item, which the default theme draws with a checkmark](../../../assets/media/progress-note-counts-dark.png)
-
-## How and when updates run
-
-Progress Properties and the [Kanban board helper](/guides/kanban-helper/) share one background queue:
-
-- A note is queued when Obsidian reports that it changed. Opening a note does nothing.
-- The note must be a Markdown note in the vault, and it must have YAML frontmatter, even if the counts are inline fields.
-- Notes with a frontmatter key containing "excalidraw" are skipped, so MetaEdit doesn't fight Excalidraw's auto-save.
-- If the note's content is the same as last time, it isn't queued.
-- The queue runs 5 seconds after a note joins it. More saves to a queued note don't push that back. A change to a different note restarts the 5 seconds.
-- Neither feature creates properties.
-- If one note fails, it's logged and the rest of the queue still runs.
-- Turning a feature off, or disabling MetaEdit, stops pending updates.
-
-## Troubleshooting
-
-If counts never update, check these in order:
-
-1. The note doesn't have the property yet. Add it.
-2. The name doesn't match exactly. `total` and `Total` are different.
-3. The note has no YAML frontmatter. Even inline counts need a frontmatter block.
-4. Not enough time has passed. Wait about 5 seconds after your change.
-5. "Progress properties" is off, or "Tracked task counts" is empty.
-
-A note with no list items at all is left alone. A note with a bulleted list but no checkboxes gets counts of 0.
-
-If an update fails, you see a notice starting with `MetaEdit: (ERROR)`. See the [notices reference](/reference/notices/#progress-properties-and-kanban-board-helper).
-
-For a worked project setup, see the [task dashboard recipe](/cookbook/task-dashboard/).
+There's a full example in the [task dashboard recipe](/cookbook/task-dashboard/).

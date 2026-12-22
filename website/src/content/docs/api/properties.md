@@ -96,7 +96,7 @@ Four methods write. They differ in what they do when the property exists or is m
 | `addOrUpdateProperty` | Changes it, wherever it is | Adds it to frontmatter |
 | `appendDataviewField` | Adds another inline field | Adds the first inline field |
 
-Frontmatter writes refuse `__proto__`, `constructor`, and `prototype` with `"{key}" is a reserved property name and cannot be written to frontmatter.` See [write safety](/concepts/write-safety/#reserved-property-names-are-refused).
+Frontmatter writes refuse `__proto__`, `constructor`, and `prototype` with `"{key}" is a reserved property name and cannot be written to frontmatter.` See [how writes work](/concepts/write-safety/#reserved-property-names-are-refused).
 
 ### `update()`
 
@@ -143,7 +143,7 @@ Adds a top-level frontmatter property, creating the frontmatter block if needed.
 The value is shaped before writing:
 
 - `tags` or `tag` is turned into a list of tags without `#`.
-- [Edit mode](/reference/settings/#edit-mode) applies. Under "List", or "List for chosen properties" with the key listed, a single value is stored as a one-item list, unless an active Auto Property with that name is set to "Single".
+- [Edit mode](/reference/settings/#edit-an-inline-field-one-value-at-a-time) applies. Under "List", or "List for chosen properties" with the key listed, a single value is stored as a one-item list, unless an active Auto Property with that name is set to "Single".
 
 ```js
 // Templater: mark a new note as not reviewed yet

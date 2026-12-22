@@ -1,109 +1,65 @@
 ---
 title: Build a reading tracker
-description: Set up typed book-note properties, two Auto Properties for status and genres, and a Dataview bookshelf that stays current.
+description: Set up a folder of book notes with statuses and genres you pick from a list, and a bookshelf that sorts itself.
 sidebar:
-  label: "Reading tracker"
+  label: Reading tracker
 ---
 
-Track your reading with a few typed properties, two [Auto Properties](/guides/auto-properties/) for the values you set most, and a Dataview table that turns a folder into a bookshelf. Once it's set up, logging a book takes a few keystrokes.
+Each book gets a note. The note says who wrote it, where you are in it, and what you thought. A bookshelf page lists them all, sorted by status and rating.
 
-## What you need
+Setting it up takes about ten minutes. After that, logging a book takes a few key presses.
 
-- MetaEdit on Obsidian 1.13.4 or newer.
-- [Dataview](https://github.com/blacksmithgu/obsidian-dataview) for the bookshelf at the end. Everything else works without it.
-- A folder for book notes. This recipe uses `Library/`.
+You need a folder for the notes (this recipe uses `Library`) and, for the bookshelf at the end, the [Dataview](https://obsidian.md/plugins?id=dataview) plugin.
 
-## Step 1: decide the properties
+## 1. Decide what to keep track of
 
-| Property | Type | Example | Edited with |
-| --- | --- | --- | --- |
-| `author` | Text | `Frank Herbert` | Text widget |
-| `status` | Text | `Reading` | `status` Auto Property (Single) |
-| `started` | Date | `2026-06-14` | Date picker |
-| `genres` | List | `Sci-fi, Classics` | `genres` Auto Property (Multi) |
-| `rating` | Number | `8` | Number widget |
-| `tags` | List | `book` | Tags widget |
+| Property | Type | For example |
+| --- | --- | --- |
+| `author` | Text | Frank Herbert |
+| `status` | Text, picked from a list | Reading |
+| `started` | Date | 2026-06-14 |
+| `genres` | List, picked from a list | Sci-fi, Classics |
+| `rating` | Number | 8 |
 
-Obsidian stores property types for the whole vault. Once `rating` is a Number anywhere, MetaEdit's create modal uses Number for every new `rating`. See [create properties](/guides/create-properties/#the-type-follows-the-key).
+Leave out what you won't fill in. You can always add more later.
 
-## Step 2: add two Auto Properties
+## 2. Write your lists
 
-1. Open Settings, then MetaEdit.
-2. Turn on "Auto properties".
-3. Click "Preset values".
-4. Click "Add auto property". Name it `status`, keep it "Single", set the description to `Where this book is in your reading.`, and use "Add value" to add `To Read`, `Reading`, `Finished`, and `Abandoned`.
-5. Click "Add auto property" again. Name it `genres`, choose "Multi", and add your genres.
+You'll set `status` and `genres` on every book, so let MetaEdit offer you the choices.
 
-![The "Preset values" settings page with two Auto Property cards: status (Single) with the description "Where this book is in your reading." and the values To Read, Reading, Finished, and Abandoned, and genres (Multi) with five values](../../../assets/media/autoprop-settings-light.png)
-![The "Preset values" settings page with two Auto Property cards: status (Single) with the description "Where this book is in your reading." and the values To Read, Reading, Finished, and Abandoned, and genres (Multi) with five values](../../../assets/media/autoprop-settings-dark.png)
+1. Open **Settings**, go to **MetaEdit**, and turn on **Auto Properties**.
+2. Select **Preset values**, then **Add auto property**.
+3. Name it `status`, keep it on **Single**, and add `To Read`, `Reading`, `Finished`, and `Abandoned`.
+4. Add another called `genres`, choose **Multi**, and add the genres you read.
 
-:::tip[Paste the whole list]
-Paste a list of genres, one per line or separated by commas, into one value box. MetaEdit splits it into separate values and skips duplicates.
-:::
+![Two Auto Properties in the settings: status, with four values, and genres, with five](../../../assets/media/autoprop-settings-light.png)
+![Two Auto Properties in the settings: status, with four values, and genres, with five](../../../assets/media/autoprop-settings-dark.png)
 
-:::caution[Names match exactly]
-An Auto Property named `Status` never opens for a property named `status`. Use the same case everywhere.
-:::
+## 3. Add your first book
 
-## Step 3: create a book note
+Create a note in `Library` and name it after a book. Then open MetaEdit's menu and choose **New YAML property**:
 
-1. Create `Library/Dune.md` and open it.
-2. Run "MetaEdit: Run".
-3. Pick "New YAML property".
-4. Type `rating`, press Tab, type `8`, and press `⌘/Ctrl+↵`. If your vault knows `rating` as a Number, the widget is already Number. If not, click the "Change to Number" hint first.
+1. Type `rating`, press Tab, and type `8`. If MetaEdit offers **Change to Number**, accept it. Press `Ctrl/⌘+Enter`.
+2. Do the same for `author` and `started`. Accept the offer to make `started` a date.
+3. For `status`, type the name and press Tab, then `Ctrl/⌘+Enter`. Your list comes up, and you pick from it. `genres` works the same way.
 
-![Creating a property in the "New property" modal: typing rati suggests rating, picking it switches the type pill from Text to Number, and the value 8 goes into the number field](../../../assets/media/fluid-property-create-light.gif)
-![Creating a property in the "New property" modal: typing rati suggests rating, picking it switches the type pill from Text to Number, and the value 8 goes into the number field](../../../assets/media/fluid-property-create-dark.gif)
+![Adding a rating: typing rati suggests rating, the type switches to Number, and 8 is typed as the value](../../../assets/media/fluid-property-create-light.gif)
+![Adding a rating: typing rati suggests rating, the type switches to Number, and 8 is typed as the value](../../../assets/media/fluid-property-create-dark.gif)
 
-5. Do the same for `author` (Text) and `started` (Date).
-6. For `status`, type the key and press Tab. The modal shows `"status" uses an Auto Property – press ⌘/Ctrl+↵ to choose its value.` Press `⌘/Ctrl+↵` and pick from your four values. Do the same for `genres`.
+You only choose the types once. From now on, your vault knows that `rating` is a number.
 
-The frontmatter ends up like this:
+## 4. Keep it up to date
 
-```yaml
----
-rating: 8
-author: Frank Herbert
-started: 2026-06-14
-status: Reading
-genres:
-  - Sci-fi
-  - Classics
-tags:
-  - book
----
-```
+Finished a book? Open the menu, pick `status`, and choose `Finished`.
 
-## Step 4: set the start date
+![The status window with the choices To Read, Reading, Finished, and Abandoned](../../../assets/media/autoprop-single-choices-light.png)
+![The status window with the choices To Read, Reading, Finished, and Abandoned](../../../assets/media/autoprop-single-choices-dark.png)
 
-When you start a book:
+You can do this from anywhere. Right-click the book in the file explorer, or a link to it in another note, and choose **Edit Meta**.
 
-1. Run "MetaEdit: Run" in its note.
-2. Pick `started`.
-3. Choose the date in "Edit started" and click **Save**.
+## 5. Put up the shelf
 
-![The "Edit started" modal with the Date type pill and Obsidian's date field showing 06/14/2026, with Save and Cancel buttons](../../../assets/media/native-date-widget-light.png)
-![The "Edit started" modal with the Date type pill and Obsidian's date field showing 06/14/2026, with Save and Cancel buttons](../../../assets/media/native-date-widget-dark.png)
-
-The value is saved as a date, not as quoted text.
-
-## Step 5: update status and genres
-
-Run "MetaEdit: Run" and pick `status`. The prompt lists your values and filters as you type.
-
-Type a value that isn't in the list, like `On Hold`, and two rows appear: `Use "On Hold"` uses it once, and `Save "On Hold" as a choice` adds it to the list.
-
-![The Single Auto Property prompt for status, with its description "Where this book is in your reading.", the typed value "On Hold", and the rows Use "On Hold" and Save "On Hold" as a choice](../../../assets/media/autoprop-single-select-light.png)
-![The Single Auto Property prompt for status, with its description "Where this book is in your reading.", the typed value "On Hold", and the rows Use "On Hold" and Save "On Hold" as a choice](../../../assets/media/autoprop-single-select-dark.png)
-
-`genres` lets you pick several. Current genres start checked, new ones have a "new" badge, and Enter adds what you typed. Check "Also add new values to this property's choice list" to keep new genres, then click **Confirm**.
-
-![The Multi Auto Property prompt for genres: Sci-fi and Classics checked as current values, Fantasy, Mystery, and Non-fiction unchecked, a newly typed Space opera checked with a "new" badge, the "Also add new values to this property's choice list" checkbox, and a Confirm button](../../../assets/media/autoprop-multi-select-light.png)
-![The Multi Auto Property prompt for genres: Sci-fi and Classics checked as current values, Fantasy, Mystery, and Non-fiction unchecked, a newly typed Space opera checked with a "new" badge, the "Also add new values to this property's choice list" checkbox, and a Confirm button](../../../assets/media/autoprop-multi-select-dark.png)
-
-## Step 6: the bookshelf
-
-Put this in `Bookshelf.md`:
+Create a note called `Bookshelf` and paste this in:
 
 ````md
 ```dataview
@@ -113,7 +69,7 @@ SORT status ASC, rating DESC
 ```
 ````
 
-Or group by status:
+Every book in the folder is listed, and changes show up as you make them. To group the books by status instead:
 
 ````md
 ```dataview
@@ -123,10 +79,8 @@ GROUP BY status
 ```
 ````
 
-`rating` is a real number and `started` a real date, so sorting works as expected: 10 sorts after 9.
+## Take it further
 
-## Going further
-
-- Ask for `status` and `genres` when you create a note: [Templater metadata prompts](/cookbook/templater-metadata-prompts/).
-- Add `type: book` to every note in `Library/` at once: [bulk cleanups](/cookbook/bulk-cleanups/#recipe-1-stamp-a-type-on-a-folder).
-- More on lists: [lists and multi-values](/guides/lists-and-multi-values/).
+- Have new book notes [ask for the status and genres](/cookbook/templater-metadata-prompts/) as you create them.
+- Already have a folder of books? [Fill in what's missing](/cookbook/bulk-cleanups/#fill-in-a-missing-property) in one go.
+- Prefer a board? [Drag books between lanes](/cookbook/kanban-status-sync/) and let MetaEdit set the status.

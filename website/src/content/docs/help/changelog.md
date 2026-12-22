@@ -1,27 +1,11 @@
 ---
 title: Changelog
-description: MetaEdit version history, with each release's date, minimum Obsidian version, and user-facing changes.
+description: What changed in each version of MetaEdit, newest first, and which version of Obsidian it needs.
 ---
 
-Every MetaEdit release, newest first. Commit-level notes are on the [GitHub releases page](https://github.com/chhoumann/MetaEdit/releases).
+The current version is **1.12.2**, released on December 19, 2026. Obsidian tells you when there's an update under **Settings** -> **Community plugins**.
 
-| Version | Date | Minimum Obsidian |
-| ------- | ---- | ---------------- |
-| [1.12.2](#1122-2026-12-19) | 2026-12-19 | 1.13.4 |
-| [1.12.1](#1121-2026-12-17) | 2026-12-17 | 1.13.4 |
-| [1.12.0](#1120-2026-12-16) | 2026-12-16 | 1.13.4 |
-| [1.11.1](#1111-2026-12-15) | 2026-12-15 | 1.13.4 |
-| [1.11.0](#1110-2026-10-24) | 2026-10-24 | 1.13.4 |
-| [1.10.3](#1103-2026-07-13) | 2026-07-13 | 1.12.7 |
-| [1.10.2](#1102-2026-07-11) | 2026-07-11 | 1.12.7 |
-| [1.10.1](#1101-2026-07-04) | 2026-07-04 | 1.12.7 |
-| [1.10.0](#1100-2026-07-04) | 2026-07-04 | 1.12.7 |
-| [1.9.0](#190-2026-07-01) | 2026-07-01 | 1.12.7 |
-| [1.8.4](#184-2026-01-22) | 2026-01-22 | 1.4.1 |
-| [1.8.3](#183-2026-01-22) | 2026-01-22 | 1.4.1 |
-| [1.8.2](#182-2023-07-30) | 2023-07-30 | 1.4.1 |
-| [1.8.1](#181-2023-07-30) | 2023-07-30 | 1.4.1 |
-| [1.8.0](#180-2023-03-02) | 2023-03-02 | 0.12.0 |
+For the full list of commits, see [releases on GitHub](https://github.com/chhoumann/MetaEdit/releases).
 
 ## 1.12.2 (2026-12-19)
 
@@ -53,10 +37,10 @@ Maintenance release with no change in behavior. The property right-click menu is
 
 Requires **Obsidian 1.13.4 or newer** (up from 1.12.7).
 
-- **New settings tab** built on Obsidian's settings components, in three groups: Editing, Menu, and Automation. Lists open as their own pages, and Obsidian's settings search finds MetaEdit's settings. Several labels were renamed; see [what's new](/getting-started/whats-new/#a-new-settings-tab-1110).
+- **New settings tab** built on Obsidian's settings components, in three groups: Editing, Menu, and Automation. Lists open as their own pages, and Obsidian's settings search finds MetaEdit's settings. Your settings carry over. Some have new names: "UI Elements" is now "Right-click menu", "Edit Meta menu" is "Hide properties", and the Edit mode choices "All Single", "All Multi", and "Some Multi" are "One value", "List", and "List for chosen properties".
 - **Link suggestions in Edit aliases.** Typing `[[` suggests notes, and the alias is saved as a link.
 - The edit and create prompts keep keyboard focus in the field on Obsidian 1.13 and newer.
-- Turning on Progress properties and the Kanban board helper together no longer shows an error notice. Warnings are labeled `(WARNING)`.
+- Turning on Progress Properties and the Kanban board helper together no longer shows an error notice. Warnings are labeled `(WARNING)`.
 
 ## 1.10.3 (2026-07-13)
 
@@ -72,7 +56,7 @@ The edit and create rows keep 4px of space inside Obsidian's focus ring, so the 
 
 ## 1.10.0 (2026-07-04)
 
-- **Change a property's type from the edit modal.** Click the type pill or press `⌘/Ctrl+Y`. The value carries across where the new type can hold it, and saving also sets the vault-wide property type. See [change a property's type](/guides/edit-properties/#change-a-propertys-type).
+- **Change a property's type from the edit modal.** Click the type pill or press `⌘/Ctrl+Y`. The value carries across where the new type can hold it, and saving also sets the vault-wide property type. See [change a property's type](/guides/edit-properties/#change-the-type).
 - Switching away from a List or Tags widget no longer drops its chips.
 - The singular `tag` key opens Obsidian's tags widget when you edit it.
 
@@ -134,9 +118,9 @@ MetaEdit accepts every Dataview inline field format, including `[key::value]`, a
 - **1.7.x (2021 to 2022):** Obsidian API updates, a fix for a conflict with Excalidraw's auto-save, and error notices on failed updates.
 - **1.6.x (2021):** the first run of releases that built MetaEdit's core features.
 
-## How older Obsidian versions are served
+## If your Obsidian is older
 
-The repository's `versions.json` maps each MetaEdit version to the oldest Obsidian version it supports. Obsidian's plugin updater reads that map and installs the newest release your app can run:
+Obsidian installs the newest MetaEdit that works with it:
 
 | Your Obsidian version | MetaEdit you get |
 | --- | --- |
@@ -144,4 +128,4 @@ The repository's `versions.json` maps each MetaEdit version to the oldest Obsidi
 | 1.12.7 to 1.13.3 | 1.10.3 |
 | 1.4.1 to 1.12.6 | 1.8.4 |
 
-Nothing breaks when a release raises the minimum. You stay on the last compatible release until you update Obsidian.
+You keep that version until you update Obsidian, and then MetaEdit updates too.

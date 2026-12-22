@@ -83,5 +83,5 @@ The callback runs for metadata changes across the whole vault. Return early for 
 ## Related pages
 
 - [Property methods](/api/properties/)
-- [Write safety](/concepts/write-safety/)
+- [How writes work](/concepts/write-safety/)
 - [API examples](/api/examples/)

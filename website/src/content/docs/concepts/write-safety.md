@@ -1,73 +1,73 @@
 ---
-title: How MetaEdit writes to your notes
-description: The rules behind every MetaEdit write, including single atomic writes, in-place text edits, a per-note queue, stale-edit checks, reserved keys, and type preservation.
+title: How MetaEdit writes to notes
+description: What a script or plugin can rely on when MetaEdit changes a note, covering atomic writes, queuing, stale edits, reserved keys, types, and console messages.
 sidebar:
-  label: "Write safety"
+  label: How writes work
 ---
 
-MetaEdit writes straight into your notes, so it follows strict rules about how. None of this is configurable. It applies to every edit, whether it comes from the picker, bulk edit, the automators, the CLI, or the [API](/api/overview/).
+This page is for people calling MetaEdit from scripts and plugins. The rules apply to every edit, whether it comes from the menu, bulk edit, the automations, the CLI, or the [API](/api/overview/), and none of them can be configured.
 
 ## Each edit is one write
 
 An edit changes the note in a single call to Obsidian's `vault.process`. MetaEdit reads the note inside that call, computes the change from what it just read, and returns the new content. Either the whole edit lands or none of it does.
 
-This covers multi-part edits too. A transform that moves a value from an inline field into frontmatter, or a Progress Properties update that changes three counts, is still one write. If any part fails, the note is left exactly as it was.
+That includes edits with several parts, like moving a field into frontmatter or updating three task counts. Because the change is computed inside the write, text typed a moment earlier, or a change another plugin just made, is kept.
 
-Because the change is computed from the content read inside the write, text you typed a moment earlier, or a change another plugin just made, is kept.
+## Writes to a note are queued
 
-## YAML is written the way Obsidian writes it
+MetaEdit applies its writes to a note one after another, in order. A failed write doesn't block the ones behind it.
 
-Frontmatter changes follow the same steps as Obsidian's own `processFrontMatter`: parse the YAML, apply the change, and serialize it with Obsidian's YAML writer. The frontmatter ends up formatted the way the Properties view would format it. If an edit removes the last key, the frontmatter block is removed.
+## Frontmatter is written the way Obsidian writes it
 
-## Inline fields and tags are edited in place
+MetaEdit parses the YAML, applies the change, and serializes it with Obsidian's own YAML writer, the same steps as `processFrontMatter`. Removing the last key removes the frontmatter block.
 
-Inline fields and body tags live in your text, so MetaEdit replaces only the span being changed. Everything else stays byte for byte:
+## Text is edited in place
 
-- the field's key and its `[...]` or `(...)` wrapper
-- the sentence around a bracketed field
-- indentation, list markers, and quote markers
-- line endings, including CRLF and mixed endings
+For inline fields and body tags, only the characters being changed are replaced. The key, the brackets, the sentence around them, list and quote markers, and line endings (including CRLF) stay byte for byte.
 
-Editing an inline field rewrites the value of every field with that name. Deleting an inline field removes only the occurrence you picked. Editing a body tag rewrites that one occurrence.
-
-## One write at a time per note
-
-MetaEdit queues its writes per note. An edit you confirm in the picker, a bulk edit, and an automator run that all target the same note apply one after another, in order. A failed write doesn't block the ones behind it.
+Changing an inline field changes every field with that name in the note. Deleting one removes only the occurrence that was picked.
 
 ## Stale edits are refused
 
-Some edits check, inside the write, that the note still holds what you saw when you opened the picker. If something else changed it, MetaEdit refuses and tells you, instead of guessing:
+Some edits check, inside the write, that the note still holds what the user saw:
 
-| Edit | Refusal |
-| --- | --- |
-| Native widget edit | `MetaEdit could not update '{key}': current value changed before update.` |
-| Nested row edit | `Cannot write YAML path '{path}': current value changed before update.` |
-| Body tag edit | `MetaEdit could not update '{tag}': could not locate the tag '{tag}' to edit - the note may have changed since it was opened. Reopen and try again.` |
-| Delete or transform of an inline field | `The inline field changed. Reopen Edit Meta and try again.` |
-| Delete or transform of a YAML property | `The YAML property changed. Reopen Edit Meta and try again.` |
+- a property edited with one of Obsidian's fields
+- a nested value
+- a body tag
+- a delete or a transform
 
-In each case the fix is to reopen the picker and redo the edit. Batched automator writes skip a stale tag instead of forcing it, and log the skip.
+If it doesn't, the edit is refused with a message. [Troubleshooting](/help/troubleshooting/) has the wording of each.
 
-Other edits write your value over whatever is there when the write runs: inline field value edits, Auto Property writes, top-level YAML writes from the API, and the YAML path API methods. These still keep surrounding text intact, as described above. The full list of messages is in the [notices reference](/reference/notices/).
+Other edits write over whatever is there when they run: inline field values, Auto Property picks, and the API's top-level and YAML path methods. In batched automation, a stale tag is skipped and logged.
 
 ## Reserved property names are refused
 
-`__proto__`, `constructor`, and `prototype` can't be written as frontmatter keys, from any entry point, including every segment of a nested path. These names collide with JavaScript object internals, so writing them could appear to succeed while changing nothing. Refusing them means a reported success always matches what's in the note.
+`__proto__`, `constructor`, and `prototype` can't be written as frontmatter keys, or as any part of a nested path. They collide with JavaScript object internals, so a write could look successful and change nothing.
 
-The write rejects with `"{key}" is a reserved property name and cannot be written to frontmatter.` Some entry points refuse earlier with their own wording; all of them are listed in the [notices reference](/reference/notices/#reserved-property-names). Matching is exact, so `" __proto__ "` with spaces is an ordinary key. Reading these keys is never blocked.
+API calls reject with:
+
+```text
+"{key}" is a reserved property name and cannot be written to frontmatter.
+```
+
+Matching is exact, so `Constructor` is an ordinary key. Reading these keys is never blocked.
 
 ## Types are kept
 
-MetaEdit doesn't convert your data as a side effect:
+- Changing one element of a YAML list leaves the others alone. Numbers stay numbers, `null` stays `null`, and values with commas or `[[wikilinks]]` are never split.
+- Obsidian's fields write typed values: numbers, booleans, lists.
+- Only text a person types becomes a string.
 
-- Editing one element of a YAML list leaves every other element's type, order, and spelling alone. Numbers stay numbers, `null` stays `null`, and values with commas or `[[wikilinks]]` are never split.
-- Native widget edits write typed values: a Number as a number, a Checkbox as a boolean, a List as a list.
-- Only text you type becomes a string.
+There's one exception. `tags` and `tag` are always written as a clean YAML list without `#`, and removing the last tag removes the key.
 
-One deliberate exception: the frontmatter `tags` property is always written as a clean YAML list with `#` prefixes removed, and removing the last tag removes the key.
+## Console messages
 
-:::caution[Bulk edits and undo]
-Bulk edits follow every rule on this page, but they touch many files and can't be undone with Ctrl+Z. The bulk flow asks you to pick a conflict policy, and overwriting needs a separate confirmation. See [bulk edit](/guides/bulk-edit/).
-:::
+These go to the developer console and never pop up. Messages marked `(LOG)` only show at the Verbose level.
 
-Related: [what MetaEdit can edit](/concepts/what-metaedit-can-edit/) and [edit properties](/guides/edit-properties/).
+- `MetaEdit: (LOG) MetaEdit: no active markdown file.`<br>"MetaEdit: Run" ran without a note in front.
+- `MetaEdit bulk: failed to update {n} note(s) for "{key}":`<br>Follows a bulk edit that reported failures. Each path and error is listed after it.
+- `MetaEdit: (LOG) {link} is not updatable for the KanbanHelper.`<br>A card's link didn't lead to a note, so it was skipped.
+- `MetaEdit: (LOG) KanbanHelper could not update '{link}': {reason}`<br>One card failed. The rest of the board was still processed.
+- `MetaEdit: (LOG) MetaEdit skipped tag '{key}': '{value}' is not a valid tag.`<br>A batch update skipped an invalid tag.
+- `MetaEdit: (LOG) MetaEdit skipped tag '{key}': its position no longer matches the note.`<br>A batch update skipped a tag that had moved.
+- `MetaEdit metadata change callback failed.`<br>An [`onMetadataChange`](/api/events/) callback threw.

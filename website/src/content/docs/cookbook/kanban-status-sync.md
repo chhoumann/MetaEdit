@@ -1,93 +1,53 @@
 ---
-title: Kanban-driven project status
-description: Sync a Kanban board to a status property on every project note with MetaEdit's Kanban board helper, then query it with Dataview.
+title: A project board that updates your notes
+description: Drag a card on a Kanban board, and the project note it links to changes its status. Then list your projects by status.
 sidebar:
-  label: "Kanban status sync"
+  label: Project board
 ---
 
-Drag a card to a new lane and, a few seconds later, MetaEdit writes the lane name into the linked note's `status`. A Dataview query then groups your projects by status, and it stays in sync without you opening a note.
+By the end of this recipe you'll have a board with your projects on it. Drag one from "Backlog" to "In Progress" and its note says so too, along with any table built from your notes.
 
-## What you need
+![A Kanban board with the lanes Reading and Finished. The card Dune is being dragged into Finished](../../../assets/media/kanban-drag-light.png)
+![A Kanban board with the lanes Reading and Finished. The card Dune is being dragged into Finished](../../../assets/media/kanban-drag-dark.png)
 
-- MetaEdit on Obsidian 1.13.4 or newer.
-- The community [Kanban plugin](https://github.com/mgmeyers/obsidian-kanban). MetaEdit finds boards by the `kanban-plugin` frontmatter key it writes.
-- The community [Dataview plugin](https://github.com/blacksmithgu/obsidian-dataview) for the query at the end. Optional.
+This one tracks books, but projects work the same way.
 
-## Step 1: create the board
+You need the [Kanban](https://obsidian.md/plugins?id=obsidian-kanban) plugin. For the table at the end, you also need [Dataview](https://obsidian.md/plugins?id=dataview).
 
-Create a Kanban board named `Projects` with three lanes: `Backlog`, `In Progress`, and `Done`. Each card links to a project note. The board file is plain Markdown:
+## 1. Make the board
 
-```md
----
-kanban-plugin: board
----
+Create a board called `Projects` with the lanes `Backlog`, `In Progress`, and `Done`. Add a card for each project, and make the card a link to the project's note: `[[Website relaunch]]`.
 
-## Backlog
+The lane names end up in your notes, so name them what you want to read there.
 
-- [ ] [[Website relaunch]]
-- [ ] [[Podcast pilot]]
+## 2. Give each project a status
 
-## In Progress
+MetaEdit only updates a property that's already in the note. If your projects share a folder, you can add it to all of them at once:
 
-- [ ] [[Newsletter revamp]]
+1. Right-click the folder and choose **Bulk edit metadata in this folder (and subfolders)**.
+2. Enter `status`, then `Backlog`.
+3. If you're asked, choose **Skip notes that already have it**.
 
-## Done
+## 3. Connect the board
 
-- [ ] [[Docs migration]]
-```
+1. Open **Settings**, go to **MetaEdit**, and turn on **Kanban board helper**.
+2. Select **Boards**, then **+**, and pick `Projects`.
+3. Type `status` in the box next to it.
 
-The lane headings become property values, so name them what you want to see in your notes.
+![The Boards page in the settings, with a board, its lanes, and the property status](../../../assets/media/kanban-helper-panel-light.png)
+![The Boards page in the settings, with a board, its lanes, and the property status](../../../assets/media/kanban-helper-panel-dark.png)
 
-## Step 2: give each project note a status
+Your lanes should be listed under the board's name.
 
-The helper only updates a property that's already there. Each linked note needs `status`, in frontmatter:
+## 4. Try it
 
-```yaml
----
-status: Backlog
----
-```
+Drag "Website relaunch" to "In Progress" and wait about five seconds. Open the note, and its status is `In Progress`.
 
-or as an inline field:
+If nothing happened, see [if a note doesn't change](/guides/kanban-helper/#if-a-note-doesnt-change).
 
-```md
-status:: Backlog
-```
+## 5. List your projects
 
-:::tip[Add it to every note at once]
-Right-click your `Projects` folder, choose "Bulk edit metadata in this folder (and subfolders)", and add `status` with the value `Backlog` using "Skip notes that already have it". See [bulk cleanups](/cookbook/bulk-cleanups/). Bulk edit writes frontmatter, not inline fields.
-:::
-
-Names match exactly, including case. A board set to `status` won't update `Status`.
-
-## Step 3: add the board to MetaEdit
-
-1. Open Settings, then MetaEdit.
-2. Turn on "Kanban board helper".
-3. Click "Boards".
-4. Click **+** ("Add board") and pick `Projects`.
-5. Type `status` in the "Property in linked notes" field.
-
-The board's row shows `Lanes: Backlog, In Progress, Done` under its name.
-
-![The "Boards" settings page with the Editorial calendar board, "Lanes: Ideas, Drafting, Published" under its name, and status in its property field](../../../assets/media/kanban-helper-panel-light.png)
-![The "Boards" settings page with the Editorial calendar board, "Lanes: Ideas, Drafting, Published" under its name, and status in its property field](../../../assets/media/kanban-helper-panel-dark.png)
-
-The screenshot shows a different board. Yours lists `Projects` with the lanes from step 1.
-
-## Step 4: drag a card
-
-Drag `Website relaunch` from `Backlog` to `In Progress`. About 5 seconds later the note reads:
-
-```yaml
----
-status: In Progress
----
-```
-
-Only notes whose value differs from their lane are written, so saving the board without moving cards changes nothing. See the [Kanban board helper guide](/guides/kanban-helper/) for how cards and lanes are matched.
-
-## Step 5: query it
+Put this in any note to see your projects grouped by status:
 
 ````md
 ```dataview
@@ -98,15 +58,4 @@ GROUP BY status
 ```
 ````
 
-Drag a card, wait a few seconds, and the table regroups. Since the values are the lane names, `WHERE status = "In Progress"` works for dashboards too.
-
-## If something's off
-
-| What you see | Cause and fix |
-| --- | --- |
-| `MetaEdit: (WARNING) 'status' not found in "Website relaunch" (Kanban board 'Projects').` | The note has no `status`. Add it (step 2). |
-| Nothing happens after a drag | Wait about 5 seconds. |
-| One card never syncs | Only the first link on a top-level card line counts. Cards above the first heading are skipped, and so are links that could mean several notes. |
-| The board stopped syncing after a rename | Boards are matched by file name. Remove the row ("Board not found.") and add the board again. |
-| "Add board" shows a notice | "MetaEdit found no other Kanban boards in this vault." means every board is already added. Check the board has a `kanban-plugin` key. |
-| The property exists but doesn't update | Check the spelling and case in "Property in linked notes". |
+`FROM "Projects"` is the folder your project notes are in. Move a card, and the table regroups by itself.

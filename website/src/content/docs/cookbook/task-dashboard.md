@@ -1,11 +1,13 @@
 ---
-title: One-click task dashboard with Dataview and Buttons
+title: A task dashboard with Done buttons
 description: Build a Dataview table of open tasks with a Done button that completes them through MetaEdit's API, and keep task counts on project notes.
 sidebar:
   label: "Task dashboard"
 ---
 
-Build a note that lists every open task in your vault and completes one with a click, using MetaEdit's `update()`. Then add [Progress Properties](/guides/progress-properties/) to project notes so their task counts keep themselves current.
+One note lists every open task in your vault. Each has a button, and pressing it marks the task as done, wherever it lives. Your project notes also get running counts of how many tasks are left.
+
+This recipe has some code in it, but you can paste it as is.
 
 ## What you need
 
@@ -79,13 +81,13 @@ dv.table(["Name", "Status", "Project", "Due Date", ""], dv.pages("#tasks")
 
 - It changes every `Status` field in the note in place and leaves the rest of the note alone. A status is one value, so that's what you want.
 - It never creates anything, so a note without `Status` isn't touched.
-- Fast double clicks are safe, because MetaEdit queues writes to the same note. See [write safety](/concepts/write-safety/).
+- Fast double clicks are safe, because MetaEdit queues writes to the same note. See [how writes work](/concepts/write-safety/).
 
 `appendDataviewField()` would be wrong here. It adds another `Status::` line, so Dataview would read `Status` as two values. Use it when you want to collect several values, like log entries. Both are in the [property methods](/api/properties/).
 
 ## Step 4: task counts on project notes
 
-1. In MetaEdit's settings, turn on "Progress properties".
+1. In MetaEdit's settings, turn on "Progress Properties".
 2. Open "Tracked task counts". Add `Total`, `Complete`, and `Incomplete`, and set them to "Total tasks", "Completed tasks", and "Incomplete tasks".
 
 ![The "Tracked task counts" settings page listing Total, Complete, and Incomplete, set to Total tasks, Completed tasks, and Incomplete tasks, with a + button to add another](../../../assets/media/progress-properties-panel-light.png)

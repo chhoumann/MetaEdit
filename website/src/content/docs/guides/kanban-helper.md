@@ -1,80 +1,44 @@
 ---
-title: "Kanban board helper: sync lanes to note properties"
-description: Write a Kanban card's lane name into the linked note's property whenever you move the card, with MetaEdit's Kanban board helper.
-sidebar:
-  label: "Kanban board helper"
+title: Kanban board helper
+description: When you move a card on a Kanban board, let MetaEdit update the note it links to.
 ---
 
-Move a card to another lane on a Kanban board and the linked note's property changes to match. Drag `[[Dune review]]` from "Drafting" to "Published", and about 5 seconds later the note's `status` reads `Published`.
+Drag a card from "Reading" to "Finished", and the book's own note changes its status to match. You don't open it, and you don't type anything.
 
-For a full setup, see the [Kanban status sync recipe](/cookbook/kanban-status-sync/).
+![A Kanban board with the lanes Reading and Finished. The card Dune is being dragged into Finished](../../../assets/media/kanban-drag-light.png)
+![A Kanban board with the lanes Reading and Finished. The card Dune is being dragged into Finished](../../../assets/media/kanban-drag-dark.png)
 
-:::caution[Before you start]
-- **Install the community Kanban plugin.** MetaEdit finds boards by the `kanban-plugin` frontmatter key that plugin writes.
-- **Add the property to every linked note.** The helper only updates a property that's already there. It never creates one. See [create properties](/guides/create-properties/).
-:::
+A few seconds later, the note says so too:
+
+![The note Dune, where status now says Finished](../../../assets/media/kanban-note-light.png)
+![The note Dune, where status now says Finished](../../../assets/media/kanban-note-dark.png)
+
+This works with boards from the community [Kanban](https://obsidian.md/plugins?id=obsidian-kanban) plugin.
 
 ## Set it up
 
-1. Open Settings and go to MetaEdit.
-2. Turn on "Kanban board helper". It starts working right away.
-3. Click "Boards".
-4. Click **+** ("Add board") and pick a board. The list shows every note with a `kanban-plugin` frontmatter key that you haven't added yet.
-5. In the board's row, type the property to update in the "Property in linked notes" field, for example `status`. The "Lanes:" line under the board name shows its current lanes.
+1. Make sure each card is a link to a note, and that each of those notes already has the property you want to update, such as `status`. MetaEdit won't add it. To give it to all of them at once, use [bulk edit](/guides/bulk-edit/).
+2. Open **Settings**, go to **MetaEdit**, and turn on **Kanban board helper**.
+3. Select **Boards**, then **+**, and pick your board.
+4. In the box next to the board, type the name of the property.
 
-![The "Boards" settings page with the Editorial calendar board, "Lanes: Ideas, Drafting, Published" under its name, and status in its property field](../../../assets/media/kanban-helper-panel-light.png)
-![The "Boards" settings page with the Editorial calendar board, "Lanes: Ideas, Drafting, Published" under its name, and status in its property field](../../../assets/media/kanban-helper-panel-dark.png)
+![The Boards page in the settings, with the board Editorial calendar, its lanes, and the property status](../../../assets/media/kanban-helper-panel-light.png)
+![The Boards page in the settings, with the board Editorial calendar, its lanes, and the property status](../../../assets/media/kanban-helper-panel-dark.png)
 
-If there are no boards left to add, you see "MetaEdit found no other Kanban boards in this vault."
+Now move a card and give it about five seconds. The property gets the name of the lane, so name your lanes the way you want them to read in your notes.
 
-Changes save as you make them.
+The property can be at the top of the note or an inline field in the text. MetaEdit updates whichever one it finds.
 
-## Which note and which value
+## Which note gets updated
 
-A Kanban card is a top-level task line that starts with a link:
+The first link on the card decides. In `[[Dune review]] @[[2026-07-15]]`, that's "Dune review", and the date is ignored.
 
-```md
----
-kanban-plugin: board
----
+If two notes share a name and the link could mean either one, MetaEdit skips the card.
 
-## Ideas
+## If a note doesn't change
 
-- [ ] [[Post about tags]]
+- **You see a message that the property wasn't found.** Add the property to that note and move the card again.
+- **You renamed the board.** MetaEdit looks for boards by file name. In the settings the board now says "Board not found." Remove it and add it again.
+- **The name has different capitals.** `Status` and `status` are different properties.
 
-## Drafting
-
-- [ ] [[Dune review]] @[[2026-07-15]]
-
-## Published
-```
-
-- **Only the first link counts.** In `- [ ] [[Dune review]] @[[2026-07-15]]`, only `[[Dune review]]` is the card's note. Later links on the line, such as Kanban date links, and indented sub-items are ignored.
-- **The lane is the nearest heading above the card.** Moving the card under `## Published` writes `Published`.
-- **Cards above the first heading are skipped.** They have no lane.
-- **Unclear links are skipped.** If a link like `[[Dune review]]` could mean several notes with that name and Obsidian can't resolve it, the helper skips that card instead of guessing.
-- **Only real changes are written.** Saving the board without moving a card writes nothing.
-
-The property can be YAML frontmatter or an inline field; the helper updates whichever the note has. See [write safety](/concepts/write-safety/).
-
-## When it runs
-
-The helper shares a background queue with [Progress Properties](/guides/progress-properties/#how-and-when-updates-run). It runs about 5 seconds after the board changes. The board must be a Markdown note with frontmatter, which Kanban boards always have.
-
-## If the property is missing
-
-When a card's note doesn't have the property, MetaEdit shows a warning:
-
-```text
-MetaEdit: (WARNING) 'status' not found in "Dune review" (Kanban board 'Editorial calendar').
-```
-
-Nothing is broken. Add the property to the note and move the card again. See the [notices reference](/reference/notices/#progress-properties-and-kanban-board-helper).
-
-## Things to know
-
-- **Renaming a board file breaks its row.** Boards are matched by file name, and the stored name doesn't follow a rename. The row shows "Board not found." Remove it and add the board again.
-- **One bad card doesn't stop the board.** A link that can't be resolved, or a note with malformed YAML, is logged to the developer console, and the other cards still sync.
-- **Property names match exactly**, including case.
-
-See the [settings reference](/reference/settings/#boards) for every option.
+For a complete setup, follow the [project board recipe](/cookbook/kanban-status-sync/).

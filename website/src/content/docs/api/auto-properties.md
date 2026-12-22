@@ -26,10 +26,10 @@ Finds the Auto Property named `propertyName`, matching exactly and case-sensitiv
 | `null` | Auto Properties are off, no Auto Property has that name, or the user cancelled |
 
 :::caution[The settings toggle applies]
-A configured Auto Property still returns `null` while "Auto properties" is off in MetaEdit's settings. If a template stops prompting, check the toggle first.
+A configured Auto Property still returns `null` while "Auto Properties" is off in MetaEdit's settings. If a template stops prompting, check the toggle first.
 :::
 
-An Auto Property with no type set follows [Edit mode](/reference/settings/#edit-mode): under "List", or "List for chosen properties" with the name listed, it's multi-select.
+An Auto Property with no type set follows [Edit mode](/reference/settings/#edit-an-inline-field-one-value-at-a-time): under "List", or "List for chosen properties" with the name listed, it's multi-select.
 
 In the prompt, the user can type a value that isn't in the list and use it once, or save it as a new choice.
 

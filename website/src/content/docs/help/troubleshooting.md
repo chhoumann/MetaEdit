@@ -1,116 +1,291 @@
 ---
-title: Troubleshooting
-description: Fixes for common MetaEdit problems, like a missing menu item, a command that does nothing, automators that never run, refused transforms, and bulk edit failures.
+title: Troubleshooting and notices
+description: Fixes for the most common problems, and every message MetaEdit can show, with why you saw it and what to do.
+sidebar:
+  label: Troubleshooting & notices
 ---
 
-Find your problem below. The exact text of every notice is in the [notices reference](/reference/notices/). If nothing here fits, [file an issue](#file-a-good-issue).
+If MetaEdit showed you a message, press `Ctrl/⌘+F` and search for a few words of it, or find it in the page menu. The highlighted parts are examples: where a message here says `status`, yours has the name of your own property.
 
-## "MetaEdit: Run" does nothing
+If there was no message, start with the problems just below.
 
-**Cause:** the active file isn't a vault Markdown note. A PDF, canvas, or image is focused, or nothing is open. The command doesn't show a notice in this case.
+Whatever happened, your note is safe. When MetaEdit can't finish an edit, it leaves the note as it was.
 
-**Fix:** click into a Markdown note and run it again. To edit a note without opening it, right-click it in the file explorer and choose "Edit Meta".
+## Something isn't working
 
-## "Edit Meta" is missing from the right-click menu
+### "MetaEdit: Run" does nothing
 
-**Cause:** one of these:
+You probably have a PDF, an image, a canvas, or an empty tab in front. MetaEdit needs a note. Click into one and run the command again, or right-click a note in the file explorer and choose **Edit Meta**.
 
-- "Right-click menu" is off. It controls every MetaEdit right-click item.
-- The file isn't a Markdown note in your vault.
-- You right-clicked somewhere MetaEdit doesn't add to. It adds to the file explorer, internal links in notes, Calendar plugin days, and, on Obsidian 1.16 and newer, properties in the Properties view.
+### "Edit Meta" isn't in the right-click menu
 
-**Fix:** turn on "Right-click menu" in the "Menu" group of MetaEdit's settings. It applies right away. See the [settings reference](/reference/settings/#right-click-menu).
+Open MetaEdit's settings and turn on [Right-click menu](/reference/settings/#open-metaedit-with-a-right-click). The item also only shows up for notes, so you won't see it on an image or a PDF.
 
-## A property is missing from the picker
+### A property isn't in the menu
 
-**Cause:**
+First check whether you've hidden it, under **Hide properties** in the [settings](/reference/settings/#tidy-up-a-crowded-menu). If you haven't, it may be inside a code block or be a group of other properties. [What shows up in the menu](/concepts/what-metaedit-can-edit/) goes through the reasons.
 
-- "Hide properties" is on and the property is in "Hidden properties". Names match exactly, including case.
-- "Hide file tags" is on, which hides body `#tag` rows. A frontmatter `tags` property still shows.
-- The value is an object or a list of objects. Those never get a row; their nested values do.
-- The field is inside an ordinary code block, which MetaEdit treats as an example.
+### Task counts or Kanban updates never happen
 
-**Fix:** open "Hidden properties" in the "Menu" group of MetaEdit's settings and remove the name, or turn "Hide properties" off.
+Go down this list. The first two are the usual ones.
 
-![The Menu settings group with Right-click menu and Hide properties turned on, the Hide file tags toggle, and the Hidden properties row showing 1](../../../assets/media/edit-meta-menu-panel-light.png)
-![The Menu settings group with Right-click menu and Hide properties turned on, the Hide file tags toggle, and the Hidden properties row showing 1](../../../assets/media/edit-meta-menu-panel-dark.png)
+1. **The note doesn't have the property.** MetaEdit only updates properties that are there. Add it with any value.
+2. **The name doesn't match.** `Total` and `total` are different.
+3. **The feature is off.** Look under **Automation** in the settings.
+4. **It hasn't been five seconds.** MetaEdit waits a moment after you change a note.
+5. **The note has no properties at the top.** It needs at least one, even if you keep the count in an inline field.
 
-See [what MetaEdit can edit](/concepts/what-metaedit-can-edit/).
+### The Kanban helper updates the wrong note
 
-## Progress Properties or the Kanban helper never run
+It follows the first link on the card. If two notes have the same name, link to the right one with its folder, like `[[Projects/Website]]`. If you renamed the board, remove it from the settings and add it again.
 
-Check these:
+### A number or date was saved as text
 
-1. **The setting is on.** "Progress properties" and "Kanban board helper" are off by default, in the "Automation" group.
-2. **The note has YAML frontmatter.** Notes without it are skipped, even if the counts are inline fields.
-3. **The property exists in the note.** Neither feature creates properties. Add `Total: 0`, or your property, first.
-4. **It isn't an Excalidraw note.** Notes with a frontmatter key containing "excalidraw" are skipped.
-5. **You waited about 5 seconds.** The queue runs 5 seconds after a note changes.
-6. **The content changed.** Saving the same content again does nothing.
+This happens when you move an inline field to the top of a note, because text is all an inline field can hold. Open the property and [change its type](/guides/edit-properties/#change-the-type).
 
-See [Progress Properties](/guides/progress-properties/#how-and-when-updates-run) and the [Kanban board helper](/guides/kanban-helper/).
+### Some notes failed in a bulk edit
 
-## The Kanban helper updates the wrong note, or nothing
+The rest were updated. The usual cause is a note whose properties block is broken. To see which notes failed:
 
-- **Only the card's first link counts.** A card is a top-level line like `- [ ] [[Note]] ...`. Later links on the line and indented items are ignored.
-- **A card above the first heading has no lane** and is skipped.
-- **Ambiguous links are skipped.** If several notes share the linked name and Obsidian can't resolve it, the card is skipped.
-- **A renamed board loses its settings row.** Boards are matched by file name. The row shows "Board not found."; remove it and add the board again.
-- **The linked note needs the property.** Otherwise you see `MetaEdit: (WARNING) '{property}' not found in "{note}" (Kanban board '{board}').`
+1. Open the developer console with `Ctrl+Shift+I`, or `⌘+Option+I` on a Mac.
+2. Look for a line that starts with "MetaEdit bulk: failed to update". The notes are listed under it.
+3. Fix those notes and run the same bulk edit again. Notes that are already right won't be changed twice.
 
-See the [Kanban board helper guide](/guides/kanban-helper/).
+### "Hide properties" turned itself on
 
-## "current value changed before update."
+Early versions hid the properties on your list even when the setting was off. When you updated, MetaEdit turned the setting on once so your menu would look the same. Turn it off if you like. It stays off.
 
-The full notice is `MetaEdit could not update '{key}': current value changed before update.`
+## Editing a property
 
-**Cause:** the note changed while the editor was open, from sync, another plugin, or your own typing. MetaEdit won't overwrite a change it didn't see.
+### The value changed while you were editing
 
-**Fix:** reopen the picker, which reads the current value, and edit again. See [write safety](/concepts/write-safety/#stale-edits-are-refused).
+> MetaEdit could not update '`status`': current value changed before update.
 
-## A transform was refused
+**Why you saw it.** Something else changed the property after you opened the window: sync, another plugin, or you, in the note itself. MetaEdit won't write over a value you haven't seen.
 
-The notice is `MetaEdit could not transform '{key}': {reason}`. The note is unchanged; MetaEdit never leaves half a transform behind.
+**What to do.** Open the menu again. You'll see the new value, and you can change it from there.
 
-**Fix:** the reason says what's in the way. Usually the destination already has a property with that name, or the value has line breaks and can't be an inline field. The [notices reference](/reference/notices/#delete-and-transform) lists every reason and what to do.
+### Nothing was entered
 
-## Numbers or checkboxes saved as text
+> MetaEdit did not receive a value from Obsidian's native editor for '`status`'. Nothing was written.
 
-**Cause:** one of these:
+**Why you saw it.** You selected Save, but the field hadn't passed your value along yet.
 
-- The editor fell back to a plain text field, with a note like "Obsidian native property widgets are not available." Values saved this way are text.
-- The counts came from Progress Properties before 1.12.1, which wrote YAML counts as text. Newer versions write numbers on the next update.
-- The property was moved from an inline field to YAML. Inline values are text, so they stay text.
+**What to do.** The window is still open. Click into the field, enter the value again, and save.
 
-**Fix:** edit the property again with its widget, or set its type in the Properties view. See [edit properties](/guides/edit-properties/#change-a-propertys-type).
+### The field couldn't be shown
 
-## Bulk edit reported failures
+> MetaEdit could not render Obsidian's native editor for '`status`': `the reason`
 
-**Cause:** some notes couldn't be written, most often because of malformed frontmatter. The other notes were still processed, and the summary ends with "(see console for failed notes)".
+**Why you saw it.** Obsidian's own field for this property failed to load. Another plugin that changes how properties look can cause this.
 
-**Fix:** open the [developer console](#open-the-developer-console). Look for `MetaEdit bulk: failed to update {n} note(s) for "{key}":` with each path and error. Fix those notes and run the same bulk edit again. Notes that already have the value are reported as unchanged or skipped, not rewritten.
+**What to do.** Close the window and try again. If it keeps happening, turn off other property plugins one at a time to find the cause.
 
-## "Hide properties" turned itself on after an update
+### The field returned something unexpected
 
-**Cause:** a one-time settings migration. Old versions hid the listed properties even with the toggle off. Newer versions respect the toggle, so on upgrade MetaEdit turns it on once for anyone who had a list, keeping the picker the same.
+> MetaEdit could not update '`status`': Obsidian's native `date` editor returned an unsupported value shape; expected `a date`.
 
-**Fix:** turn it off if you don't want it. It won't turn itself back on. See the [settings reference](/reference/settings/#hide-properties).
+**Why you saw it.** The value doesn't fit the type, such as a list where a date should be.
 
-## Open the developer console
+**What to do.** Enter the value again. If one type always does this, please [report it](#report-a-problem).
 
-- **Windows and Linux:** press `Ctrl+Shift+I` and open the Console tab.
-- **macOS:** press `Cmd+Option+I` and open the Console tab.
-- **Android:** connect with USB debugging and open `chrome://inspect` in desktop Chrome.
-- **iOS:** there's no console.
+### The value was saved, but not the type
 
-MetaEdit's `(LOG)` messages only show when the console's level filter includes Verbose.
+> MetaEdit updated '`status`', but could not change its property type in this Obsidian version.
 
-## File a good issue
+**Why you saw it.** You switched the property to another type. Your value is saved, but Obsidian didn't accept the new type for the rest of your vault.
 
-Open an issue on [GitHub](https://github.com/chhoumann/MetaEdit/issues) with:
+**What to do.** Set the type in the note itself: select the icon next to the property and choose **Property type**.
 
-- Your Obsidian version (Settings, "About") and platform.
-- Your MetaEdit version (Settings, "Community plugins").
-- Steps to reproduce, including how you started MetaEdit ("MetaEdit: Run", "Edit Meta", a bulk item, the API, or the CLI) and the relevant note content.
-- The exact text of any notice, and anything in the developer console.
-- The relevant settings: "Edit mode", "Auto properties", "Hide properties", and the automation toggles.
+### The note already has this property
+
+> Frontmatter in file '`Dune`' already has property '`status`'. Will not add.
+
+**Why you saw it.** You were adding a property, and one with the same name got there first, maybe through sync.
+
+**What to do.** Pick it from the menu and change it instead.
+
+### This is a group of properties
+
+> Nested YAML parent '`status`' cannot be edited as a text value.
+
+**Why you saw it.** The property holds other properties, so there's no single value to change.
+
+**What to do.** Pick one of the values inside it, such as `publish.date`.
+
+### Any other reason
+
+> MetaEdit could not update '`status`': `the reason`
+
+> MetaEdit could not edit '`status`': `the reason`
+
+**Why you saw it.** The edit failed, and the end of the message says how.
+
+**What to do.** Fix what it names and try again. If it mentions YAML, look for a typo in the properties at the top of the note, using source mode.
+
+## Adding a property
+
+### The property couldn't be added
+
+> MetaEdit could not add '`status`': `the reason`
+
+**Why you saw it.** MetaEdit couldn't write to the note, most often because the properties block at the top is broken.
+
+**What to do.** Open the note in source mode, fix the text between the `---` lines, and try again.
+
+### The value doesn't fit
+
+> MetaEdit could not create '`status`': `the reason`
+
+**Why you saw it.** The value and the type don't go together.
+
+**What to do.** Correct the value or choose another type, then select Add.
+
+### The window wasn't ready
+
+> MetaEdit could not render an editor for '`status`'. Nothing was written.
+
+**Why you saw it.** You pressed Add before the value field had loaded.
+
+**What to do.** Open the menu and try again.
+
+### The name is reserved
+
+> "`constructor`" is a reserved property name and can't be used.
+
+> "`constructor`" is a reserved property name and cannot be written to frontmatter.
+
+**Why you saw it.** `__proto__`, `constructor`, and `prototype` mean something special in JavaScript, which Obsidian is built with. A property with one of those names could disappear without a trace.
+
+**What to do.** Use another name. A capital letter is enough: `Constructor` is fine.
+
+## Deleting and moving
+
+### The note changed since you opened the menu
+
+> The inline field changed. Reopen Edit Meta and try again.
+
+> The YAML property changed. Reopen Edit Meta and try again.
+
+**Why you saw it.** What you picked isn't where it was. MetaEdit stops here so it doesn't remove the wrong thing.
+
+**What to do.** Open the menu again and repeat what you did.
+
+### The property couldn't be moved
+
+> MetaEdit could not transform '`status`': `the reason`
+
+**Why you saw it.** Something is in the way on the other side. The end of the message tells you what.
+
+**What to do.** Find the reason here:
+
+- **A YAML property with this name already exists.** The top of the note has one too. Delete or rename one of them.
+- **An inline field with this name already exists.** Same thing, in the text.
+- **This property cannot be represented as an inline field.** The value has line breaks, so it can't fit on one line. Keep it at the top.
+- **Use `---` on its own line for both YAML delimiters first.** The properties block ends with `...`. In source mode, change that line to `---`.
+- **Only top-level values can be transformed.** It's inside a group of properties, and those can't be moved.
+
+### The property couldn't be deleted
+
+> MetaEdit could not delete '`status`': `the reason`
+
+**Why you saw it.** The note changed or couldn't be written to. Nothing was removed.
+
+**What to do.** Open the menu again and retry.
+
+### It's inside a group
+
+> Nested YAML property '`status`' cannot be deleted by MetaEdit yet.
+
+**Why you saw it.** MetaEdit can change a value inside a group, but not remove it.
+
+**What to do.** Delete it by hand in source mode.
+
+## Tags
+
+### That isn't a tag
+
+> '`book club`' is not a valid tag name. Tags cannot contain spaces or commas.
+
+**Why you saw it.** Obsidian would cut the tag short. Periods and other punctuation do this too, and so does a tag made only of numbers.
+
+**What to do.** Stick to letters, numbers, `_`, `-`, and `/`, with at least one letter.
+
+### The tag has moved
+
+> MetaEdit could not update '`#book-club`': could not locate the tag '`#book-club`' to edit - the note may have changed since it was opened. Reopen and try again.
+
+**Why you saw it.** The text around the tag changed while the menu was open.
+
+**What to do.** Open the menu again and pick the tag.
+
+## Bulk edit
+
+### There are no notes here
+
+> MetaEdit: no markdown notes to edit here.
+
+**Why you saw it.** The folder or selection only has other files in it, like images.
+
+**What to do.** Right-click a folder that has notes.
+
+### The result of a bulk edit
+
+> MetaEdit bulk "`status`": `3 added, 2 skipped` across `5` notes.
+
+**Why you saw it.** This one is good news. It tells you how many notes were added to, merged, overwritten, skipped, or left unchanged.
+
+**What to do.** Nothing, unless it ends with "(see console for failed notes)". Then see [some notes failed](#some-notes-failed-in-a-bulk-edit).
+
+## Settings and automation
+
+### A setting wasn't saved
+
+> MetaEdit could not save the setting: `the reason`
+
+> MetaEdit could not save the Auto Properties setting: `the reason`
+
+**Why you saw it.** Obsidian couldn't write MetaEdit's settings file, so your change was undone.
+
+**What to do.** Try again. If it keeps happening, check that your disk isn't full and that sync isn't stuck.
+
+### A new choice wasn't saved
+
+> MetaEdit could not save the Auto Property choice: `the reason`
+
+**Why you saw it.** Your note has the value you typed, but the value didn't make it onto your list.
+
+**What to do.** Add it yourself under [Preset values](/reference/settings/#pick-from-a-list-instead-of-typing).
+
+### There are no boards to add
+
+> MetaEdit found no other Kanban boards in this vault.
+
+**Why you saw it.** Every board is on the list already, or you don't have any made with the Kanban plugin.
+
+**What to do.** Create a board with the Kanban plugin, then try again.
+
+### A card's note doesn't have the property
+
+> MetaEdit: (WARNING) '`status`' not found in "`Dune`" (Kanban board '`Reading board`').
+
+**Why you saw it.** You moved a card, but the note it links to has nothing for MetaEdit to update.
+
+**What to do.** Add the property to that note and move the card again.
+
+### An automatic update failed
+
+> MetaEdit: (ERROR) `KanbanHelper` could not update '`Library/Dune.md`': `the reason`
+
+**Why you saw it.** Counting tasks (`ProgressProperties`) or following a board (`KanbanHelper`) didn't work for this one note. Your other notes are fine.
+
+**What to do.** Check the properties at the top of that note for a typo. MetaEdit tries again the next time the note changes.
+
+## Report a problem
+
+If you're still stuck, [open an issue on GitHub](https://github.com/chhoumann/MetaEdit/issues). These make it much easier to help:
+
+- What you did, step by step, and what you expected.
+- The exact text of the message.
+- Your Obsidian version (**Settings** -> **General**) and MetaEdit version (**Settings** -> **Community plugins**), and whether you're on a computer or a phone.
+- A small note that shows the problem, if you can share one.
