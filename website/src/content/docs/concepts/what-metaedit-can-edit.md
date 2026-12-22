@@ -1,64 +1,38 @@
 ---
-title: What MetaEdit can (and can't) edit
-description: How MetaEdit turns a note into property picker rows, including row order, nested YAML rows, repeated tags, and the rules for recognizing inline fields.
+title: What shows up in the menu
+description: Which details of a note MetaEdit lists, in what order, and why something might be missing.
 sidebar:
-  label: "What MetaEdit can edit"
+  label: What shows in the menu
 ---
 
-When you run "MetaEdit: Run" or choose "Edit Meta", MetaEdit reads the note and builds the property picker, with one row per editable piece of metadata. This page explains how note content maps to rows, and what never appears. It assumes you know the [three places metadata lives](/concepts/metadata-in-obsidian/).
+MetaEdit reads the note and gives you one row for each thing you can edit. Most of the time that's exactly what you'd expect. This page is for the times it isn't.
 
-![The property picker over the Dune note: the bold "New YAML property" and "New Dataview field" rows, the #book-club tag row, YAML rows from author to tags, and the inline owner and due rows, each property row with delete and transform icons, above the footer hint "#tag rename in this note · vault-wide: Tag pane"](../../../assets/media/property-picker-light.png)
-![The property picker over the Dune note: the bold "New YAML property" and "New Dataview field" rows, the #book-club tag row, YAML rows from author to tags, and the inline owner and due rows, each property row with delete and transform icons, above the footer hint "#tag rename in this note · vault-wide: Tag pane"](../../../assets/media/property-picker-dark.png)
+![The MetaEdit menu over the Dune note, with the two bold rows for adding something, the tag #book-club, and the properties author to due](../../../assets/media/property-picker-light.png)
+![The MetaEdit menu over the Dune note, with the two bold rows for adding something, the tag #book-club, and the properties author to due](../../../assets/media/property-picker-dark.png)
 
-## Row order
+Rows always come in the same order: the two bold rows that add something new, tags from your text, the properties at the top of the note, and then inline fields.
 
-The picker lists, in this order:
+## Something is missing
 
-1. "New YAML property" and "New Dataview field", always present. See [create properties](/guides/create-properties/).
-2. Body tags, one row per occurrence.
-3. YAML frontmatter: top-level keys first, then nested rows.
-4. Inline Dataview fields, in the order they appear in the note.
+- **It's inside a code block.** MetaEdit treats code as an example and leaves it alone. Fields inside Admonition boxes (`ad-note` and friends) do count.
+- **You hid it.** Check [Hide properties](/reference/settings/#hide-properties) in the settings.
+- **It's a group, not a value.** Properties can contain other properties. You'll see the values inside, but not the group itself. See [nested properties](#nested-properties).
+- **The file isn't a note.** PDFs, images, and canvases don't have properties to edit.
+- **The properties block is broken.** If the text between the `---` lines isn't valid, MetaEdit may have nothing to show from it. Switch the note to source mode to fix it. Tags and inline fields still work.
 
-## Body tags get one row per occurrence
+## The same tag, twice
 
-Each occurrence of a body tag is its own row, because each row edits that exact spot in the text. When a tag appears more than once, the rows show the line number and which occurrence it is, like `#book-club (line 16, 1/2)` and `#book-club (line 21, 2/2)`. `#book-club` and `#book-club/june` are different tags and are counted separately.
+A tag that appears more than once gets a row for each spot, with its line number: `#book-club (line 16, 1/2)`. Editing one row changes that one spot.
 
-Tag rows come from Obsidian's metadata cache, so tags inside code blocks never appear. Tag rows have no delete or transform buttons, and a rename only changes this note. For a vault-wide rename, use Obsidian's Tag pane. See [edit tags](/guides/edit-tags/).
+## The same field name, twice
 
-## Nested YAML
+If your text has several fields with the same name, each gets a row. Changing the value changes all of them. Deleting removes only the one you picked.
 
-Each top-level frontmatter key is one row. Nested values work differently:
+## Nested properties
 
-- Every nested **scalar** (a string, number, boolean, date, or null under a nested key) gets its own row, named by its path: `publish.date`, `sources[0].name`. List positions use `[N]`.
-- **Parent containers** get no row. A key whose value is an object, or a list that contains objects or lists, can't be edited as one value, so you edit its leaves instead.
-- A top-level **list of scalars**, like `genres` below, is one row that opens Obsidian's list widget. Its elements don't get rows. See [lists and multi-values](/guides/lists-and-multi-values/).
-- A plain list *inside* another key, like `publish.platforms` below, gets no rows at all. Only the [API](/api/yaml-paths/) can write those elements.
+Some notes, often ones made by other tools, keep properties inside properties:
 
-Nested rows can be edited but not deleted or transformed, so they have no row buttons.
-
-## Inline field rules
-
-MetaEdit reads inline fields the way Dataview does:
-
-- A **full-line field** is `key:: value` taking up the line.
-- **Bracketed fields**, `[key:: value]` and `(key:: value)`, can sit inside a sentence, and several can share a line.
-- If a line has any bracketed fields, only those count. A line never yields both a full-line field and bracketed fields.
-- Leading `>` quote markers and one list marker are dropped from a full-line key, so `> - due:: tomorrow` is the key `due`.
-- Fields inside frontmatter or inside a fenced code block (```` ``` ```` or `~~~`) are examples, not metadata, and never become rows.
-- Fields inside an Admonition block (a fence whose info string starts with `ad-`, such as ```` ```ad-note ````) **do** count, because Admonition renders that content as Markdown. A plain code block nested inside the Admonition is still skipped.
-- `[[A Wikilink]]` is not a field. A link whose text contains `::`, like `[[my-key:: value]]`, is read as the bracketed field `my-key` and shows up as a row.
-- A backslash is not an escape character: `[path:: C:\notes\]` has the value `C:\notes\`.
-- When a field name appears several times, every occurrence is listed. Editing the value changes every occurrence with that name. Deleting removes only the occurrence you picked.
-
-## Worked example
-
-```md
----
-title: Dune
-rating: 8
-genres:
-  - sci-fi
-  - classics
+```yaml
 publish:
   date: 2026-07-01
   platforms:
@@ -66,42 +40,15 @@ publish:
 sources:
   - name: Kindle
     page: 104
----
-
-Discussed with the #book-club crowd.
-
-status:: reading
-Return the borrowed copy soon (due:: 2026-07-15).
-
-Next #book-club meeting: bring chapter notes.
 ```
 
-After the two create rows, the picker shows:
+MetaEdit lists each value inside by its path: `publish.date`, `sources[0].name`, and `sources[0].page`. You can change these, but not delete or move them.
+A list inside a group, like `platforms`, has no row. You can still change it in source mode, or from a script with the [YAML path methods](/api/yaml-paths/).
 
-| Row | Comes from | Notes |
-| --- | --- | --- |
-| `#book-club (line 16, 1/2)` | The body tag on line 16 | Edits this occurrence only |
-| `#book-club (line 21, 2/2)` | The body tag on line 21 | Edits this occurrence only |
-| `title` | Top-level YAML key | Text widget |
-| `rating` | Top-level YAML key | Number widget |
-| `genres` | Top-level list of scalars | List widget |
-| `publish.date` | Nested scalar | Nested row |
-| `sources[0].name` | Scalar in a list of objects | Nested row |
-| `sources[0].page` | Scalar in a list of objects | Nested row |
-| `status` | Full-line inline field | Value rewritten in place |
-| `due` | Bracketed inline field | Brackets and sentence stay intact |
+## How inline fields are recognized
 
-Not listed: `publish` and `sources` (parent containers), the elements of `genres` (the list is one row), and `publish.platforms` (a nested plain list, API only).
+MetaEdit follows the same rules as Dataview.
 
-## What never appears
-
-- **Files that aren't vault Markdown notes.** Attachments, canvases, PDFs, and files outside the vault are skipped. "MetaEdit: Run" does nothing when one of them is active.
-- **Anything inside an ordinary code block**, whether it looks like a field or a tag.
-- **Parent YAML containers**, as described above.
-- **Rows you hid in settings.** "Hide properties" can hide properties by exact name and hide all body tags. Hiding never deletes data, and hidden keys still count as taken when you create a property. See the [settings reference](/reference/settings/#hide-properties).
-
-:::note[Legacy and malformed frontmatter]
-Frontmatter closed with `...` instead of `---` is still read. If the YAML is malformed, MetaEdit falls back to Obsidian's metadata cache, and if that has nothing, it shows no YAML rows. Tags and inline fields still work either way.
-:::
-
-Next: [how MetaEdit writes to your notes](/concepts/write-safety/).
+- A field either takes the whole line, `status:: reading`, or sits in brackets, `[due:: 2026-07-15]`. If a line has any bracketed fields, only those count.
+- Quote marks and a list bullet at the start of the line are ignored, so `> - due:: tomorrow` is the field `due`.
+- An ordinary link like `[[A note]]` isn't a field. A link with two colons in it, like `[[key:: value]]`, is.

@@ -44,7 +44,7 @@ if (!api) {
 - **`file` is a `TFile` or a vault path.** A path is vault-relative and includes `.md`, like `"projects/task.md"`.
 - **Files MetaEdit can't edit are ignored.** A missing path, an attachment, or a file outside the vault is treated as missing. Write methods resolve without writing, `getPropertyValue` and `getYamlPath` resolve to `undefined`, and `getPropertiesInFile` resolves to `[]`.
 - **Most methods are async.** `await` them. `getFilesWithProperty` and `getAutoProperties` return values directly, and `onMetadataChange` returns an unsubscribe function.
-- **API writes follow the same rules as the UI.** They go through MetaEdit's per-note write queue, and reserved keys are refused. See [write safety](/concepts/write-safety/).
+- **API writes follow the same rules as the UI.** They go through MetaEdit's per-note write queue, and reserved keys are refused. See [how writes work](/concepts/write-safety/).
 - **Failures reject the promise.** Reserved keys, invalid tag names, invalid YAML paths, and stale nested edits throw an `Error`, so wrap calls in `try`/`catch` in anything user-facing. One exception: `createYamlProperty` shows a notice and resolves when the property already exists.
 - **`autoprop` can return `null`.** It does when Auto Properties are off, no Auto Property has that name, or the user cancels. See the [Auto Properties API](/api/auto-properties/).
 

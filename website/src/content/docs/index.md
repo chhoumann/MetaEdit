@@ -1,38 +1,28 @@
 ---
 title: MetaEdit
-description: Edit YAML properties, inline Dataview fields, and tags in Obsidian from one menu, with Obsidian's own property widgets.
+description: A free Obsidian plugin for changing a note's properties, inline fields, and tags from one menu, and for updating whole folders at once.
 sidebar:
-  label: Overview
+  label: Home
 ---
 
-MetaEdit edits your notes' metadata from one menu.
-Run **MetaEdit: Run** on a note and you get every property in it: YAML frontmatter, inline `key:: value` fields, and body `#tags`.
-Pick one and it opens in the same widget Obsidian's Properties view uses.
+MetaEdit is a free Obsidian plugin for the details your notes carry: a status, a due date, a rating, a tag.
+Run **MetaEdit: Run** on a note and every one of them is in a single menu, whether it sits in the properties at the top or in the middle of a sentence.
+Pick one, change it, and the note is updated.
 
-![The MetaEdit property picker over a book note, listing the New YAML property and New Dataview field rows, a #book-club tag, YAML properties from author to tags, and the inline owner and due fields](../../assets/media/property-picker-light.png)
-![The MetaEdit property picker over a book note, listing the New YAML property and New Dataview field rows, a #book-club tag, YAML properties from author to tags, and the inline owner and due fields](../../assets/media/property-picker-dark.png)
+![The MetaEdit menu open over a book note. It lists New YAML property, New Dataview field, the #book-club tag, and every property in the note from author to due](../../assets/media/property-picker-light.png)
+![The MetaEdit menu open over a book note. It lists New YAML property, New Dataview field, the #book-club tag, and every property in the note from author to due](../../assets/media/property-picker-dark.png)
 
-## What you can do
+## What it does
 
-| You want to | Read |
-| --- | --- |
-| Change a property with a date picker, number field, checkbox, or chips | [Edit properties](/guides/edit-properties/) |
-| Add a typed property, or an inline field | [Create properties](/guides/create-properties/) |
-| Pick values from a list instead of typing them | [Auto Properties](/guides/auto-properties/) |
-| Set a property on every note in a folder | [Bulk edit](/guides/bulk-edit/) |
-| Keep task counts in a note's properties up to date | [Progress Properties](/guides/progress-properties/) |
-| Update a note when its Kanban card changes lane | [Kanban board helper](/guides/kanban-helper/) |
-| Rename a body tag or edit frontmatter tags | [Edit tags](/guides/edit-tags/) |
-| Move a property between YAML and an inline field | [Delete and transform](/guides/delete-and-transform/) |
-| Read and write metadata from Templater, Dataview, or a plugin | [API overview](/api/overview/) |
-| Read and set properties from a terminal | [Obsidian CLI](/reference/commands-and-menus/#obsidian-cli) |
-
-## What you need
-
-- Obsidian 1.13.4 or newer, on desktop or mobile.
-- Nothing else. Dataview, Templater, Kanban, and Tracker work well with MetaEdit, but it doesn't need any of them.
+- [Change a property](/guides/edit-properties/) with a date picker, number field, checkbox, or list, whichever fits.
+- [Pick from your own list](/guides/auto-properties/) of values instead of retyping them.
+- [Update a whole folder](/guides/bulk-edit/) in one go.
+- [Count tasks](/guides/progress-properties/) and [follow a Kanban board](/guides/kanban-helper/) without lifting a finger.
+- [Rename a tag](/guides/edit-tags/), or [move a detail](/guides/delete-and-transform/) between the top of the note and its text.
 
 ## Start here
 
-[Install MetaEdit](/getting-started/installation/), then follow the [quick start](/getting-started/quick-start/) to change your first property in under two minutes.
-Upgrading from an older version? Read [what's new in 1.12](/getting-started/whats-new/).
+[Install MetaEdit](/getting-started/installation/), then make your [first edits](/getting-started/quick-start/).
+It takes about two minutes, on desktop or mobile, and needs Obsidian 1.13.4 or newer.
+
+Writing scripts or templates? MetaEdit has a [JavaScript API](/api/overview/) and [terminal commands](/reference/commands-and-menus/#obsidian-cli).

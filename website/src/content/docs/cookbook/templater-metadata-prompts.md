@@ -1,16 +1,18 @@
 ---
-title: Prompt for metadata in Templater templates
+title: Templates that ask for properties
 description: Use MetaEdit's autoprop() in Templater templates to ask for property values as a note is created, handle cancelled prompts, and write typed frontmatter.
 sidebar:
-  label: "Templater prompts"
+  label: "Templates that ask"
 ---
 
-A Templater template can stop and ask for metadata with the same prompts MetaEdit uses. This recipe calls `autoprop()` from a template, handles `null`, and shows two ways to get the answer into the note.
+Create a note from a template, and have it ask you for the status and genres before it opens, using the lists you've set up in MetaEdit.
+
+This is for people who write their own [Templater](https://github.com/SilentVoid13/Templater) templates. If you only want to use one, skip to the [complete example](#a-complete-new-book-template).
 
 ## What you need
 
 - [Templater](https://github.com/SilentVoid13/Templater).
-- MetaEdit on Obsidian 1.13.4 or newer, with "Auto properties" on and the Auto Properties you want to ask for. This recipe uses `status` (Single) and `genres` (Multi) from the [reading tracker](/cookbook/reading-tracker/#step-2-add-two-auto-properties).
+- MetaEdit on Obsidian 1.13.4 or newer, with "Auto properties" on and the Auto Properties you want to ask for. This recipe uses `status` (Single) and `genres` (Multi) from the [reading tracker](/cookbook/reading-tracker/#2-write-your-lists).
 
 ## How `autoprop()` works
 

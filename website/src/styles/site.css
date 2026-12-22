@@ -1,0 +1,153 @@
+/*
+ * MetaEdit's own look, layered over the shared obsidian.guide theme. The theme
+ * folder is a synced copy, so everything specific to this site lives here.
+ * `html` in front of the theme's selectors makes these win in any load order.
+ */
+
+@font-face {
+	font-family: 'Besley Variable';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 400 900;
+	src: url('@fontsource-variable/besley/files/besley-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+html:root {
+	--me-display: 'Besley Variable', Rockwell, 'Roboto Slab', Georgia, serif;
+}
+
+html:root[data-theme='light'] {
+	--og-canvas: #fcfbf9;
+	--og-chrome: rgb(252 251 249 / 0.84);
+	--og-sidebar: #f8f6f2;
+	--og-surface: #ffffff;
+	--og-raised: #ffffff;
+	--og-well: #f5f2ec;
+	--og-well-strong: #ebe6dd;
+
+	--og-ink: #1d1a16;
+	--og-ink-body: #38322b;
+	--og-ink-2: #665e54;
+	--og-ink-3: #746b60;
+
+	--og-line: rgb(60 42 16 / 0.11);
+	--og-line-strong: rgb(60 42 16 / 0.2);
+
+	--og-accent: #96530a;
+	--og-accent-strong: #7a4307;
+	--og-accent-soft: rgb(230 162 60 / 0.16);
+	--og-accent-line: rgb(150 83 10 / 0.38);
+
+	--og-success: #1b7a4b;
+	--og-caution: #a8640f;
+	--og-danger: #c23a32;
+
+	--og-shadow-pop:
+		0 0 0 1px var(--og-line-strong), 0 14px 34px -12px rgb(60 42 16 / 0.28), 0 2px 6px rgb(60 42 16 / 0.08);
+	--og-backdrop: rgb(40 28 10 / 0.2);
+}
+
+html:root,
+html:root[data-theme='dark'] {
+	--og-canvas: #14120f;
+	--og-chrome: rgb(20 18 15 / 0.82);
+	--og-sidebar: #171512;
+	--og-surface: #1b1815;
+	--og-raised: #221e1a;
+	--og-well: #1f1c18;
+	--og-well-strong: #2b2620;
+
+	--og-ink: #f6f2eb;
+	--og-ink-body: #d5cec4;
+	--og-ink-2: #a39a8d;
+	--og-ink-3: #8f8679;
+
+	--og-line: rgb(255 236 208 / 0.1);
+	--og-line-strong: rgb(255 236 208 / 0.18);
+
+	--og-accent: #e6a23c;
+	--og-accent-strong: #f3c375;
+	--og-accent-soft: rgb(230 162 60 / 0.12);
+	--og-accent-line: rgb(230 162 60 / 0.42);
+
+	--og-success: #6fcf97;
+	--og-caution: #e6a23c;
+	--og-danger: #f08a7e;
+
+	--og-backdrop: rgb(8 6 3 / 0.66);
+}
+
+/* Titles use the letterform of a library drawer label. */
+.og-title-row h1#_top {
+	font-family: var(--me-display);
+	font-weight: 560;
+	letter-spacing: -0.028em;
+	word-spacing: -0.05em;
+}
+
+/* Screenshots come in light and dark pairs named *-light.* and *-dark.*. Astro
+ * keeps the file name in the built URL, so this shows the one that matches the
+ * current theme. */
+.sl-markdown-content p:has(> img) {
+	max-width: none;
+}
+.sl-markdown-content img {
+	border: 1px solid var(--og-line-strong);
+	border-radius: var(--og-radius);
+}
+html:root[data-theme='light'] .sl-markdown-content img[src*='-dark.'],
+html:root[data-theme='dark'] .sl-markdown-content img[src*='-light.'] {
+	display: none;
+}
+
+/* Long code in a table wraps instead of pushing the other columns out of view. */
+html .sl-markdown-content .og-table td code {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+html .sl-markdown-content .og-table td {
+	min-width: 7rem;
+}
+
+/* A blockquote on this site is always a message MetaEdit shows, so it looks like
+ * the pop-up Obsidian shows it in. */
+html:root[data-theme='light'] {
+	--me-notice: #24201b;
+	--me-notice-line: transparent;
+}
+html:root[data-theme='dark'] {
+	--me-notice: #302a23;
+	--me-notice-line: rgb(255 236 208 / 0.16);
+}
+html .sl-markdown-content blockquote:not(:where(.not-content *)) {
+	width: fit-content;
+	max-width: min(100%, 38rem);
+	padding: 0.6875rem 1rem 0.75rem;
+	border: 1px solid var(--me-notice-line);
+	border-radius: 8px;
+	background-color: var(--me-notice);
+	color: #f8f1e5;
+	font-size: 0.9375rem;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+html .sl-markdown-content blockquote:not(:where(.not-content *)) > p:first-of-type::before {
+	content: none;
+}
+html .sl-markdown-content blockquote + blockquote:not(:where(.not-content *)) {
+	margin-top: 0.5rem;
+}
+
+/* Entries under a level 4 heading, such as each message in Troubleshooting. */
+html .sl-markdown-content .sl-heading-wrapper.level-h4:not(:first-child) {
+	margin-top: 2.5rem;
+}
+html .sl-markdown-content .sl-heading-wrapper.level-h4 h4 {
+	font-size: 1.0625rem;
+}
+html .sl-markdown-content blockquote + p {
+	margin-top: 1rem;
+}
+html .sl-markdown-content blockquote ~ p + p {
+	margin-top: 0.625rem;
+}

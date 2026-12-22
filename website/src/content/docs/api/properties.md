@@ -96,7 +96,7 @@ Four methods write. They differ in what they do when the property exists or is m
 | `addOrUpdateProperty` | Changes it, wherever it is | Adds it to frontmatter |
 | `appendDataviewField` | Adds another inline field | Adds the first inline field |
 
-Frontmatter writes refuse `__proto__`, `constructor`, and `prototype` with `"{key}" is a reserved property name and cannot be written to frontmatter.` See [write safety](/concepts/write-safety/#reserved-property-names-are-refused).
+Frontmatter writes refuse `__proto__`, `constructor`, and `prototype` with `"{key}" is a reserved property name and cannot be written to frontmatter.` See [how writes work](/concepts/write-safety/#reserved-property-names-are-refused).
 
 ### `update()`
 

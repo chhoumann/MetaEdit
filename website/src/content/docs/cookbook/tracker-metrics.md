@@ -1,11 +1,13 @@
 ---
-title: Track daily metrics with Tracker tags
+title: Track daily numbers
 description: "Log daily numbers like weight or mood as Tracker #tag:value tags with MetaEdit, and chart them with the Tracker plugin."
 sidebar:
-  label: "Tracker metrics"
+  label: "Daily numbers"
 ---
 
-The [Tracker](https://github.com/pyrochlore/obsidian-tracker) plugin charts numbers written as `#tag:value`, like `#weight:80.5`. MetaEdit writes and updates those values for you: pick the tag in the picker, choose "Tracker value (#tag:value)", and type the number. Editing again replaces the old value.
+Log your weight, mood, or hours of sleep in your daily note, and get a chart out of it.
+
+The [Tracker](https://github.com/pyrochlore/obsidian-tracker) plugin draws charts from tags with a number on the end, like `#weight:80.5`. MetaEdit fills in the number for you: pick the tag, type the value, and the old one is replaced.
 
 ## What you need
 
@@ -34,11 +36,13 @@ They must be body tags. Frontmatter `tags` never get a `:value`. Tags inside cod
 2. Pick `#weight`. If the tag appears twice, you'll see rows like `#weight (line 3, 1/2)`; pick the one you mean.
 3. Choose "Tracker value (#tag:value)".
 
-![The tag action chooser for the flat #weight tag with Tracker installed, showing the two rows Rename tag and Tracker value (#tag:value)](../../../assets/media/tag-action-chooser-tracker.png)
+![The tag action chooser for the flat #weight tag with Tracker installed, showing the two rows Rename tag and Tracker value (#tag:value)](../../../assets/media/tag-action-chooser-tracker-light.png)
+![The tag action chooser for the flat #weight tag with Tracker installed, showing the two rows Rename tag and Tracker value (#tag:value)](../../../assets/media/tag-action-chooser-tracker-dark.png)
 
 4. In "Enter a Tracker value for #weight", type `80.5` and press Enter.
 
-![The prompt titled Enter a Tracker value for #weight, with 80.5 typed](../../../assets/media/tracker-value-prompt.png)
+![The prompt titled Enter a Tracker value for #weight, with 80.5 typed](../../../assets/media/tracker-value-prompt-light.png)
+![The prompt titled Enter a Tracker value for #weight, with 80.5 typed](../../../assets/media/tracker-value-prompt-dark.png)
 
 The tag becomes:
 
@@ -46,7 +50,7 @@ The tag becomes:
 #weight:80.5 #mood
 ```
 
-Only that tag changes. The rest of the note stays exactly as it was. See [edit tags](/guides/edit-tags/#write-a-tracker-value).
+Only that tag changes. The rest of the note stays exactly as it was. See [edit tags](/guides/edit-tags/#log-a-number-on-a-tag).
 
 ## Step 3: correct a value
 
@@ -84,4 +88,4 @@ Change `folder` to where your daily notes live. See Tracker's documentation for 
 
 - Body tags only.
 - One tag per edit, in one note.
-- If the note changed after you opened the picker, MetaEdit refuses the write. Reopen the picker and try again. See [notices](/reference/notices/#tags).
+- If the note changed after you opened the menu, MetaEdit refuses the write. Open the menu again and retry. See [troubleshooting](/help/troubleshooting/#tags).
