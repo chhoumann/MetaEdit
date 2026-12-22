@@ -23,8 +23,8 @@ They differ in one thing: what happens to notes that already have the property.
 2. Enter `type`, then `book`.
 3. Choose **Skip notes that already have it**.
 
-![Right-clicking the Library folder, choosing Bulk edit, entering a property and value, and choosing to skip notes that already have it](../../../assets/media/bulk-edit-flow-light.gif)
-![Right-clicking the Library folder, choosing Bulk edit, entering a property and value, and choosing to skip notes that already have it](../../../assets/media/bulk-edit-flow-dark.gif)
+![A table of seven books, five without a format. Right-clicking the Library folder, choosing Bulk edit, and entering format and Ebook fills in the five empty cells](../../../assets/media/bulk-edit-flow-light.gif)
+![A table of seven books, five without a format. Right-clicking the Library folder, choosing Bulk edit, and entering format and Ebook fills in the five empty cells](../../../assets/media/bulk-edit-flow-dark.gif)
 
 The articles keep their type. Do this again after your next import and only the new notes change.
 

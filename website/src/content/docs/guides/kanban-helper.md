@@ -3,10 +3,15 @@ title: Kanban board helper
 description: When you move a card on a Kanban board, let MetaEdit update the note it links to.
 ---
 
-Drag a card from "To Read" to "Reading", and the book's own note says `status: Reading`. You don't open it, and you don't type anything.
+Drag a card from "Reading" to "Finished", and the book's own note changes its status to match. You don't open it, and you don't type anything.
 
-![A Kanban board next to a note. Project Hail Mary is in the Reading lane, and the status in its note is Reading](../../../assets/media/kanban-synced-light.png)
-![A Kanban board next to a note. Project Hail Mary is in the Reading lane, and the status in its note is Reading](../../../assets/media/kanban-synced-dark.png)
+![A Kanban board with the lanes Reading and Finished. The card Dune is being dragged into Finished](../../../assets/media/kanban-drag-light.png)
+![A Kanban board with the lanes Reading and Finished. The card Dune is being dragged into Finished](../../../assets/media/kanban-drag-dark.png)
+
+A few seconds later, the note says so too:
+
+![The note Dune, where status now says Finished](../../../assets/media/kanban-note-light.png)
+![The note Dune, where status now says Finished](../../../assets/media/kanban-note-dark.png)
 
 This works with boards from the community [Kanban](https://obsidian.md/plugins?id=obsidian-kanban) plugin.
 

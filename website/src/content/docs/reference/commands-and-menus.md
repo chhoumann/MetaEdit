@@ -18,7 +18,7 @@ To bulk edit a few notes instead of a folder, select them with `Ctrl/⌘`-click,
 
 **Edit Meta** also shows up on days in the Calendar plugin. On Obsidian 1.16 and newer, it's there when you right-click a single property at the top of a note, and takes you straight to that property.
 
-If you'd rather not have these, turn off [Right-click menu](/reference/settings/#right-click-menu).
+If you'd rather not have these, turn off [Right-click menu](/reference/settings/#open-metaedit-with-a-right-click).
 
 ## In the menu
 

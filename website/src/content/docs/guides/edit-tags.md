@@ -45,4 +45,4 @@ Letters, numbers, `_`, `-`, and `/`. Spaces, commas, and periods end a tag in Ob
 
 ## Hide tags from the menu
 
-If you never edit tags this way, turn on **Hide properties** and then **Hide file tags** in [the settings](/reference/settings/#hide-file-tags). The `tags` property stays.
+If you never edit tags this way, turn on **Hide properties** and then **Hide file tags** in [the settings](/reference/settings/#tidy-up-a-crowded-menu). The `tags` property stays.

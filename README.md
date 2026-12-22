@@ -8,8 +8,8 @@
 </p>
 
 <p align="center">
-  <a href="https://metaedit.obsidian.guide"><b>Docs</b></a> &nbsp;&nbsp;
-  <a href="https://metaedit.obsidian.guide/getting-started/quick-start/"><b>Getting started</b></a> &nbsp;&nbsp;
+  <a href="https://obsidian.md/plugins?id=metaedit"><b>Install in Obsidian</b></a> &nbsp;&nbsp;
+  <a href="https://metaedit.obsidian.guide/getting-started/quick-start/"><b>Read the guide</b></a> &nbsp;&nbsp;
   <a href="https://metaedit.obsidian.guide/cookbook/reading-tracker/"><b>Recipes</b></a> &nbsp;&nbsp;
   <a href="https://metaedit.obsidian.guide/api/overview/"><b>API</b></a> &nbsp;&nbsp;
   <a href="https://github.com/chhoumann/MetaEdit/releases"><b>Releases</b></a>
@@ -52,7 +52,7 @@ Right-click a folder, name a property, and give it a value. You decide what happ
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="website/src/assets/media/bulk-edit-flow-dark.gif">
-  <img alt="Right-clicking the Library folder, choosing Bulk edit, entering format and Ebook, skipping notes that already have it, and the result: 2 added, 2 skipped across 4 notes" src="website/src/assets/media/bulk-edit-flow-light.gif" width="100%">
+  <img alt="A table of seven books, five without a format. Right-clicking the Library folder, choosing Bulk edit, and entering format and Ebook fills in the five empty cells" src="website/src/assets/media/bulk-edit-flow-light.gif" width="100%">
 </picture>
 
 ### Keeps some properties current by itself
@@ -60,8 +60,8 @@ Right-click a folder, name a property, and give it a value. You decide what happ
 Move a card on a Kanban board, and [the note it links to](https://metaedit.obsidian.guide/guides/kanban-helper/) changes its status. Check off a task, and [the note's task counts](https://metaedit.obsidian.guide/guides/progress-properties/) follow.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="website/src/assets/media/kanban-synced-dark.png">
-  <img alt="A Kanban board next to a note. Project Hail Mary is in the Reading lane, and the status in its note is Reading" src="website/src/assets/media/kanban-synced-light.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="website/src/assets/media/kanban-drag-dark.png">
+  <img alt="A Kanban board with the lanes Reading and Finished. The card Dune is being dragged into Finished" src="website/src/assets/media/kanban-drag-light.png" width="620">
 </picture>
 
 It also [renames tags](https://metaedit.obsidian.guide/guides/edit-tags/), edits inline `key:: value` fields without needing Dataview, and [moves details](https://metaedit.obsidian.guide/guides/delete-and-transform/) between the top of a note and its text.

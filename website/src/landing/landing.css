@@ -15,6 +15,10 @@ html:root[data-theme='light'] {
 	--main-ink: #fdf6e8;
 	--holder: #fbf1dc;
 	--stage: #ebb65c;
+	--band: #f5f2ec;
+	--stage-ink: #1d1a16;
+	--row: #f5f2ec;
+	--tab-line: #e0a046;
 	--tab-ink: #1d1a16;
 	--mark-card: #fdf4e2;
 	--mark-back: #8a4f0a;
@@ -35,11 +39,11 @@ html:root[data-theme='light'] {
 	--ob-shadow: 0 0 0 1px rgb(0 0 0 / 0.14), 0 18px 44px -12px rgb(60 36 4 / 0.36), 0 3px 10px rgb(0 0 0 / 0.08);
 }
 html:root[data-theme='dark'] {
-	--field: #241a0d;
+	--field: #2a1e10;
 	--field-ink: #fbf3e4;
 	--field-text: #dccbb0;
-	--lip: #3a290f;
-	--lip-edge: #57401b;
+	--lip: #4a3415;
+	--lip-edge: #6b4d20;
 	--card-1: #e6a23c;
 	--card-2: #7d5418;
 	--card-3: #553a10;
@@ -48,7 +52,11 @@ html:root[data-theme='dark'] {
 	--main-bg: #e6a23c;
 	--main-ink: #1d1a16;
 	--holder: #e6a23c;
-	--stage: #3a290f;
+	--stage: #9a6418;
+	--band: #2a1e10;
+	--stage-ink: #fff6e6;
+	--row: #2a1e10;
+	--tab-line: #b9771b;
 	--tab-ink: #fbf3e4;
 	--mark-card: #eca53a;
 	--mark-back: #a8640f;
@@ -220,7 +228,7 @@ section a:not(.btn):hover {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	height: 4.5rem;
+	height: 4.25rem;
 }
 .top a {
 	color: var(--field-ink);
@@ -276,8 +284,8 @@ section a:not(.btn):hover {
 	display: grid;
 	grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
 	align-items: end;
-	gap: 2rem 4rem;
-	padding-block: 2.75rem 3.25rem;
+	gap: 1.5rem 4rem;
+	padding-block: 1.75rem 2rem;
 }
 .hero h1 {
 	color: var(--field-ink);
@@ -304,6 +312,9 @@ section a:not(.btn):hover {
 	position: relative;
 	container-type: inline-size;
 	padding-top: 4.25rem;
+}
+.dividers .short {
+	display: none;
 }
 .dividers button {
 	--d: 1;
@@ -346,7 +357,7 @@ section a:not(.btn):hover {
 	z-index: -1;
 	inset: 0;
 	background: var(--sheet);
-	clip-path: path('M0 45 C9 45 10 40 13 30 L18 12 C20.500 3 23 0 31 0 H165 C173 0 175.500 3 178 12 L183 30 C186 40 187 45 196 45 Z');
+	clip-path: path('M0 45 C9 45 10 40 13 30 L18 12 C20.5 3 23 0 31 0 H165 C173 0 175.5 3 178 12 L183 30 C186 40 187 45 196 45 Z');
 }
 .dividers button:nth-child(1) {
 	--i: 0;
@@ -381,7 +392,7 @@ section a:not(.btn):hover {
 .folder {
 	position: relative;
 	z-index: 4;
-	padding: 0.75rem 0.75rem 3.5rem;
+	padding: 0.75rem 0.75rem 3.25rem;
 	border-radius: 12px 12px 0 0;
 	background: var(--card-1);
 }
@@ -391,7 +402,7 @@ section a:not(.btn):hover {
 	z-index: 5;
 	display: grid;
 	place-items: center;
-	height: 6rem;
+	height: 5rem;
 	margin-top: -2.5rem;
 	border-top: 3px solid var(--lip-edge);
 	background: var(--lip);
@@ -414,8 +425,8 @@ section a:not(.btn):hover {
 .ob {
 	position: relative;
 	display: grid;
-	grid-template: 2.5rem minmax(0, 1fr) / 13rem minmax(0, 1fr);
-	height: 34rem;
+	grid-template: 2.25rem minmax(0, 1fr) / 13rem minmax(0, 1fr);
+	height: 23rem;
 	overflow: hidden;
 	border-radius: 8px;
 	background: var(--ob-bg);
@@ -485,23 +496,19 @@ section a:not(.btn):hover {
 }
 .ob-page {
 	overflow: hidden;
-	padding: 1.75rem 2.25rem;
+	padding: 1.375rem 2.25rem;
 }
 .ob-title {
-	margin-bottom: 0.875rem;
+	margin-bottom: 0.625rem;
 	font-size: 1.5rem;
 	font-weight: 700;
 	letter-spacing: -0.02em;
 	line-height: 1.2;
 }
-.ob-label {
-	margin-bottom: 0.375rem;
-	font-weight: 600;
-}
 .ob-props > div {
 	display: flex;
 	align-items: center;
-	width: 21rem;
+	width: 22rem;
 	min-height: 1.9375rem;
 	margin-left: -0.5rem;
 	padding-inline: 0.5rem;
@@ -519,7 +526,27 @@ section a:not(.btn):hover {
 	font-size: 1rem;
 }
 .ob-props dd {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
 	min-width: 0;
+}
+.ob s {
+	color: var(--ob-muted);
+	text-decoration-thickness: 1px;
+}
+.ob-arrow {
+	display: inline-grid;
+	color: var(--ob-accent);
+}
+.ob-props .is-new .ob-now {
+	font-weight: 620;
+}
+.ob-page [data-prop] {
+	cursor: pointer;
+}
+.ob-props > div:hover {
+	background: var(--ob-hover);
 }
 .ob-faint {
 	color: var(--ob-faint);
@@ -538,7 +565,7 @@ section a:not(.btn):hover {
 	display: grid;
 	gap: 0.875rem;
 	max-width: 23rem;
-	margin-top: 1.375rem;
+	margin-top: 1rem;
 	font-size: 0.9375rem;
 }
 .ob-inline {
@@ -553,12 +580,75 @@ section a:not(.btn):hover {
 	background-color: var(--ob-lit);
 }
 .is-new {
-	animation: filed 2.6s ease-out both;
+	background-color: var(--ob-lit);
 }
-@keyframes filed {
-	0%,
-	45% {
-		background-color: var(--ob-lit);
+
+/* Once, on load: the pointer picks Finished and the note follows. */
+.ob-cue {
+	position: absolute;
+	z-index: 3;
+	top: 14.9rem;
+	right: 7.5rem;
+	display: none;
+	align-items: flex-start;
+	pointer-events: none;
+}
+.is-intro .ob-cue {
+	display: flex;
+}
+.ob-cue svg {
+	width: 1.625rem;
+	height: 1.625rem;
+	fill: #1d1a16;
+	stroke: #fff;
+	stroke-width: 1.6;
+	stroke-linejoin: round;
+	filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.3));
+}
+.ob-cue span {
+	margin: 1.125rem 0 0 -0.125rem;
+	padding: 0.1875rem 0.625rem 0.25rem;
+	border-radius: 0.25rem 1rem 1rem;
+	background: #e6a23c;
+	color: #1d1a16;
+	font-size: 0.8125rem;
+	font-weight: 620;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.is-intro .ob-cue {
+		animation: reach 900ms var(--og-ease-out) 300ms both;
+	}
+	.is-intro .ob-page .is-new {
+		animation: lit 500ms ease-out 1250ms both;
+	}
+	.is-intro .ob-page .is-new :is(.ob-arrow, .ob-now) {
+		animation: arrive 350ms var(--og-ease-out) 1250ms both;
+	}
+	.is-intro .ob-page s {
+		animation: struck 350ms ease-out 1250ms both;
+	}
+}
+@keyframes reach {
+	from {
+		transform: translate(5rem, 5rem);
+		opacity: 0;
+	}
+}
+@keyframes lit {
+	from {
+		background-color: transparent;
+	}
+}
+@keyframes arrive {
+	from {
+		transform: translateX(-0.375rem);
+		opacity: 0;
+	}
+}
+@keyframes struck {
+	from {
+		color: var(--ob-text);
+		text-decoration-color: transparent;
 	}
 }
 
@@ -589,9 +679,9 @@ section a:not(.btn):hover {
 /* The menu and its prompts */
 .ob-panel {
 	position: absolute;
-	top: 3.75rem;
-	right: 2rem;
-	width: 25.5rem;
+	top: 3.375rem;
+	right: 1.5rem;
+	width: 24rem;
 	padding: 1.125rem;
 	border-radius: 12px;
 	background: var(--ob-bg);
@@ -637,7 +727,7 @@ section a:not(.btn):hover {
 	outline: 0;
 }
 .ob-rows {
-	max-height: 27.5rem;
+	max-height: 15rem;
 	padding: 0.5rem;
 	overflow-y: auto;
 }
@@ -785,6 +875,14 @@ section a:not(.btn):hover {
 .ob-options button:is(:hover, :focus-visible) {
 	background: var(--ob-hover);
 }
+.ob-options [aria-current] {
+	background: var(--ob-lit) !important;
+	font-weight: 620;
+}
+.ob-options [aria-current] svg:last-child {
+	margin-left: auto;
+	color: var(--ob-accent);
+}
 .ob-choices {
 	display: grid;
 	margin: 0.5rem 0;
@@ -829,8 +927,8 @@ section a:not(.btn):hover {
 }
 .ob-again {
 	position: absolute;
-	right: 2rem;
-	bottom: 2rem;
+	right: 1.5rem;
+	bottom: 1.5rem;
 	min-height: 2.5rem;
 	padding-inline: 1rem;
 	border: 0;
@@ -878,11 +976,13 @@ section.wrap + section.wrap {
 .split {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-	align-items: end;
+	align-items: start;
 	gap: 1rem 4rem;
-	margin-bottom: 2.75rem;
+	margin-bottom: 2.5rem;
 }
+/* Sets the first line of the paragraph on the heading's x-height. */
 .split p {
+	padding-top: 0.625rem;
 	max-width: 33rem;
 	text-wrap: pretty;
 }
@@ -904,7 +1004,7 @@ section.wrap + section.wrap {
 	box-shadow: 0 0 0 1px rgb(60 30 0 / 0.2), 0 18px 36px -16px rgb(60 30 0 / 0.55);
 }
 html:root[data-theme='dark'] .stage .shot {
-	box-shadow: 0 0 0 1px #4a4a4a, 0 18px 36px -12px rgb(0 0 0 / 0.75);
+	box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5), 0 18px 36px -12px rgb(0 0 0 / 0.6);
 }
 .pair {
 	display: grid;
@@ -921,7 +1021,7 @@ html:root[data-theme='dark'] .stage .shot {
 	margin-bottom: -1.75rem;
 }
 .band {
-	background: var(--og-well);
+	background: var(--band);
 }
 .film {
 	position: relative;
@@ -938,34 +1038,52 @@ html:root[data-theme='dark'] .stage .shot {
 }
 .trio {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 1.75rem 2.25rem;
-	padding: 2.5rem;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1.5rem;
+	padding: 1.5rem 1.5rem 1.375rem;
 }
-.with-menu {
-	position: relative;
-	grid-area: 1 / 2 / 3 / 3;
-	align-self: center;
-	margin-top: -3.5rem;
+.trio .shot {
+	width: 100%;
 }
-.stage .menu {
-	position: absolute;
-	top: 58.4%;
-	left: 4.1%;
-	width: 22.2%;
-	border-radius: 7px;
+.trio h3 {
+	margin-top: 1rem;
+	color: var(--stage-ink);
+	font-family: var(--me-display);
+	font-weight: 560;
+	letter-spacing: -0.02em;
 }
 .duo {
 	display: grid;
-	grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
-	gap: 3rem 2rem;
-	margin-top: 2.5rem;
+	grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+	gap: 3rem 2.5rem;
+	margin-top: 2.25rem;
+}
+.duo > div {
+	display: grid;
+	grid-template-rows: 1fr auto auto;
+	align-items: start;
 }
 .duo .shot {
 	width: 100%;
-	height: 17rem;
-	object-fit: cover;
-	object-position: 0 0;
+}
+/* The note lies on top of the board, like a card pulled from it. */
+.move {
+	padding-bottom: 1px;
+}
+.result {
+	position: relative;
+	width: 55%;
+	margin: -2.25rem 1.5rem 0 auto;
+}
+.result .shot {
+	box-shadow: 0 0 0 1px var(--og-line-strong), 0 18px 36px -14px rgb(0 0 0 / 0.45);
+}
+.result i {
+	position: absolute;
+	inset: 79.5% 3.5% 3% 3.5%;
+	border: 2px solid #d98a1f;
+	border-radius: 7px;
+	background: rgb(230 162 60 / 0.22);
 }
 .duo h3 {
 	margin: 1.25rem 0 0.25rem;
@@ -978,35 +1096,64 @@ html:root[data-theme='dark'] .stage .shot {
 	align-items: start;
 	padding-top: 0;
 }
-.recipes li {
-	border-top: 1px solid var(--og-line-strong);
-}
-.recipes li:last-child {
-	border-bottom: 1px solid var(--og-line-strong);
-}
-.recipes li a {
+.recipes ul {
 	display: grid;
-	grid-template-columns: 11rem minmax(0, 1fr);
+	gap: 1.375rem;
+}
+/* Each recipe is a card in the drawer: a tab, then its top edge. */
+.recipes li a {
+	position: relative;
+	display: grid;
+	grid-template-columns: 10.5rem minmax(0, 1fr) auto;
 	gap: 0.125rem 1.5rem;
-	align-items: baseline;
-	padding-block: 1.125rem;
+	align-items: center;
+	padding: 1rem 1.125rem;
+	border-top: 2px solid var(--tab-line);
+	border-radius: 0 6px 8px 8px;
+	background: var(--row);
 	color: var(--og-ink-body);
 	font-weight: 400;
 	text-decoration: none;
+	transition: transform 180ms var(--og-ease-out);
+}
+.recipes li a::before {
+	content: '';
+	position: absolute;
+	top: -0.6875rem;
+	left: 0;
+	width: 4rem;
+	height: 0.625rem;
+	border-radius: 5px 5px 0 0;
+	background: var(--tab-line);
 }
 .recipes strong {
 	color: var(--og-ink);
 	font: 560 1.1875rem/1.3 var(--me-display);
 	letter-spacing: -0.02em;
 }
-.recipes li a:hover strong {
+.recipes span {
+	text-wrap: balance;
+}
+.recipes svg {
+	width: 1.25rem;
+	height: 1.25rem;
 	color: var(--og-accent);
-	text-decoration: underline;
-	text-decoration-thickness: 1px;
-	text-underline-offset: 0.2em;
+	transition: transform 180ms var(--og-ease-out);
+}
+.recipes li a:hover {
+	transform: translateY(-2px);
+}
+.recipes li a:hover svg {
+	transform: translateX(4px);
 }
 
-.end {
+/* The closing band is amber in both themes. */
+html:root .end {
+	--field: #e6a23c;
+	--field-ink: #1d1a16;
+	--field-text: #3a2810;
+	--main-bg: #1d1a16;
+	--main-ink: #fdf6e8;
 	background: var(--field);
 	color: var(--field-text);
 }
@@ -1065,6 +1212,17 @@ html:root[data-theme='dark'] .stage .shot {
 	text-underline-offset: 0.25em;
 }
 
+@media (pointer: coarse) {
+	.ob-cue .click {
+		display: none;
+	}
+}
+@media (pointer: fine) {
+	.ob-cue .tap {
+		display: none;
+	}
+}
+
 /* Tablet and phone ---------------------------------------------------------- */
 @media (max-width: 66rem) {
 	.ob {
@@ -1077,14 +1235,14 @@ html:root[data-theme='dark'] .stage .shot {
 		padding-left: 0.75rem;
 	}
 	.ob-panel {
-		right: 1.25rem;
-		width: 23rem;
-	}
-	.ob-props > div {
-		width: 19rem;
+		right: 1rem;
+		width: 21rem;
 	}
 	.ob-body {
 		max-width: 19rem;
+	}
+	.ob-cue {
+		right: 4rem;
 	}
 }
 @media (max-width: 52rem) {
@@ -1102,35 +1260,66 @@ html:root[data-theme='dark'] .stage .shot {
 	.end ol {
 		grid-template-columns: minmax(0, 1fr);
 	}
+	/* A phone gets the note as a card and the menu as a sheet over its foot. */
 	.ob {
 		display: block;
 		height: auto;
 	}
 	.ob-bar {
-		height: 2.5rem;
+		display: none;
 	}
 	.ob-page {
-		padding: 1.25rem 1.125rem 1.5rem;
+		padding: 1rem 1.125rem 0.75rem;
+	}
+	.ob-title {
+		margin-bottom: 0.25rem;
+		font-size: 1.25rem;
 	}
 	.ob-props > div {
 		width: auto;
+		min-height: 2.125rem;
+	}
+	/* Only a change brings in more rows. Doing it on touch would move the menu under the finger. */
+	.ob-props > div:not([data-core], .is-new),
+	.ob-body:not(:has(.is-new)) {
+		display: none;
+	}
+	[data-active='preset'] .ob-props > [data-prop='genres'] {
+		display: flex;
+	}
+	.ob-props dt {
+		flex-basis: 6.5rem;
 	}
 	.ob-body {
 		max-width: none;
+		margin-block: 0.5rem;
 	}
 	.ob-panel {
 		position: relative;
 		inset: auto;
 		width: auto;
-		margin: 0 0.625rem 0.75rem;
+		padding: 0.875rem 0.75rem 0.75rem;
+		border-radius: 14px 14px 0 0;
+		box-shadow: 0 0 0 1px var(--ob-line), 0 -10px 24px -10px rgb(60 36 4 / 0.35);
+	}
+	.ob-panel h3 {
+		margin-left: 0.625rem;
+	}
+	.ob-panel:has([data-pick]) :is(.ob-about, [data-pick]) {
+		display: none;
+	}
+	.ob-options {
+		margin-top: 0;
 	}
 	.ob-rows {
 		max-height: 15.5rem;
 	}
 	.ob-row,
 	.ob-act,
-	.ob-options button,
 	.ob-choices label {
+		min-height: 2.75rem;
+	}
+	.ob-options button {
 		min-height: 2.75rem;
 	}
 	.ob-act {
@@ -1143,6 +1332,17 @@ html:root[data-theme='dark'] .stage .shot {
 		min-height: 2.75rem;
 		margin: 0 0.625rem 0.75rem;
 	}
+	/* Below the table, which it would cover up here. */
+	.ob-toast {
+		position: static;
+		max-width: none;
+		margin: 0 0.625rem 0.75rem;
+	}
+	.ob-cue {
+		top: auto;
+		right: 2.75rem;
+		bottom: 2.5rem;
+	}
 }
 @media (max-width: 40rem) {
 	.wrap {
@@ -1154,18 +1354,48 @@ html:root[data-theme='dark'] .stage .shot {
 	.drawer {
 		width: calc(100% - 1rem);
 	}
+	.hero {
+		gap: 0.875rem;
+		padding-block: 0.5rem 0.75rem;
+	}
+	.pitch {
+		gap: 1rem;
+	}
+	.pitch p:first-child {
+		font-size: 1rem;
+		line-height: 1.45;
+	}
+	.cta {
+		gap: 0.5rem;
+	}
+	.cta .btn {
+		flex: 1;
+		justify-content: center;
+		padding-inline: 0.5rem;
+		font-size: 0.9375rem;
+		white-space: nowrap;
+	}
+	/* The desktop tab, narrower. */
 	.deck {
-		--step: 29.5cqw;
-		--tab: 33cqw;
-		--inset: 0.25rem;
+		--step: 6.75rem;
+		--tab: 7rem;
+		--inset: 0.375rem;
 		--first: 0.75rem;
 	}
+	.deck {
+		padding-top: 3.625rem;
+	}
 	.dividers button {
-		font-size: 0.8125rem;
-		letter-spacing: -0.025em;
+		top: calc(0.875rem - var(--d) * 0.6875rem);
+	}
+	.dividers .long {
+		display: none;
+	}
+	.dividers .short {
+		display: inline;
 	}
 	.dividers button::after {
-		clip-path: polygon(0 100%, 9% 12%, 13% 0, 87% 0, 91% 12%, 100% 100%);
+		clip-path: path('M0 45 C9 45 10 40 13 30 L18 12 C20.5 3 23 0 31 0 H81 C89 0 91.5 3 94 12 L99 30 C102 40 103 45 112 45 Z');
 	}
 	.folder {
 		padding-inline: 0.5rem;
@@ -1184,23 +1414,18 @@ html:root[data-theme='dark'] .stage .shot {
 	}
 	.trio {
 		grid-template-columns: minmax(0, 1fr);
-		gap: 1.125rem;
+		gap: 1.5rem;
 		padding: 1.125rem;
 	}
-	.with-menu {
-		grid-area: auto;
-		margin-top: 0;
-		padding-bottom: 19%;
-	}
-	.stage .menu {
-		top: 45%;
-	}
-	.duo .shot {
-		height: auto;
-		object-fit: contain;
+	.result {
+		width: 72%;
+		margin: -1rem 0.75rem 0 auto;
 	}
 	.recipes li a {
-		grid-template-columns: minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+	.recipes li a svg {
+		grid-area: 1 / 2 / 3 / 3;
 	}
 	.film .btn {
 		position: static;

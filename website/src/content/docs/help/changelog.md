@@ -40,7 +40,7 @@ Requires **Obsidian 1.13.4 or newer** (up from 1.12.7).
 - **New settings tab** built on Obsidian's settings components, in three groups: Editing, Menu, and Automation. Lists open as their own pages, and Obsidian's settings search finds MetaEdit's settings. Your settings carry over. Some have new names: "UI Elements" is now "Right-click menu", "Edit Meta menu" is "Hide properties", and the Edit mode choices "All Single", "All Multi", and "Some Multi" are "One value", "List", and "List for chosen properties".
 - **Link suggestions in Edit aliases.** Typing `[[` suggests notes, and the alias is saved as a link.
 - The edit and create prompts keep keyboard focus in the field on Obsidian 1.13 and newer.
-- Turning on Progress properties and the Kanban board helper together no longer shows an error notice. Warnings are labeled `(WARNING)`.
+- Turning on Progress Properties and the Kanban board helper together no longer shows an error notice. Warnings are labeled `(WARNING)`.
 
 ## 1.10.3 (2026-07-13)
 

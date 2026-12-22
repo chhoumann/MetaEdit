@@ -34,7 +34,7 @@ Due Date::
 - [ ] <% tp.file.cursor() %>
 ```
 
-[`autoprop`](/api/auto-properties/) opens the prompt for `Status`, then `Priority`, and Templater writes the answers into the inline fields. Create Auto Properties named exactly `Status` and `Priority`, and turn Auto Properties on in [settings](/reference/settings/#auto-properties). The `??` defaults keep a cancelled prompt from printing `null`.
+[`autoprop`](/api/auto-properties/) opens the prompt for `Status`, then `Priority`, and Templater writes the answers into the inline fields. Create Auto Properties named exactly `Status` and `Priority`, and turn Auto Properties on in [settings](/reference/settings/#pick-from-a-list-instead-of-typing). The `??` defaults keep a cancelled prompt from printing `null`.
 
 The `Total`, `Complete`, and `Incomplete` properties are for [Progress Properties](/guides/progress-properties/). Add those three names under "Tracked task counts" and MetaEdit updates them as you check tasks off. The template creates them because MetaEdit only updates properties that exist.
 

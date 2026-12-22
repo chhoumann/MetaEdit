@@ -15,7 +15,7 @@ Rows always come in the same order: the two bold rows that add something new, ta
 ## Something is missing
 
 - **It's inside a code block.** MetaEdit treats code as an example and leaves it alone. Fields inside Admonition boxes (`ad-note` and friends) do count.
-- **You hid it.** Check [Hide properties](/reference/settings/#hide-properties) in the settings.
+- **You hid it.** Check [Hide properties](/reference/settings/#tidy-up-a-crowded-menu) in the settings.
 - **It's a group, not a value.** Properties can contain other properties. You'll see the values inside, but not the group itself. See [nested properties](#nested-properties).
 - **The file isn't a note.** PDFs, images, and canvases don't have properties to edit.
 - **The properties block is broken.** If the text between the `---` lines isn't valid, MetaEdit may have nothing to show from it. Switch the note to source mode to fix it. Tags and inline fields still work.

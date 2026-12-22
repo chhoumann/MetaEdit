@@ -3,38 +3,31 @@ title: Installation
 description: Install MetaEdit from inside Obsidian, check that it's running, and see which Obsidian version you need.
 ---
 
-MetaEdit installs from inside Obsidian, and there's nothing to set up before you use it.
+MetaEdit installs from inside Obsidian, on a computer or a phone, and there's nothing to set up before you use it.
 
-1. Open **Settings** and go to **Community plugins**. If Obsidian asks you to turn off Restricted mode, do that first.
-2. Select **Browse** and search for **MetaEdit**.
-3. Select **Install**, then **Enable**.
+You need Obsidian 1.13.4 or newer, on desktop or mobile. No other plugins are required.
 
-Now open any note, press `Ctrl/⌘+P`, and type "MetaEdit". If **MetaEdit: Run** shows up, you're ready for your [first edits](/getting-started/quick-start/).
+1. Open **Settings**. On a phone, swipe in from the left edge and tap the gear.
+2. Go to **Community plugins**. If Obsidian asks you to turn off Restricted mode, do that first.
+3. Select **Browse** and search for **MetaEdit**.
+4. Select **Install**, then **Enable**.
 
-## What you need
+## Check that it works
 
-| Requirement | Supported |
-| --- | --- |
-| Obsidian | 1.13.4 or newer |
-| Devices | Windows, macOS, Linux, iOS, and Android |
-| Other plugins | None |
-| Current MetaEdit version | 1.12.2 |
+Open any note, press `Ctrl/⌘+P`, and type "MetaEdit". On a phone, swipe down on the note to get the same list of commands.
 
-:::note[On an older Obsidian?]
-You can still install MetaEdit. Obsidian picks the newest version that works for you: 1.10.3 on Obsidian 1.12.7 to 1.13.3, and 1.8.4 on anything older. These docs describe the current version, so update Obsidian if something here is missing.
-:::
+If **MetaEdit: Run** shows up, you're ready for your [first edits](/getting-started/quick-start/).
 
-## Where to find it
-
-MetaEdit doesn't add a button to the sidebar. You open it in one of two ways:
-
-- Run **MetaEdit: Run** from the command palette. Give it a hotkey if you use it a lot.
-- Right-click a note and choose **Edit Meta**.
+There's a second way in: right-click a note and choose **Edit Meta**. On a phone, press and hold the note instead.
 
 ![Right-clicking the note Dune in the file explorer, with Edit Meta highlighted in the menu](../../../assets/media/edit-meta-file-menu-light.png)
 ![Right-clicking the note Dune in the file explorer, with Edit Meta highlighted in the menu](../../../assets/media/edit-meta-file-menu-dark.png)
 
-If **Edit Meta** isn't there, turn on [Right-click menu](/reference/settings/#right-click-menu) in MetaEdit's settings.
+MetaEdit doesn't add a button to the sidebar. If **Edit Meta** is missing from the menu, turn on [Right-click menu](/reference/settings/#open-metaedit-with-a-right-click) in its settings.
+
+:::note[On an older Obsidian?]
+You can still install MetaEdit. Obsidian picks the newest version that works for you: 1.10.3 on Obsidian 1.12.7 to 1.13.3, and 1.8.4 on anything older. These docs describe the current version, 1.12.2, so update Obsidian if something here is missing.
+:::
 
 ## Plugins it works well with
 

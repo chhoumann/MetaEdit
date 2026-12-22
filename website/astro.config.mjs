@@ -2,12 +2,15 @@
 import { defineConfig } from 'astro/config';
 import { createObsidianDocsConfig } from './src/obsidian-guide-theme/config/createObsidianDocsConfig.ts';
 
-/** Loads the site's palette and type on every page, on top of the shared theme. */
-const siteStyles = {
-	name: 'metaedit-site-styles',
+/** Loads the site's palette, type, and navigation script on every page, on top of the shared theme. */
+const siteExtras = {
+	name: 'metaedit-site-extras',
 	hooks: {
-		/** @param {{ injectScript: (stage: 'page-ssr', content: string) => void }} options */
-		'astro:config:setup': ({ injectScript }) => injectScript('page-ssr', "import '/src/styles/site.css';"),
+		/** @param {{ injectScript: (stage: 'page-ssr' | 'page', content: string) => void }} options */
+		'astro:config:setup': ({ injectScript }) => {
+			injectScript('page-ssr', "import '/src/styles/site.css';");
+			injectScript('page', "import '/src/scripts/nav.ts';");
+		},
 	},
 };
 
@@ -22,7 +25,7 @@ const config = createObsidianDocsConfig({
 	sidebar: [
 		{
 			label: 'Start here',
-			items: ['index', 'getting-started/installation', 'getting-started/quick-start', 'concepts/metadata-in-obsidian'],
+			items: ['getting-started/installation', 'getting-started/quick-start', 'concepts/metadata-in-obsidian'],
 		},
 		{
 			label: 'Everyday guides',
@@ -80,6 +83,6 @@ const config = createObsidianDocsConfig({
 	},
 });
 
-config.integrations?.push(siteStyles);
+config.integrations?.push(siteExtras);
 
 export default defineConfig(config);

@@ -3,10 +3,10 @@ title: Bulk edit
 description: Add or change one property on every note in a folder or selection, and decide what happens to notes that already have it.
 ---
 
-You imported forty book notes, and none of them say what they are. Right-click the folder, type `type` and `book`, and all forty do.
+You imported a folder of books, and most of them don't say which format you own. Right-click the folder, enter `format` and `Ebook`, and every gap is filled.
 
-![Right-clicking the Library folder, choosing Bulk edit, entering format and Ebook, skipping notes that already have it, and the result: 2 added, 2 skipped across 4 notes](../../../assets/media/bulk-edit-flow-light.gif)
-![Right-clicking the Library folder, choosing Bulk edit, entering format and Ebook, skipping notes that already have it, and the result: 2 added, 2 skipped across 4 notes](../../../assets/media/bulk-edit-flow-dark.gif)
+![A table of seven books, five without a format. Right-clicking the Library folder, choosing Bulk edit, and entering format and Ebook fills in the five empty cells](../../../assets/media/bulk-edit-flow-light.gif)
+![A table of seven books, five without a format. Right-clicking the Library folder, choosing Bulk edit, and entering format and Ebook fills in the five empty cells](../../../assets/media/bulk-edit-flow-dark.gif)
 
 1. In the file explorer, right-click a folder and choose **Bulk edit metadata in this folder (and subfolders)**. For a handful of notes, select them first, right-click, and choose **Bulk edit metadata in selected notes**.
 2. Type the property's name and press Enter.
@@ -47,6 +47,6 @@ A message sums up what happened and stays for ten seconds:
 - It writes what you type. Your [Auto Property](/guides/auto-properties/) lists don't come up.
 - You can't use it to set an empty value.
 - If **Edit mode** treats the property [as a list](/guides/lists-and-multi-values/), your value is saved as a list with one item.
-- Neither menu item there? Turn on [Right-click menu](/reference/settings/#right-click-menu).
+- Neither menu item there? Turn on [Right-click menu](/reference/settings/#open-metaedit-with-a-right-click).
 
 For worked examples, see the [vault cleanup recipes](/cookbook/bulk-cleanups/).

@@ -27,7 +27,7 @@ Leave out what you won't fill in. You can always add more later.
 
 You'll set `status` and `genres` on every book, so let MetaEdit offer you the choices.
 
-1. Open **Settings**, go to **MetaEdit**, and turn on **Auto properties**.
+1. Open **Settings**, go to **MetaEdit**, and turn on **Auto Properties**.
 2. Select **Preset values**, then **Add auto property**.
 3. Name it `status`, keep it on **Single**, and add `To Read`, `Reading`, `Finished`, and `Abandoned`.
 4. Add another called `genres`, choose **Multi**, and add the genres you read.

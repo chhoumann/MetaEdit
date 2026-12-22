@@ -1,9 +1,11 @@
 import {
 	confirmView,
+	esc,
 	freshNote,
 	freshShelf,
 	newPropertyView,
 	noteView,
+	opening,
 	optionRows,
 	pickerView,
 	policyView,
@@ -12,6 +14,8 @@ import {
 	promptView,
 	shelfView,
 	widgetView,
+	shown,
+	type Change,
 	type Kind,
 	type Prop,
 } from './demo-view';
@@ -29,6 +33,8 @@ let tab: Tab = 'edit';
 let note = freshNote();
 let shelf = freshShelf();
 let editing: Prop | null = null;
+/** How the property being edited looked before, for the old value in the note. */
+let before = '';
 
 const values = (key: string): string[] => {
 	const value = note.props.find((p) => p.key === key)?.value ?? [];
@@ -55,11 +61,17 @@ function open(html: string, focus = true, key?: string) {
 	}
 }
 
+/** The value of a property as the note shows it. */
+function display(key: string): string {
+	const prop = note.props.find((p) => p.key === key);
+	return prop ? shown(prop) : esc(note.inline.find((f) => f.key === key)?.value ?? '');
+}
+
 function paint(changed?: string) {
-	page.innerHTML = noteView(note);
-	if (changed !== undefined)
-		for (const el of page.querySelectorAll<HTMLElement>('[data-prop]'))
-			if (el.dataset.prop === changed) el.classList.add('is-new');
+	const change: Change | undefined =
+		changed === undefined ? undefined : { key: changed, from: before === display(changed) ? '' : before };
+	page.innerHTML = noteView(note, change);
+	before = '';
 }
 
 /** Close the menu so the change in the note is in plain sight. */
@@ -72,6 +84,7 @@ function done(changed?: string) {
 
 function start(next: Tab, focus: boolean) {
 	tab = next;
+	deck.classList.remove('is-intro');
 	deck.dataset.active = next;
 	for (const t of tabs) {
 		const on = t.dataset.tab === next;
@@ -85,8 +98,10 @@ function start(next: Tab, focus: boolean) {
 		open(policyView(), focus);
 	} else {
 		note = freshNote();
-		paint();
-		open(next === 'edit' ? pickerView(note) : presetView('status', values('status')), focus, 'status');
+		page.innerHTML = noteView(note, next === 'edit' ? opening : undefined);
+		const key = next === 'edit' ? 'status' : 'genres';
+		before = display(key);
+		open(presetView(key, values(key)), focus, key);
 	}
 }
 
@@ -94,6 +109,7 @@ const kindOf = (value: string): Kind =>
 	/^\d{4}-\d{2}-\d{2}$/.test(value) ? 'date' : /^-?\d+(\.\d+)?$/.test(value) ? 'number' : 'text';
 
 function edit(key: string) {
+	before = key === '#' ? '' : display(key);
 	if (key === '#') return open(promptView(`Rename #${note.tag} to`, '#', note.tag), true, key);
 	if (presets[key] && note.props.some((p) => p.key === key)) return open(presetView(key, values(key)), true, key);
 	const prop = note.props.find((p) => p.key === key);
@@ -106,6 +122,7 @@ function edit(key: string) {
 }
 
 function move(key: string) {
+	before = '';
 	const prop = note.props.find((p) => p.key === key);
 	if (prop && note.inline.some((f) => f.key === key)) {
 		toast.textContent = `MetaEdit could not transform '${key}': An inline field with this name already exists.`;
@@ -185,6 +202,7 @@ function save(form: HTMLFormElement) {
 const actions: Record<string, (el: HTMLElement) => void> = {
 	edit: (el) => edit(el.dataset.key!),
 	delete: (el) => {
+		before = '';
 		note.props = note.props.filter((p) => p.key !== el.dataset.key);
 		note.inline = note.inline.filter((f) => f.key !== el.dataset.key);
 		done();
@@ -208,12 +226,17 @@ const actions: Record<string, (el: HTMLElement) => void> = {
 		const { key, value } = el.dataset as { key: string; value: string };
 		if (el.hasAttribute('data-learn')) presets[key]!.choices.push(value);
 		const prop = note.props.find((p) => p.key === key);
-		if (prop) prop.value = value;
-		done(key);
+		if (!prop) return;
+		before = display(key);
+		prop.value = value;
+		paint(key);
+		// Stays open here, unlike in Obsidian, so you can keep clicking and watch the note.
+		open(presetView(key, values(key)), false, key);
 	},
 };
 
 deck.addEventListener('click', (event) => {
+	deck.classList.remove('is-intro');
 	const el = (event.target as Element).closest<HTMLElement>('[data-do]');
 	if (el) actions[el.dataset.do!]?.(el);
 });
@@ -230,7 +253,7 @@ panel.addEventListener('input', (event) => {
 		for (const li of panel.querySelectorAll<HTMLElement>('.ob-rows li'))
 			li.hidden = !(li.dataset.key === '#' ? `#${note.tag}` : li.dataset.key!).toLowerCase().includes(q);
 	}
-	if (el.matches('[data-pick]')) panel.querySelector('[data-options]')!.innerHTML = optionRows('status', el.value);
+	if (el.matches('[data-pick]')) panel.querySelector('[data-options]')!.innerHTML = optionRows('status', el.value, values('status')[0]);
 });
 
 panel.addEventListener('keydown', (event) => {
@@ -267,7 +290,11 @@ const point = (event: Event) => {
 panel.addEventListener('pointerover', point);
 panel.addEventListener('focusin', point);
 
-light('status');
+// Clicking a property in the note opens it, like "Edit Meta" on a property does.
+page.addEventListener('click', (event) => {
+	const key = (event.target as Element).closest<HTMLElement>('[data-prop]')?.dataset.prop;
+	if (key) edit(key);
+});
 for (const t of tabs) t.addEventListener('click', () => start(t.dataset.tab as Tab, false));
 deck.querySelector('[role=tablist]')!.addEventListener('keydown', (event) => {
 	const step = { ArrowRight: 1, ArrowLeft: -1 }[(event as KeyboardEvent).key];

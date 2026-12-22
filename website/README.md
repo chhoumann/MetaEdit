@@ -26,10 +26,10 @@ pnpm run deploy     # build + wrangler deploy (needs a Cloudflare-authenticated 
 - `src/content/docs/` - all docs pages. The sidebar decides their order and grouping, so a
   page's folder doesn't have to match its section.
 - `src/pages/index.astro` and `src/landing/` - the landing page. `demo-view.ts` holds the
-  markup of the working model in the hero and `demo.ts` its behavior. The landing page takes
-  the place of `src/content/docs/index.md`, which is still what `/index.md`, `llms.txt`, and
-  `llms-full.txt` serve. Astro prints one route conflict warning about this on every build.
+  markup of the working model in the hero and `demo.ts` its behavior. `home.md` is the
+  landing page as Markdown, served at `/index.md`.
 - `src/styles/site.css` - MetaEdit's palette and type, layered over the shared theme.
+- `src/scripts/nav.ts` - keeps the current page in view in the sidebar.
 - `src/obsidian-guide-theme/` - the shared obsidian.guide Starlight theme. It is a synced
   copy; don't edit it here. Update it from the theme's source repo with its
   `scripts/sync-theme.mjs`, and check for drift with `--check`.

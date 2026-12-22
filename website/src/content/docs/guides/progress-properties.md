@@ -13,7 +13,7 @@ That's useful on its own, and more so when you list your projects in a table and
 
 First, tell MetaEdit which properties hold the counts:
 
-1. Open **Settings**, go to **MetaEdit**, and turn on **Progress properties**.
+1. Open **Settings**, go to **MetaEdit**, and turn on **Progress Properties**.
 2. Select **Tracked task counts**, then **+**, and type a property name. Any name works.
 3. Choose what it counts: all tasks, completed tasks, or incomplete tasks.
 
@@ -26,7 +26,7 @@ To add one to a whole folder, use [bulk edit](/guides/bulk-edit/).
 
 ## What counts as done
 
-Tasks marked `[x]` are complete. Everything else is incomplete, including markers some themes use, like `[/]` and `[-]`. In the picture above, "Migrate DNS" is marked `[/]`. Obsidian draws a check mark there, but MetaEdit counts it as unfinished.
+Tasks marked `[x]` are complete. Everything else is incomplete, including markers some themes use, like `[/]` and `[-]`. Obsidian may draw a check mark for those, but MetaEdit counts them as unfinished.
 
 Subtasks count like any other task.
 

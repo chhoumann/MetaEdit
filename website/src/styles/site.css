@@ -18,7 +18,7 @@ html:root {
 
 html:root[data-theme='light'] {
 	--og-canvas: #fcfbf9;
-	--og-chrome: rgb(252 251 249 / 0.84);
+	--og-chrome: #fcfbf9;
 	--og-sidebar: #f8f6f2;
 	--og-surface: #ffffff;
 	--og-raised: #ffffff;
@@ -50,7 +50,7 @@ html:root[data-theme='light'] {
 html:root,
 html:root[data-theme='dark'] {
 	--og-canvas: #14120f;
-	--og-chrome: rgb(20 18 15 / 0.82);
+	--og-chrome: #14120f;
 	--og-sidebar: #171512;
 	--og-surface: #1b1815;
 	--og-raised: #221e1a;
@@ -77,12 +77,20 @@ html:root[data-theme='dark'] {
 	--og-backdrop: rgb(8 6 3 / 0.66);
 }
 
-/* Titles use the letterform of a library drawer label. */
-.og-title-row h1#_top {
+/* Titles and section headings use the letterform of a library drawer label. */
+.og-title-row h1#_top,
+html .sl-markdown-content h2:not(:where(.not-content *)) {
 	font-family: var(--me-display);
 	font-weight: 560;
-	letter-spacing: -0.028em;
+	letter-spacing: -0.026em;
 	word-spacing: -0.05em;
+}
+
+/* The bars are opaque, so page text never shows through them. */
+html .page > .header,
+html .og-toc-bar {
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
 }
 
 /* Screenshots come in light and dark pairs named *-light.* and *-dark.*. Astro
@@ -94,6 +102,22 @@ html:root[data-theme='dark'] {
 .sl-markdown-content img {
 	border: 1px solid var(--og-line-strong);
 	border-radius: var(--og-radius);
+}
+/* Small captures stay at the size they have in Obsidian. */
+.sl-markdown-content img:is([src*='edit-meta-file-menu'], [src*='kanban-note']) {
+	max-width: min(100%, 23.5rem);
+}
+.sl-markdown-content
+	img:is(
+		[src*='note-counts'],
+		[src*='property-picker'],
+		[src*='settings-'],
+		[src*='autoprop-settings'],
+		[src*='edit-mode-some-multi'],
+		[src*='progress-properties-panel'],
+		[src*='kanban-helper-panel']
+	) {
+	max-width: min(100%, 32.75rem);
 }
 html:root[data-theme='light'] .sl-markdown-content img[src*='-dark.'],
 html:root[data-theme='dark'] .sl-markdown-content img[src*='-light.'] {
@@ -138,13 +162,21 @@ html .sl-markdown-content blockquote + blockquote:not(:where(.not-content *)) {
 	margin-top: 0.5rem;
 }
 
-/* Entries under a level 4 heading, such as each message in Troubleshooting. */
-html .sl-markdown-content .sl-heading-wrapper.level-h4:not(:first-child) {
-	margin-top: 2.5rem;
+/* The part of a message that depends on your vault. */
+html .sl-markdown-content blockquote code:not(:where(.not-content *)) {
+	padding: 0.0625rem 0.25rem;
+	border: 0;
+	border-radius: 3px;
+	background-color: rgb(230 162 60 / 0.24);
+	color: #ffd595;
+	font-family: inherit;
+	font-size: 1em;
+	font-weight: 550;
+	line-height: inherit;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
 }
-html .sl-markdown-content .sl-heading-wrapper.level-h4 h4 {
-	font-size: 1.0625rem;
-}
+
 html .sl-markdown-content blockquote + p {
 	margin-top: 1rem;
 }

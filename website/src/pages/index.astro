@@ -4,8 +4,11 @@ import interLatin from '@fontsource-variable/inter/files/inter-latin-opsz-normal
 import besleyLatin from '@fontsource-variable/besley/files/besley-latin-wght-normal.woff2?url';
 import bulkDark from '../assets/media/bulk-edit-dark.mp4?url';
 import bulkLight from '../assets/media/bulk-edit-light.mp4?url';
+import { getImage } from 'astro:assets';
 import Shot from '../landing/Shot.astro';
-import { freshNote, noteView, pickerView } from '../landing/demo-view';
+import bulkDoneDark from '../assets/media/bulk-done-dark.png';
+import bulkDoneLight from '../assets/media/bulk-done-light.png';
+import { freshNote, noteView, opening, presetView } from '../landing/demo-view';
 import OgIcon from '../obsidian-guide-theme/components/OgIcon.astro';
 import ThemeToggle from '../obsidian-guide-theme/components/ThemeToggle.astro';
 import '../obsidian-guide-theme/styles/fonts.css';
@@ -18,20 +21,27 @@ const description =
 	'A free Obsidian plugin for the details your notes carry: statuses, dates, ratings, tags. Change them from one menu, pick from your own lists, or update a whole folder at once.';
 const start = '/getting-started/quick-start/';
 const install = 'https://obsidian.md/plugins?id=metaedit';
+
 const note = freshNote();
 
 const tabs = [
-	{ id: 'edit', label: 'Change a value' },
-	{ id: 'preset', label: 'Pick from a list' },
-	{ id: 'folder', label: 'Update a folder' },
+	{ id: 'edit', label: 'Change a value', short: 'Change' },
+	{ id: 'preset', label: 'Pick from a list', short: 'Pick' },
+	{ id: 'folder', label: 'Update a folder', short: 'Bulk' },
 ];
+const films = await Promise.all(
+	[
+		{ theme: 'light', src: bulkLight, still: bulkDoneLight },
+		{ theme: 'dark', src: bulkDark, still: bulkDoneDark },
+	].map(async ({ theme, src, still }) => ({ theme, src, poster: (await getImage({ src: still, width: 2240 })).src })),
+);
 const tree = ['Dune', 'Piranesi', 'Project Hail Mary', 'The Left Hand of Darkness'];
 
 const recipes = [
-	['/cookbook/reading-tracker/', 'Reading tracker', 'A bookshelf that sorts itself by status and rating.'],
-	['/cookbook/kanban-status-sync/', 'Project board', 'Drag a card, and the project note changes its status.'],
-	['/cookbook/task-dashboard/', 'Task dashboard', 'Every open task in one table, each with a Done button.'],
-	['/cookbook/bulk-cleanups/', 'Vault cleanup', 'Three ways to tidy hundreds of notes without opening them.'],
+	['/cookbook/reading-tracker/', 'Reading tracker', 'A bookshelf sorted by status and rating.'],
+	['/cookbook/kanban-status-sync/', 'Project board', 'Drag a card and its note keeps up.'],
+	['/cookbook/task-dashboard/', 'Task dashboard', 'Open tasks with Done buttons.'],
+	['/cookbook/bulk-cleanups/', 'Vault cleanup', 'Tidy hundreds of notes in one go.'],
 ];
 ---
 
@@ -66,15 +76,14 @@ const recipes = [
 		<div class="field">
 			<header class="top wrap">
 				<a class="brand" href="/" aria-current="page"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
-						<path class="mark-back" d="M4 8.500A2.500 2.500 0 0 1 6.500 6H28v17H4z" />
+						<path class="mark-back" d="M4 8.5A2.5 2.5 0 0 1 6.5 6H28v17H4z" />
 						<path class="mark-card" d="M2 7a3 3 0 0 1 3-3h7.200a3 3 0 0 1 2.400 1.200L16.400 7.600a1 1 0 0 0 .8.4H27a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" />
-						<path class="mark-key" d="M6.500 13h6v3.600h-6zM6.500 19.400h6V23h-6z" />
-						<path class="mark-value" d="M14.500 13h11v3.600h-11zM14.500 19.400H22V23h-7.500z" />
+						<path class="mark-key" d="M6.5 13h6v3.600h-6zM6.5 19.400h6V23h-6z" />
+						<path class="mark-value" d="M14.5 13h11v3.600h-11zM14.5 19.400H22V23h-7.5z" />
 					</svg>MetaEdit</a>
 				<nav aria-label="Main">
 					<a href={start}>Docs</a>
 					<a class="wide" href="/cookbook/reading-tracker/">Recipes</a>
-					<a class="wide" href="/api/overview/">API</a>
 					<a class="og-icon-btn" href={site.repoUrl} aria-label="MetaEdit on GitHub"><OgIcon name="github" /></a>
 					<ThemeToggle />
 				</nav>
@@ -88,27 +97,29 @@ const recipes = [
 						Open one menu and they’re all there to change.
 					</p>
 					<p class="cta">
-						<a class="btn btn-main" href={start}>Start here</a>
-						<a class="btn" href={install}>Get it for Obsidian</a>
+						<a class="btn btn-main" href={install}>Install in Obsidian</a>
+						<a class="btn" href={start}>Read the guide</a>
 					</p>
 				</div>
 			</main>
 
 			<div class="drawer wrap">
-				<div class="deck" data-deck data-active="edit">
+				<div class="deck is-intro" data-deck data-active="edit">
 					<div class="dividers" role="tablist" aria-label="What to try">
 						{
-							tabs.map(({ id, label }, i) => (
+							tabs.map(({ id, label, short }, i) => (
 								<button
 									type="button"
 									role="tab"
+									aria-label={label}
 									id={`tab-${id}`}
 									data-tab={id}
 									aria-controls="demo"
 									aria-selected={i === 0 ? 'true' : 'false'}
 									tabindex={i === 0 ? 0 : -1}
 								>
-									{label}
+									<span class="long">{label}</span>
+									<span class="short" aria-hidden="true">{short}</span>
 								</button>
 							))
 						}
@@ -120,8 +131,13 @@ const recipes = [
 								<p>Library</p>
 								{tree.map((name) => <span class={name === 'Dune' ? 'is-on' : undefined}>{name}</span>)}
 							</div>
-							<div class="ob-page" data-page set:html={noteView(note)} />
-							<div class="ob-panel" data-panel set:html={pickerView(note)} />
+							<div class="ob-page" data-page set:html={noteView(note, opening)} />
+							<div class="ob-panel" data-panel set:html={presetView('status', ['Finished'])} />
+							<div class="ob-cue" aria-hidden="true">
+								<svg viewBox="0 0 24 24"><path d="M4 2l15.5 11.5-7 .9 4 7.800-3 1.5-3.9-7.9L4 20.5z" /></svg>
+								<span class="click">Click one</span>
+								<span class="tap">Tap one</span>
+							</div>
 							<button type="button" class="ob-again" data-again data-do="again" hidden>Open the menu again</button>
 							<p class="ob-toast" role="status" data-toast hidden></p>
 						</div>
@@ -130,7 +146,7 @@ const recipes = [
 			</div>
 
 			<div class="lip">
-				<p class="holder">Try it. Everything in this menu works.</p>
+				<p class="holder">Try it. This is a working model.</p>
 			</div>
 		</div>
 
@@ -162,11 +178,8 @@ const recipes = [
 				</div>
 				<figure class="film" data-film>
 					{
-						[
-							['light', bulkLight],
-							['dark', bulkDark],
-						].map(([theme, src]) => (
-							<video class={`only-${theme}`} src={`${src}#t=7.9`} data-src={src} width="1600" height="1000" muted loop playsinline preload="metadata" aria-label="Recording of Obsidian: the Library folder is right-clicked, the property format is set to Ebook, notes that already have it are skipped, and MetaEdit reports 2 added and 2 skipped across 4 notes" />
+						films.map(({ theme, src, poster }) => (
+							<video class={`only-${theme}`} src={src} poster={poster} width="1680" height="780" muted playsinline preload="none" aria-label="Recording of Obsidian: a table of seven books, five without a format. The Library folder is right-clicked, format is set to Ebook, and the five empty cells fill in" />
 						))
 					}
 					<button type="button" class="btn btn-main" data-play>Play the recording</button>
@@ -178,31 +191,43 @@ const recipes = [
 			<div class="split">
 				<h2>Every property gets the right editor</h2>
 				<p>
-					Dates open a calendar and lists open as chips, using Obsidian’s own fields. A date stays a date, a number stays a
-					number, and if a property has the wrong type you can switch it right there.{" "}
+					MetaEdit opens the same fields Obsidian uses at the top of your notes, so a date stays a date and a number stays
+					a number.{" "}
 					<a href="/guides/edit-properties/">Editing properties</a>
 				</p>
 			</div>
-			<figure class="stage trio">
-				<Shot name="bare-date" sizes="(max-width: 60rem) 85vw, 480px" alt="Editing the started property with Obsidian's date field" />
-				<div class="with-menu">
-					<Shot name="bare-status" sizes="(max-width: 60rem) 85vw, 480px" alt="Editing the status property" />
-					<Shot name="bare-menu" class="menu" sizes="124px" alt="The type menu: Text, List, Number, Checkbox, Date, and Date & time" />
-				</div>
-				<Shot name="bare-list" sizes="(max-width: 60rem) 85vw, 480px" alt="Editing the genres property, a list with the chips Sci-fi and Classics" />
-			</figure>
+			<ul class="stage trio">
+				{
+					[
+						['date', 'A date opens a calendar', "The due property open in Obsidian's date field, with the calendar for July 2026 showing"],
+						['list', 'A list suggests what you’ve used', 'The genres property with Sci-fi and Classics, and suggestions from other notes below'],
+						['type', 'And you can switch the type', 'The status property with its type menu open: Text, List, Number, Checkbox, Date, and Date & time'],
+					].map(([name, caption, alt]) => (
+						<li>
+							<Shot name={`editor-${name}`} sizes="(max-width: 52rem) 86vw, 340px" alt={alt} />
+							<h3>{caption}</h3>
+						</li>
+					))
+				}
+			</ul>
 		</section>
 
 		<section class="wrap hands">
 			<h2>Some properties can update themselves</h2>
 			<div class="duo">
 				<div>
-					<Shot name="kanban-synced" sizes="(max-width: 60rem) 92vw, 1120px" alt="A Kanban board next to a note: Project Hail Mary was dragged to the Reading lane, and the note's status now says Reading" />
+					<figure class="move">
+						<Shot name="kanban-drag" sizes="(max-width: 52rem) 92vw, 640px" alt="A Kanban board with the lanes Reading and Finished. The card Dune is being dragged into Finished" />
+						<div class="result">
+							<Shot name="kanban-note" sizes="(max-width: 52rem) 70vw, 350px" alt="The note Dune, where status now says Finished" />
+							<i></i>
+						</div>
+					</figure>
 					<h3>Move a card, change the note</h3>
 					<p>Drag a card on a Kanban board and the note it links to takes on the lane’s name. <a href="/guides/kanban-helper/">Kanban board helper</a></p>
 				</div>
 				<div>
-					<Shot name="progress-note-counts" sizes="(max-width: 60rem) 92vw, 520px" alt="A project note whose Total, Complete, and Incomplete properties read 4, 2, and 2, matching its checklist" />
+					<Shot name="counts-detail" sizes="(max-width: 52rem) 92vw, 400px" alt="A project note whose properties say Total 4, Complete 2, and Incomplete 2, above a list with two tasks ticked and two not" />
 					<h3>Check a box, change the count</h3>
 					<p>MetaEdit counts a note’s tasks and keeps the totals in its properties. <a href="/guides/progress-properties/">Progress Properties</a></p>
 				</div>
@@ -221,6 +246,7 @@ const recipes = [
 							<a href={href}>
 								<strong>{name}</strong>
 								<span>{text}</span>
+								<OgIcon name="arrowRight" />
 							</a>
 						</li>
 					))
@@ -237,8 +263,8 @@ const recipes = [
 					<li>Open a note, open the command palette, and choose “MetaEdit: Run”.</li>
 				</ol>
 				<p class="cta">
-					<a class="btn btn-main" href={start}>Start here</a>
-					<a class="btn" href={install}>Get it for Obsidian</a>
+					<a class="btn btn-main" href={install}>Install in Obsidian</a>
+					<a class="btn" href={start}>Read the guide</a>
 				</p>
 			</div>
 		</section>
@@ -248,6 +274,7 @@ const recipes = [
 			<nav aria-label="Footer">
 				<a href="/getting-started/installation/">Installation</a>
 				<a href="/help/troubleshooting/">Troubleshooting</a>
+				<a href="/api/overview/">API</a>
 				<a href="/help/changelog/">Changelog</a>
 				<a href="/llms.txt">llms.txt</a>
 				<a href={site.repoUrl}>GitHub</a>
@@ -266,7 +293,6 @@ const recipes = [
 				film.toggleAttribute('data-playing', playing);
 				button.textContent = playing ? 'Pause' : 'Play the recording';
 			};
-			let begun = false;
 			button.addEventListener('click', () => {
 				const video = videos.find((v) => v.offsetParent)!;
 				if (!video.paused) {
@@ -274,17 +300,15 @@ const recipes = [
 					return label(false);
 				}
 				for (const other of videos) if (other !== video) other.pause();
-				if (!begun) video.currentTime = 0;
-				begun = true;
 				void video.play();
 				label(true);
 			});
 			document.addEventListener('click', (event) => {
 				if (!(event.target instanceof Element) || !event.target.closest('[data-og-theme-toggle]')) return;
 				for (const video of videos) video.pause();
-				begun = false;
 				label(false);
 			});
+			for (const video of videos) video.addEventListener('ended', () => label(false));
 		</script>
 	</body>
 </html>

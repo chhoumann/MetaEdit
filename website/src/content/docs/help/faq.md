@@ -21,7 +21,7 @@ No, only the one you pick. For the whole vault, use a plugin made for that, such
 
 ## Why isn't there a button in the sidebar?
 
-MetaEdit works on one note at a time, so it lives where your notes are: in the command palette and the right-click menu. A [hotkey](/getting-started/quick-start/#open-the-menu) is the fastest way to open it.
+MetaEdit works on one note at a time, so it lives where your notes are: in the command palette and the right-click menu. A [hotkey](/getting-started/quick-start/#open-the-menu-faster) is the fastest way to open it.
 
 ## What's the difference between "New YAML property" and "New Dataview field"?
 

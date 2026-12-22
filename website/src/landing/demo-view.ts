@@ -15,25 +15,30 @@ export interface Note {
 	inline: Inline[];
 	tag: string;
 }
+/** The last edit, so the note can show the old value next to the new one. */
+export interface Change {
+	key: string;
+	from: string;
+}
 export interface Row {
 	name: string;
 	status: string;
 	format: string[];
 }
 
+/** The edit the first frame shows: status has just gone from Reading to Finished. */
+export const opening: Change = { key: 'status', from: 'Reading' };
+
 export const freshNote = (): Note => ({
 	props: [
 		{ key: 'author', kind: 'text', value: 'Frank Herbert' },
-		{ key: 'status', kind: 'text', value: 'Reading' },
+		{ key: 'status', kind: 'text', value: 'Finished' },
 		{ key: 'rating', kind: 'number', value: '8' },
 		{ key: 'started', kind: 'date', value: '2026-06-14' },
 		{ key: 'genres', kind: 'list', value: ['Sci-fi', 'Classics'] },
 		{ key: 'tags', kind: 'tags', value: ['book'] },
 	],
-	inline: [
-		{ key: 'owner', value: 'Sam' },
-		{ key: 'due', value: '2026-07-15' },
-	],
+	inline: [{ key: 'due', value: '2026-07-15' }],
 	tag: 'book-club',
 });
 
@@ -58,12 +63,14 @@ export const esc = (text: string): string =>
 
 // Lucide outlines, the icon set Obsidian uses.
 const paths = {
+	arrow: 'M4 12h16M14 6l6 6-6 6',
+	check: 'M20 6 9 17l-5-5',
 	text: 'M17 6.100H3M21 12.100H3M15.100 18H3',
 	number:
 		'M14 14h4v6h-4zM6 4h4v6H6zM6 20h4M14 10h4M6 14h2v6M14 4h2v6',
 	date: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z',
 	list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
-	tags: 'M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.420 0l6.580-6.580a2.426 2.426 0 0 0 0-3.420ZM7.500 7.500h.01',
+	tags: 'M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42ZM7.5 7.5h.01',
 	trash: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6',
 	move: 'M14 3h1M19 3h2v2M21 9v1M14 10h1M3 14h7v7H3zM10 3H7a2 2 0 0 0-2 2v5M2 7l3 3 3-3',
 	close: 'M18 6 6 18M6 6l12 12',
@@ -73,12 +80,12 @@ const paths = {
 	enter: 'M20 4v7a4 4 0 0 1-4 4H4M9 10l-5 5 5 5',
 } as const;
 export const icon = (name: keyof typeof paths): string =>
-	`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.750" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+	`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 
 const chips = (values: string[], kind: Kind): string =>
 	values.map((v) => `<span class="${kind === 'tags' ? 'ob-tag' : 'ob-chip'}">${esc(v)}</span>`).join(' ');
 
-const shown = ({ kind, value }: Prop): string => {
+export const shown = ({ kind, value }: Prop): string => {
 	if (Array.isArray(value)) return chips(value, kind);
 	if (kind === 'date') {
 		const [y, m, d] = value.split('-');
@@ -87,24 +94,27 @@ const shown = ({ kind, value }: Prop): string => {
 	return esc(value);
 };
 
-export function noteView(note: Note): string {
+/** Rows that stay visible on a phone, where the note has to share the screen with the menu. */
+const core = ['author', 'status', 'rating'];
+
+export function noteView(note: Note, change?: Change): string {
+	const was = (key: string) =>
+		change?.key === key && change.from ? `<s>${change.from}</s><span class="ob-arrow">${icon('arrow')}</span>` : '';
+	const isNew = (key: string) => (change?.key === key ? ' class="is-new"' : '');
 	const field = (f: Inline, wrap = false) =>
-		`<span class="ob-inline" data-prop="${esc(f.key)}">${wrap ? '(' : ''}${esc(f.key)}:: ${esc(f.value)}${wrap ? ')' : ''}</span>`;
-	const owner = note.inline.find((f) => f.key === 'owner');
+		`<span class="ob-inline${change?.key === f.key ? ' is-new' : ''}" data-prop="${esc(f.key)}">${wrap ? '(' : ''}${esc(f.key)}:: ${was(f.key)}${esc(f.value)}${wrap ? ')' : ''}</span>`;
 	const due = note.inline.find((f) => f.key === 'due');
-	const rest = note.inline.filter((f) => f !== owner && f !== due);
+	const rest = note.inline.filter((f) => f !== due);
 	return `
 		<p class="ob-title">Dune</p>
-		<p class="ob-label">Properties</p>
 		<dl class="ob-props">${note.props
 			.map(
 				(p) =>
-					`<div data-prop="${esc(p.key)}"><dt>${icon(p.kind)}${esc(p.key)}</dt><dd>${shown(p) || '<span class="ob-faint">Empty</span>'}</dd></div>`,
+					`<div data-prop="${esc(p.key)}"${isNew(p.key)}${core.includes(p.key) ? ' data-core' : ''}><dt>${icon(p.kind)}${esc(p.key)}</dt><dd>${was(p.key)}<span class="ob-now">${shown(p) || '<span class="ob-faint">Empty</span>'}</span></dd></div>`,
 			)
 			.join('')}</dl>
 		<div class="ob-body">
-			<p>Finally reading this with the <span class="ob-tag" data-prop="#">#${esc(note.tag)}</span> crowd.</p>
-			<p>${owner ? `${field(owner)}<br>` : ''}Return the borrowed copy before the next meeting${due ? ` ${field(due, true)}` : ''}.</p>
+			<p>Borrowed from Sam for <span class="ob-tag${change?.key === '#' ? ' is-new' : ''}" data-prop="#">#${esc(note.tag)}</span>. Return it before the next meeting${due ? ` ${field(due, true)}` : ''}.</p>
 			${rest.map((f) => `<p>${field(f)}</p>`).join('')}
 		</div>`;
 }
@@ -139,7 +149,7 @@ export function pickerView(note: Note): string {
 		</ul>`;
 }
 
-const close = `<button type="button" class="ob-x" data-do="back" aria-label="Close">${icon('close')}</button>`;
+const close = `<button type="button" class="ob-x" data-do="back" aria-label="Back to the menu">${icon('close')}</button>`;
 const typeNames: Record<Kind, string> = { text: 'Text', number: 'Number', date: 'Date', list: 'List', tags: 'Tags' };
 
 /** Obsidian's one-row property editor, as MetaEdit opens it. */
@@ -184,14 +194,14 @@ export function presetView(key: string, current: string[]): string {
 			<div class="ob-foot"><button class="ob-cta">Confirm</button></div></form>`
 		: `${close}<h3>${esc(key)}</h3><p class="ob-about">${esc(preset.about)}</p>
 			<input class="ob-input" type="text" data-pick placeholder="Pick a value, or type a new one" aria-label="Pick a value, or type a new one" autocomplete="off">
-			<ul class="ob-options" data-options>${optionRows(key, '')}</ul>`;
+			<ul class="ob-options" data-options>${optionRows(key, '', current[0])}</ul>`;
 }
 
-export function optionRows(key: string, typed: string): string {
+export function optionRows(key: string, typed: string, current?: string): string {
 	const q = typed.trim();
 	const hits = presets[key]!.choices.filter((c) => c.toLowerCase().includes(q.toLowerCase()));
 	const option = (value: string, label: string, mark = '', learn = false) =>
-		`<li><button type="button" data-do="choose" data-key="${esc(key)}" data-value="${esc(value)}"${learn ? ' data-learn' : ''}>${mark}${esc(label)}</button></li>`;
+		`<li><button type="button" data-do="choose" data-key="${esc(key)}" data-value="${esc(value)}"${learn ? ' data-learn' : ''}${value === current ? ' aria-current="true"' : ''}>${mark}${esc(label)}${value === current ? icon('check') : ''}</button></li>`;
 	return hits.length > 0
 		? hits.map((c) => option(c, c)).join('')
 		: option(q, `Use "${q}"`, icon('enter')) + option(q, `Save "${q}" as a choice`, icon('plus'), true);

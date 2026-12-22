@@ -7,8 +7,8 @@ sidebar:
 
 By the end of this recipe you'll have a board with your projects on it. Drag one from "Backlog" to "In Progress" and its note says so too, along with any table built from your notes.
 
-![A Kanban board next to a note. A card was moved to the Reading lane, and the status in its note is Reading](../../../assets/media/kanban-synced-light.png)
-![A Kanban board next to a note. A card was moved to the Reading lane, and the status in its note is Reading](../../../assets/media/kanban-synced-dark.png)
+![A Kanban board with the lanes Reading and Finished. The card Dune is being dragged into Finished](../../../assets/media/kanban-drag-light.png)
+![A Kanban board with the lanes Reading and Finished. The card Dune is being dragged into Finished](../../../assets/media/kanban-drag-dark.png)
 
 This one tracks books, but projects work the same way.
 

@@ -47,7 +47,7 @@ If the name belongs to an [Auto Property](/guides/auto-properties/), `Ctrl/⌘+E
 
 ### When you can't select Add
 
-The note already has a property with that name. That includes properties you've [hidden from the menu](/reference/settings/#hide-properties), so check there if you can't see it. To change the one that's there, pick it from the menu.
+The note already has a property with that name. That includes properties you've [hidden from the menu](/reference/settings/#tidy-up-a-crowded-menu), so check there if you can't see it. To change the one that's there, pick it from the menu.
 
 A few names, such as `constructor`, are off limits because they clash with JavaScript. You'll see a message if you hit one.
 

@@ -1,16 +1,10 @@
----
-title: MetaEdit
-description: A free Obsidian plugin for changing a note's properties, inline fields, and tags from one menu, and for updating whole folders at once.
-sidebar:
-  label: Home
----
+# MetaEdit
+
+> A free Obsidian plugin for changing a note's properties, inline fields, and tags from one menu, and for updating whole folders at once.
 
 MetaEdit is a free Obsidian plugin for the details your notes carry: a status, a due date, a rating, a tag.
 Run **MetaEdit: Run** on a note and every one of them is in a single menu, whether it sits in the properties at the top or in the middle of a sentence.
 Pick one, change it, and the note is updated.
-
-![The MetaEdit menu open over a book note. It lists New YAML property, New Dataview field, the #book-club tag, and every property in the note from author to due](../../assets/media/property-picker-light.png)
-![The MetaEdit menu open over a book note. It lists New YAML property, New Dataview field, the #book-club tag, and every property in the note from author to due](../../assets/media/property-picker-dark.png)
 
 ## What it does
 

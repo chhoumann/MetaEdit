@@ -12,7 +12,7 @@ This is for people who write their own [Templater](https://github.com/SilentVoid
 ## What you need
 
 - [Templater](https://github.com/SilentVoid13/Templater).
-- MetaEdit on Obsidian 1.13.4 or newer, with "Auto properties" on and the Auto Properties you want to ask for. This recipe uses `status` (Single) and `genres` (Multi) from the [reading tracker](/cookbook/reading-tracker/#2-write-your-lists).
+- MetaEdit on Obsidian 1.13.4 or newer, with "Auto Properties" on and the Auto Properties you want to ask for. This recipe uses `status` (Single) and `genres` (Multi) from the [reading tracker](/cookbook/reading-tracker/#2-write-your-lists).
 
 ## How `autoprop()` works
 

@@ -11,7 +11,7 @@ An Auto Property is a list of values you write once. After that, MetaEdit shows 
 
 ## Set one up
 
-1. Open **Settings**, go to **MetaEdit**, and turn on **Auto properties**.
+1. Open **Settings**, go to **MetaEdit**, and turn on **Auto Properties**.
 2. Select **Preset values**, then **Add auto property**.
 3. Type the property's name exactly as it is in your notes. `Status` and `status` are different.
 4. Choose **Single** to pick one value, or **Multi** to pick several.
@@ -56,6 +56,6 @@ You'll see it when you edit the property, when you add it to a new note, and whe
 
 ## If your list doesn't come up
 
-Check that **Auto properties** is still on, and that the name matches exactly, including upper and lower case. If two entries have the same name, only the first one counts.
+Check that **Auto Properties** is still on, and that the name matches exactly, including upper and lower case. If two entries have the same name, only the first one counts.
 
 Building templates? A script can [show the same list](/cookbook/templater-metadata-prompts/) and use the answer.

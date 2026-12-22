@@ -87,7 +87,7 @@ dv.table(["Name", "Status", "Project", "Due Date", ""], dv.pages("#tasks")
 
 ## Step 4: task counts on project notes
 
-1. In MetaEdit's settings, turn on "Progress properties".
+1. In MetaEdit's settings, turn on "Progress Properties".
 2. Open "Tracked task counts". Add `Total`, `Complete`, and `Incomplete`, and set them to "Total tasks", "Completed tasks", and "Incomplete tasks".
 
 ![The "Tracked task counts" settings page listing Total, Complete, and Incomplete, set to Total tasks, Completed tasks, and Incomplete tasks, with a + button to add another](../../../assets/media/progress-properties-panel-light.png)
