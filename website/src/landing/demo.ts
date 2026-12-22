@@ -3,6 +3,7 @@ import {
 	esc,
 	freshNote,
 	freshShelf,
+	growthOf,
 	newPropertyView,
 	noteView,
 	opening,
@@ -29,6 +30,10 @@ const panel = deck.querySelector<HTMLElement>('[data-panel]')!;
 const toast = deck.querySelector<HTMLElement>('[data-toast]')!;
 const again = deck.querySelector<HTMLButtonElement>('[data-again]')!;
 
+const plants = new Map(
+	[...document.querySelectorAll<HTMLElement>('[data-plant]')].map((el) => [el.dataset.plant!, el] as const),
+);
+
 let tab: Tab = 'edit';
 let note = freshNote();
 let shelf = freshShelf();
@@ -40,6 +45,36 @@ const values = (key: string): string[] => {
 	const value = note.props.find((p) => p.key === key)?.value ?? [];
 	return Array.isArray(value) ? value : [value];
 };
+
+/** Write a property on the label of a note's plant, and grow the plant to match the note's status. */
+function label(name: string, key: string, value: string, status: string) {
+	const plant = plants.get(name)!;
+	const [k, v] = [plant.querySelector('[data-key]')!, plant.querySelector('[data-text]')!];
+	const text = value || 'Empty';
+	plant.querySelector<SVGGElement>('.plant')!.dataset.growth = growthOf(status);
+	if (k.textContent === key && v.textContent === text) return;
+	k.textContent = key;
+	v.textContent = text;
+	v.classList.toggle('is-empty', !value);
+	const tag = plant.querySelector<HTMLElement>('.label')!;
+	tag.classList.remove('is-new');
+	void tag.offsetWidth; // Restarts the animation.
+	tag.classList.add('is-new');
+}
+
+/** Keep the bed in step with the notes. Dune's label shows the property that changed last. */
+function tend(changed = 'status') {
+	for (const row of shelf) {
+		if (tab === 'folder') label(row.name, 'format', row.format.join(', '), row.status);
+		else if (row.name !== 'Dune') label(row.name, 'status', row.status, row.status);
+	}
+	if (tab === 'folder') return;
+	const status = values('status')[0] ?? '';
+	if (changed === '#') return label('Dune', 'tag', `#${note.tag}`, status);
+	const inline = note.inline.find((f) => f.key === changed);
+	const key = inline || note.props.some((p) => p.key === changed) ? changed : 'status';
+	label('Dune', key, inline?.value ?? values(key).join(', '), status);
+}
 
 /** Mark a property in the note and its row in the menu, so it's clear they're the same thing. */
 function light(key?: string) {
@@ -72,6 +107,7 @@ function paint(changed?: string) {
 		changed === undefined ? undefined : { key: changed, from: before === display(changed) ? '' : before };
 	page.innerHTML = noteView(note, change);
 	before = '';
+	tend(changed);
 }
 
 /** Close the menu so the change in the note is in plain sight. */
@@ -91,13 +127,15 @@ function start(next: Tab, focus: boolean) {
 		t.setAttribute('aria-selected', String(on));
 		t.tabIndex = on ? 0 : -1;
 	}
-	deck.querySelector('[data-file]')!.textContent = next === 'folder' ? 'Library' : 'Dune';
 	if (next === 'folder') {
 		shelf = freshShelf();
 		page.innerHTML = shelfView(shelf);
+		tend();
 		open(policyView(), focus);
 	} else {
 		note = freshNote();
+		shelf = freshShelf();
+		tend(next === 'edit' ? 'status' : 'genres');
 		page.innerHTML = noteView(note, next === 'edit' ? opening : undefined);
 		const key = next === 'edit' ? 'status' : 'genres';
 		before = display(key);
@@ -151,6 +189,7 @@ function bulk(policy: string) {
 		changed.push(row.name);
 	}
 	page.innerHTML = shelfView(shelf, changed);
+	tend();
 	done();
 	const rest = policy === 'skip' ? 'skipped' : policy === 'merge' ? 'merged' : 'overwritten';
 	toast.textContent = `MetaEdit bulk "format": ${shelf.length - had} added, ${had} ${rest} across ${shelf.length} notes.`;

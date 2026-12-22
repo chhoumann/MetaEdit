@@ -5,85 +5,84 @@
  */
 
 @font-face {
-	font-family: 'Besley Variable';
+	font-family: 'Familjen Grotesk Variable';
 	font-style: normal;
 	font-display: swap;
-	font-weight: 400 900;
-	src: url('@fontsource-variable/besley/files/besley-latin-wght-normal.woff2') format('woff2-variations');
+	font-weight: 400 700;
+	src: url('@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2') format('woff2-variations');
 }
 
 html:root {
-	--me-display: 'Besley Variable', Rockwell, 'Roboto Slab', Georgia, serif;
+	--me-display: 'Familjen Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
 }
 
 html:root[data-theme='light'] {
-	--og-canvas: #fcfbf9;
-	--og-chrome: #fcfbf9;
-	--og-sidebar: #f8f6f2;
+	--og-canvas: #fcfdfc;
+	--og-chrome: #fcfdfc;
+	--og-sidebar: #f8faf8;
 	--og-surface: #ffffff;
 	--og-raised: #ffffff;
-	--og-well: #f5f2ec;
-	--og-well-strong: #ebe6dd;
+	--og-well: #f2f6f3;
+	--og-well-strong: #e4ebe6;
 
-	--og-ink: #1d1a16;
-	--og-ink-body: #38322b;
-	--og-ink-2: #665e54;
-	--og-ink-3: #746b60;
+	--og-ink: #131a16;
+	--og-ink-body: #2d3731;
+	--og-ink-2: #55615a;
+	--og-ink-3: #66726b;
 
-	--og-line: rgb(60 42 16 / 0.11);
-	--og-line-strong: rgb(60 42 16 / 0.2);
+	--og-line: rgb(16 40 26 / 0.1);
+	--og-line-strong: rgb(16 40 26 / 0.18);
 
-	--og-accent: #96530a;
-	--og-accent-strong: #7a4307;
-	--og-accent-soft: rgb(230 162 60 / 0.16);
-	--og-accent-line: rgb(150 83 10 / 0.38);
+	--og-accent: #15803d;
+	--og-accent-strong: #166534;
+	--og-accent-soft: rgb(22 163 74 / 0.09);
+	--og-accent-line: rgb(21 128 61 / 0.38);
 
-	--og-success: #1b7a4b;
-	--og-caution: #a8640f;
+	--og-success: #15803d;
+	--og-caution: #8a6100;
 	--og-danger: #c23a32;
 
 	--og-shadow-pop:
-		0 0 0 1px var(--og-line-strong), 0 14px 34px -12px rgb(60 42 16 / 0.28), 0 2px 6px rgb(60 42 16 / 0.08);
-	--og-backdrop: rgb(40 28 10 / 0.2);
+		0 0 0 1px var(--og-line-strong), 0 14px 34px -12px rgb(16 40 26 / 0.24), 0 2px 6px rgb(16 40 26 / 0.07);
+	--og-backdrop: rgb(12 28 19 / 0.22);
 }
 
 html:root,
 html:root[data-theme='dark'] {
-	--og-canvas: #14120f;
-	--og-chrome: #14120f;
-	--og-sidebar: #171512;
-	--og-surface: #1b1815;
-	--og-raised: #221e1a;
-	--og-well: #1f1c18;
-	--og-well-strong: #2b2620;
+	--og-canvas: #0f1316;
+	--og-chrome: #0f1316;
+	--og-sidebar: #11161a;
+	--og-surface: #161b1f;
+	--og-raised: #1c2226;
+	--og-well: #161c20;
+	--og-well-strong: #242c31;
 
-	--og-ink: #f6f2eb;
-	--og-ink-body: #d5cec4;
-	--og-ink-2: #a39a8d;
-	--og-ink-3: #8f8679;
+	--og-ink: #f2f6f4;
+	--og-ink-body: #cbd4d1;
+	--og-ink-2: #98a4a2;
+	--og-ink-3: #85918f;
 
-	--og-line: rgb(255 236 208 / 0.1);
-	--og-line-strong: rgb(255 236 208 / 0.18);
+	--og-line: rgb(214 235 230 / 0.09);
+	--og-line-strong: rgb(214 235 230 / 0.17);
 
-	--og-accent: #e6a23c;
-	--og-accent-strong: #f3c375;
-	--og-accent-soft: rgb(230 162 60 / 0.12);
-	--og-accent-line: rgb(230 162 60 / 0.42);
+	--og-accent: #5fcb80;
+	--og-accent-strong: #93dfa9;
+	--og-accent-soft: rgb(34 163 80 / 0.15);
+	--og-accent-line: rgb(95 203 128 / 0.42);
 
-	--og-success: #6fcf97;
-	--og-caution: #e6a23c;
+	--og-success: #5fcb80;
+	--og-caution: #d9c25a;
 	--og-danger: #f08a7e;
 
-	--og-backdrop: rgb(8 6 3 / 0.66);
+	--og-backdrop: rgb(5 8 9 / 0.66);
 }
 
-/* Titles and section headings use the letterform of a library drawer label. */
+/* Titles and section headings use the landing page's typeface. */
 .og-title-row h1#_top,
 html .sl-markdown-content h2:not(:where(.not-content *)) {
 	font-family: var(--me-display);
-	font-weight: 560;
+	font-weight: 640;
 	letter-spacing: -0.026em;
-	word-spacing: -0.05em;
 }
 
 /* The bars are opaque, so page text never shows through them. */
@@ -136,12 +135,12 @@ html .sl-markdown-content .og-table td {
 /* A blockquote on this site is always a message MetaEdit shows, so it looks like
  * the pop-up Obsidian shows it in. */
 html:root[data-theme='light'] {
-	--me-notice: #24201b;
+	--me-notice: #14301f;
 	--me-notice-line: transparent;
 }
 html:root[data-theme='dark'] {
-	--me-notice: #302a23;
-	--me-notice-line: rgb(255 236 208 / 0.16);
+	--me-notice: #1d2b25;
+	--me-notice-line: rgb(214 235 230 / 0.17);
 }
 html .sl-markdown-content blockquote:not(:where(.not-content *)) {
 	width: fit-content;
@@ -150,7 +149,7 @@ html .sl-markdown-content blockquote:not(:where(.not-content *)) {
 	border: 1px solid var(--me-notice-line);
 	border-radius: 8px;
 	background-color: var(--me-notice);
-	color: #f8f1e5;
+	color: #f1f8f2;
 	font-size: 0.9375rem;
 	line-height: 1.5;
 	overflow-wrap: anywhere;
@@ -167,8 +166,8 @@ html .sl-markdown-content blockquote code:not(:where(.not-content *)) {
 	padding: 0.0625rem 0.25rem;
 	border: 0;
 	border-radius: 3px;
-	background-color: rgb(230 162 60 / 0.24);
-	color: #ffd595;
+	background-color: rgb(80 200 120 / 0.24);
+	color: #b8f0c6;
 	font-family: inherit;
 	font-size: 1em;
 	font-weight: 550;

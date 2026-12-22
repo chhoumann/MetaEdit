@@ -1,5 +1,7 @@
 /** The markup of the landing page's working model. Astro renders the first view with it, the browser every later one. */
 
+import type { Growth } from './garden';
+
 export type Kind = 'text' | 'number' | 'date' | 'list' | 'tags';
 export interface Prop {
 	key: string;
@@ -43,9 +45,9 @@ export const freshNote = (): Note => ({
 });
 
 export const freshShelf = (): Row[] => [
-	{ name: 'Dune', status: 'Reading', format: [] },
+	{ name: 'Dune', status: 'Finished', format: [] },
 	{ name: 'Piranesi', status: 'Finished', format: ['Hardcover'] },
-	{ name: 'Project Hail Mary', status: 'To Read', format: [] },
+	{ name: 'Project Hail Mary', status: 'Reading', format: [] },
 	{ name: 'The Left Hand of Darkness', status: 'To Read', format: ['Paperback'] },
 ];
 
@@ -123,15 +125,19 @@ export function shelfView(rows: Row[], changed: string[] = []): string {
 	return `
 		<p class="ob-title">Library</p>
 		<table class="ob-table">
-			<thead><tr><th scope="col">Note</th><th scope="col">status</th><th scope="col">format</th></tr></thead>
+			<thead><tr><th scope="col">Note</th><th scope="col">format</th></tr></thead>
 			<tbody>${rows
 				.map(
 					(r) =>
-						`<tr><td class="ob-link">${esc(r.name)}</td><td>${esc(r.status)}</td><td${changed.includes(r.name) ? ' class="is-new"' : ''}>${esc(r.format.join(', '))}</td></tr>`,
+						`<tr><td class="ob-link">${esc(r.name)}</td><td${changed.includes(r.name) ? ' class="is-new"' : ''}>${esc(r.format.join(', '))}</td></tr>`,
 				)
 				.join('')}</tbody>
 		</table>`;
 }
+
+/** The plant in the scene follows the note's status. */
+const growths: Record<string, Growth> = { '': 'sprout', 'To Read': 'sprout', Finished: 'bloom', Abandoned: 'wilted' };
+export const growthOf = (status: string): Growth => growths[status] ?? 'growing';
 
 export function pickerView(note: Note): string {
 	const row = (key: string, label: string) =>
@@ -175,7 +181,6 @@ export function promptView(title: string, save: string, value: string): string {
 export function newPropertyView(): string {
 	return `${close}<form data-save="+"><h3>New property</h3>
 		<div class="ob-widget"><span class="ob-type">${icon('text')}Text</span><input type="text" data-name placeholder="Property name" aria-label="Property name" autocomplete="off"><input type="text" data-value placeholder="Empty" aria-label="Value" autocomplete="off"></div>
-		<p class="ob-hint" data-hint hidden></p>
 		<div class="ob-foot"><button class="ob-cta">Add</button><button type="button" class="ob-btn" data-do="back">Cancel</button></div></form>`;
 }
 

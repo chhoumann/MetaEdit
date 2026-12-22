@@ -1,19 +1,22 @@
 ---
 import site from 'virtual:obsidian-guide/site';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2?url';
-import besleyLatin from '@fontsource-variable/besley/files/besley-latin-wght-normal.woff2?url';
+import familjenLatin from '@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url';
 import bulkDark from '../assets/media/bulk-edit-dark.mp4?url';
 import bulkLight from '../assets/media/bulk-edit-light.mp4?url';
 import { getImage } from 'astro:assets';
+import Plant from '../landing/Plant.astro';
 import Shot from '../landing/Shot.astro';
 import bulkDoneDark from '../assets/media/bulk-done-dark.png';
 import bulkDoneLight from '../assets/media/bulk-done-light.png';
-import { freshNote, noteView, opening, presetView } from '../landing/demo-view';
+import { freshNote, freshShelf, growthOf, noteView, opening, presetView } from '../landing/demo-view';
+import { glasshouse, grass, thicket } from '../landing/garden';
 import OgIcon from '../obsidian-guide-theme/components/OgIcon.astro';
 import ThemeToggle from '../obsidian-guide-theme/components/ThemeToggle.astro';
 import '../obsidian-guide-theme/styles/fonts.css';
 import '../obsidian-guide-theme/styles/tokens.css';
 import '../obsidian-guide-theme/styles/base.css';
+import '../landing/garden.css';
 import '../landing/landing.css';
 
 const title = 'MetaEdit for Obsidian: change any note’s properties from one menu';
@@ -35,14 +38,41 @@ const films = await Promise.all(
 		{ theme: 'dark', src: bulkDark, still: bulkDoneDark },
 	].map(async ({ theme, src, still }) => ({ theme, src, poster: (await getImage({ src: still, width: 2240 })).src })),
 );
-const tree = ['Dune', 'Piranesi', 'Project Hail Mary', 'The Left Hand of Darkness'];
+/** Dune's plant stands second, in the gap between the headline and the model. */
+const bed = (
+	[
+		['Piranesi', 'tall'],
+		['Dune', 'broad'],
+		['Project Hail Mary', 'round'],
+		['The Left Hand of Darkness', 'slim'],
+	] as const
+).map(([name, kind]) => ({ name, kind, status: freshShelf().find((row) => row.name === name)!.status }));
+
+const policies = [
+	['Skip notes that already have it', ['Hardcover']],
+	['Merge into a list', ['Hardcover', 'Ebook']],
+	['Overwrite existing values', ['Ebook']],
+] as const;
+
+const editors = [
+	['date', 'A date opens a calendar', "The due property open in Obsidian's date field, with the calendar for July 2026 showing"],
+	['list', 'A list suggests what you’ve used', 'The genres property with Sci-fi and Classics, and suggestions from other notes below'],
+	['type', 'And you can switch the type', 'The status property with its type menu open: Text, List, Number, Checkbox, Date, and Date & time'],
+] as const;
+
+const tasks = [
+	['Draft the copy', true],
+	['Pick the images', true],
+	['Design the home page', false],
+	['Move the domain', false],
+] as const;
 
 const recipes = [
-	['/cookbook/reading-tracker/', 'Reading tracker', 'A bookshelf sorted by status and rating.'],
-	['/cookbook/kanban-status-sync/', 'Project board', 'Drag a card and its note keeps up.'],
-	['/cookbook/task-dashboard/', 'Task dashboard', 'Open tasks with Done buttons.'],
-	['/cookbook/bulk-cleanups/', 'Vault cleanup', 'Tidy hundreds of notes in one go.'],
-];
+	['/cookbook/reading-tracker/', 'Reading tracker', 'A bookshelf sorted by status and rating.', 'status', 'Reading'],
+	['/cookbook/kanban-status-sync/', 'Project board', 'Drag a card and its note keeps up.', 'status', 'Drafting'],
+	['/cookbook/task-dashboard/', 'Task dashboard', 'Open tasks with Done buttons.', 'Incomplete', '2'],
+	['/cookbook/bulk-cleanups/', 'Vault cleanup', 'Tidy hundreds of notes in one go.', 'format', 'Ebook'],
+] as const;
 ---
 
 <!doctype html>
@@ -64,7 +94,7 @@ const recipes = [
 		<link rel="sitemap" href="/sitemap-index.xml" />
 		<link rel="alternate" type="text/markdown" href="/index.md" />
 		<link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
-		<link rel="preload" href={besleyLatin} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href={familjenLatin} as="font" type="font/woff2" crossorigin />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:type" content="website" />
@@ -73,14 +103,11 @@ const recipes = [
 	<body>
 		<a class="skip" href="#main">Skip to content</a>
 
-		<div class="field">
+		<div class="scene">
+			<svg class="house" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true" set:html={glasshouse()} />
+
 			<header class="top wrap">
-				<a class="brand" href="/" aria-current="page"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
-						<path class="mark-back" d="M4 8.5A2.5 2.5 0 0 1 6.5 6H28v17H4z" />
-						<path class="mark-card" d="M2 7a3 3 0 0 1 3-3h7.200a3 3 0 0 1 2.400 1.200L16.400 7.600a1 1 0 0 0 .8.4H27a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" />
-						<path class="mark-key" d="M6.5 13h6v3.600h-6zM6.5 19.400h6V23h-6z" />
-						<path class="mark-value" d="M14.5 13h11v3.600h-11zM14.5 19.400H22V23h-7.5z" />
-					</svg>MetaEdit</a>
+				<a class="brand" href="/" aria-current="page"><img src="/icon.svg" width="30" height="30" alt="" />MetaEdit</a>
 				<nav aria-label="Main">
 					<a href={start}>Docs</a>
 					<a class="wide" href="/cookbook/reading-tracker/">Recipes</a>
@@ -90,8 +117,8 @@ const recipes = [
 			</header>
 
 			<main id="main" class="hero wrap">
-				<h1>Change any note’s properties from one menu</h1>
 				<div class="pitch">
+					<h1>Change any note’s properties from one menu</h1>
 					<p>
 						MetaEdit is a free Obsidian plugin for the details your notes carry: a status, a due date, a rating, a tag.
 						Open one menu and they’re all there to change.
@@ -101,11 +128,9 @@ const recipes = [
 						<a class="btn" href={start}>Read the guide</a>
 					</p>
 				</div>
-			</main>
 
-			<div class="drawer wrap">
-				<div class="deck is-intro" data-deck data-active="edit">
-					<div class="dividers" role="tablist" aria-label="What to try">
+				<div class="ob" data-deck data-active="edit">
+					<div class="ob-tabs" role="tablist" aria-label="What to try">
 						{
 							tabs.map(({ id, label, short }, i) => (
 								<button
@@ -124,30 +149,33 @@ const recipes = [
 							))
 						}
 					</div>
-					<div class="folder">
-						<div class="ob" id="demo" role="tabpanel" aria-label="A working model of MetaEdit in Obsidian">
-							<div class="ob-bar" aria-hidden="true"><span class="ob-tab" data-file>Dune</span></div>
-							<div class="ob-side" aria-hidden="true">
-								<p>Library</p>
-								{tree.map((name) => <span class={name === 'Dune' ? 'is-on' : undefined}>{name}</span>)}
-							</div>
-							<div class="ob-page" data-page set:html={noteView(note, opening)} />
-							<div class="ob-panel" data-panel set:html={presetView('status', ['Finished'])} />
-							<div class="ob-cue" aria-hidden="true">
-								<svg viewBox="0 0 24 24"><path d="M4 2l15.5 11.5-7 .9 4 7.800-3 1.5-3.9-7.9L4 20.5z" /></svg>
-								<span class="click">Click one</span>
-								<span class="tap">Tap one</span>
-							</div>
-							<button type="button" class="ob-again" data-again data-do="again" hidden>Open the menu again</button>
+					<div class="ob-view" id="demo" role="tabpanel" aria-label="A working model of MetaEdit in Obsidian">
+						<div class="ob-page" data-page set:html={noteView(note, opening)} />
+						<div class="ob-side">
 							<p class="ob-toast" role="status" data-toast hidden></p>
+							<div class="ob-panel" data-panel set:html={presetView('status', ['Finished'])} />
+							<button type="button" class="ob-again" data-again data-do="again" hidden>Open the menu again</button>
 						</div>
 					</div>
 				</div>
-			</div>
+			</main>
 
-			<div class="lip">
-				<p class="holder">Try it. This is a working model.</p>
-			</div>
+			<ul class="bed wrap" aria-hidden="true">
+				{
+					bed.map(({ name, status, kind }) => (
+						<li data-plant={name}>
+							<Plant kind={kind} growth={growthOf(status)} />
+							<div class="label">
+								<span class="label-name">{name}</span>
+								<span class="label-row">
+									<b data-key>status</b> <span data-text>{status}</span>
+								</span>
+							</div>
+						</li>
+					))
+				}
+			</ul>
+			<svg class="grass" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true" set:html={grass()} />
 		</div>
 
 		<section class="wrap row">
@@ -160,19 +188,28 @@ const recipes = [
 				<p>Need a value that isn’t there? Type it, then use it once or keep it on the list.</p>
 				<p><a href="/guides/auto-properties/">Set up a list</a></p>
 			</div>
-			<figure class="stage pair">
+			<figure class="stage lists">
+				<div class="line" aria-hidden="true">
+					<svg viewBox="0 0 720 60" preserveAspectRatio="none"><path d="M0 6Q360 62 720 6" vector-effect="non-scaling-stroke" /></svg>
+					{['finished', 'Done', 'Finsihed'].map((v) => (
+						<span class="label">
+							<span class="label-row"><b>status</b> <span>{v}</span></span>
+						</span>
+					))}
+				</div>
 				<Shot name="bare-multi" sizes="(max-width: 60rem) 80vw, 400px" alt="MetaEdit's genres prompt: Sci-fi and Classics are checked, and Space opera has just been added as a new value" />
-				<Shot name="bare-choices" sizes="(max-width: 60rem) 70vw, 340px" alt="MetaEdit's status prompt with the choices To Read, Reading, Finished, and Abandoned" />
+				<Shot name="bare-choices" sizes="(max-width: 60rem) 80vw, 400px" alt="MetaEdit's status prompt with the choices To Read, Reading, Finished, and Abandoned" />
 			</figure>
 		</section>
 
 		<section class="band">
+			<svg class="house" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#ribs" /></svg>
 			<div class="wrap">
 				<div class="split">
 					<h2>Update a folder in one go</h2>
 					<p>
-						Right-click a folder, name a property, and give it a value. Some notes already have one? Leave those alone,
-						add to them, or replace them. MetaEdit asks before it replaces anything.{" "}
+						Right-click a folder, name a property, and give it a value. If some notes already have one, you say what
+						happens to it. MetaEdit asks before it replaces anything.{" "}
 						<a href="/guides/bulk-edit/">How bulk edit works</a>
 					</p>
 				</div>
@@ -184,10 +221,24 @@ const recipes = [
 					}
 					<button type="button" class="btn btn-main" data-play>Play the recording</button>
 				</figure>
+				<ul class="policies">
+					{
+						policies.map(([name, after]) => (
+							<li>
+								<h3>{name}</h3>
+								<p>
+									<span class="value is-old">Hardcover</span>
+									<OgIcon name="arrowRight" />
+									{after.map((v) => <span class="value">{v}</span>)}
+								</p>
+							</li>
+						))
+					}
+				</ul>
 			</div>
 		</section>
 
-		<section class="wrap">
+		<section class="wrap editors">
 			<div class="split">
 				<h2>Every property gets the right editor</h2>
 				<p>
@@ -197,14 +248,11 @@ const recipes = [
 				</p>
 			</div>
 			<ul class="stage trio">
+				<svg class="thicket" viewBox="0 0 1240 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g id="thicket" set:html={thicket()} /></svg>
 				{
-					[
-						['date', 'A date opens a calendar', "The due property open in Obsidian's date field, with the calendar for July 2026 showing"],
-						['list', 'A list suggests what you’ve used', 'The genres property with Sci-fi and Classics, and suggestions from other notes below'],
-						['type', 'And you can switch the type', 'The status property with its type menu open: Text, List, Number, Checkbox, Date, and Date & time'],
-					].map(([name, caption, alt]) => (
+					editors.map(([name, caption, alt]) => (
 						<li>
-							<Shot name={`editor-${name}`} sizes="(max-width: 52rem) 86vw, 340px" alt={alt} />
+							<Shot name={`editor-${name}`} sizes="(max-width: 52rem) 86vw, 380px" alt={alt} />
 							<h3>{caption}</h3>
 						</li>
 					))
@@ -216,10 +264,11 @@ const recipes = [
 			<h2>Some properties can update themselves</h2>
 			<div class="duo">
 				<div>
-					<figure class="move">
-						<Shot name="kanban-drag" sizes="(max-width: 52rem) 92vw, 640px" alt="A Kanban board with the lanes Reading and Finished. The card Dune is being dragged into Finished" />
+					<figure class="stage move">
+						<svg class="thicket" viewBox="0 0 1240 400" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><use href="#thicket" /></svg>
+						<Shot name="kanban-drag" sizes="(max-width: 52rem) 92vw, 600px" alt="A Kanban board with the lanes Reading and Finished. The card Dune is being dragged into Finished" />
 						<div class="result">
-							<Shot name="kanban-note" sizes="(max-width: 52rem) 70vw, 350px" alt="The note Dune, where status now says Finished" />
+							<Shot name="kanban-note" sizes="(max-width: 52rem) 70vw, 340px" alt="The note Dune, where status now says Finished" />
 							<i></i>
 						</div>
 					</figure>
@@ -227,35 +276,50 @@ const recipes = [
 					<p>Drag a card on a Kanban board and the note it links to takes on the lane’s name. <a href="/guides/kanban-helper/">Kanban board helper</a></p>
 				</div>
 				<div>
-					<Shot name="counts-detail" sizes="(max-width: 52rem) 92vw, 400px" alt="A project note whose properties say Total 4, Complete 2, and Incomplete 2, above a list with two tasks ticked and two not" />
+					<div class="stage tally" data-tally>
+						<Plant kind="slim" growth="growing" />
+						<div class="ob-note">
+							<p class="ob-title">Website relaunch</p>
+							<dl>
+								<div><dt>Total</dt><dd>4</dd></div>
+								<div><dt>Complete</dt><dd data-complete>2</dd></div>
+								<div><dt>Incomplete</dt><dd data-incomplete>2</dd></div>
+							</dl>
+							<ul>
+								{tasks.map(([name, done]) => (
+									<li><label><input type="checkbox" checked={done} autocomplete="off" /><span>{name}</span></label></li>
+								))}
+							</ul>
+						</div>
+					</div>
 					<h3>Check a box, change the count</h3>
 					<p>MetaEdit counts a note’s tasks and keeps the totals in its properties. <a href="/guides/progress-properties/">Progress Properties</a></p>
 				</div>
 			</div>
 		</section>
 
-		<section class="wrap row recipes">
-			<div class="copy">
-				<h2>Start from a recipe</h2>
-				<p>Full setups you can follow from an empty folder to something you use every day.</p>
-			</div>
-			<ul>
-				{
-					recipes.map(([href, name, text]) => (
-						<li>
-							<a href={href}>
-								<strong>{name}</strong>
-								<span>{text}</span>
-								<OgIcon name="arrowRight" />
-							</a>
-						</li>
-					))
-				}
-			</ul>
-		</section>
-
-		<section class="end">
-			<div class="wrap">
+		<div class="scene closing">
+			<svg class="house" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#glasshouse" /></svg>
+			<section class="wrap recipes">
+				<div class="split">
+					<h2>Start from a recipe</h2>
+					<p>Full setups you can follow from an empty folder to something you use every day.</p>
+				</div>
+				<ul>
+					{
+						recipes.map(([href, name, text, key, value]) => (
+							<li>
+								<a href={href}>
+									<strong>{name}</strong>
+									<span>{text}</span>
+									<span class="label-row"><b>{key}</b> <span>{value}</span></span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+			<section class="wrap end">
 				<h2>Your first edit takes about two minutes</h2>
 				<ol>
 					<li>In Obsidian, open Settings, then Community plugins, and search for MetaEdit.</li>
@@ -266,8 +330,12 @@ const recipes = [
 					<a class="btn btn-main" href={install}>Install in Obsidian</a>
 					<a class="btn" href={start}>Read the guide</a>
 				</p>
+			</section>
+			<div class="bed wrap" aria-hidden="true">
+				{bed.map(({ kind }) => <div><Plant kind={kind} growth="bloom" /></div>)}
 			</div>
-		</section>
+			<svg class="grass" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true" set:html={grass()} />
+		</div>
 
 		<footer class="wrap foot">
 			<p>Made by <a href="https://bagerbach.com">Christian B. B. Houmann</a></p>
@@ -284,6 +352,17 @@ const recipes = [
 
 		<script>
 			import '../landing/demo';
+
+			// Ticking a task updates the counts, as Progress Properties does in a note.
+			const tally = document.querySelector<HTMLElement>('[data-tally]')!;
+			const boxes = [...tally.querySelectorAll('input')];
+			tally.addEventListener('change', () => {
+				const done = boxes.filter((box) => box.checked).length;
+				tally.querySelector('[data-complete]')!.textContent = String(done);
+				tally.querySelector('[data-incomplete]')!.textContent = String(boxes.length - done);
+				tally.querySelector<SVGGElement>('.plant')!.dataset.growth =
+					done === boxes.length ? 'bloom' : done > 1 ? 'growing' : 'sprout';
+			});
 
 			// The recording only plays when asked. Changing theme swaps the video, so it stops there.
 			const film = document.querySelector<HTMLElement>('[data-film]')!;

@@ -25,9 +25,12 @@ pnpm run deploy     # build + wrangler deploy (needs a Cloudflare-authenticated 
   `llms-full.txt`. Every page must appear in it or the build fails.
 - `src/content/docs/` - all docs pages. The sidebar decides their order and grouping, so a
   page's folder doesn't have to match its section.
-- `src/pages/index.astro` and `src/landing/` - the landing page. `demo-view.ts` holds the
-  markup of the working model in the hero and `demo.ts` its behavior. `home.md` is the
+- `src/pages/index.astro` and `src/landing/` - the landing page. `garden.ts` draws the
+  glasshouse and its plants, and `garden.css` colors them for each theme. `demo-view.ts`
+  holds the markup of the working model in the hero and `demo.ts` its behavior. `home.md` is the
   landing page as Markdown, served at `/index.md`.
+- `public/icon.svg` - the MetaEdit icon, a copy of `public/assets/icons/metaedit.svg` in the
+  obsidian.guide repo. The header, landing page, and favicon all use this file.
 - `src/styles/site.css` - MetaEdit's palette and type, layered over the shared theme.
 - `src/scripts/nav.ts` - keeps the current page in view in the sidebar.
 - `src/obsidian-guide-theme/` - the shared obsidian.guide Starlight theme. It is a synced
@@ -37,7 +40,7 @@ pnpm run deploy     # build + wrangler deploy (needs a Cloudflare-authenticated 
   `<name>-light.<ext>` and `<name>-dark.<ext>`. Embed both on consecutive lines; the site
   shows the one that matches the reader's theme. They are captured from a live,
   headless Obsidian with `obsidian-e2e capture` on a sample vault whose accent color is
-  `#b96a0a` (Settings -> Appearance).
+  `#15803d` in light mode and `#16a34a` in dark mode (Settings -> Appearance).
 - `wrangler.jsonc` - Cloudflare Workers config (assets-only + custom domain route).
 
 Before opening a PR, run `pnpm install --frozen-lockfile`, `pnpm run check` (0 errors,

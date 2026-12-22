@@ -1,0 +1,14 @@
+---
+/** One plant from the glasshouse. It stands on the bottom edge of its box. */
+import { plant, species, type Growth } from './garden';
+
+interface Props {
+	kind: keyof typeof species;
+	growth: Growth;
+}
+
+const { kind, growth } = Astro.props;
+const { height } = species[kind]!;
+---
+
+<svg class="plant-box" viewBox={`-130 ${-height - 60} 260 ${height + 60}`} width="260" height={height + 60} aria-hidden="true" set:html={plant(species[kind]!, growth)} />

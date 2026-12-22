@@ -31,7 +31,7 @@ You can also pick that last part from a list. Create an [Auto Property](/guides/
 
 ## Log a number on a tag
 
-If you use the [Tracker](https://obsidian.md/plugins?id=obsidian-tracker) plugin, you get a third choice: **Tracker value (#tag:value)**. Pick it on `#weight`, type `80`, and the tag becomes `#weight:80`. Do it again tomorrow and the number is replaced.
+If you use the [Tracker](https://obsidian.md/plugins?id=obsidian-tracker) plugin, you get a third choice: **Tracker value (#tag:value)**. Pick it on `#pages`, type `30`, and the tag becomes `#pages:30`. Do it again tomorrow and the number is replaced.
 
 See [track daily numbers](/cookbook/tracker-metrics/) for the full setup. If the choice doesn't show up right after you install Tracker, restart Obsidian.
 
