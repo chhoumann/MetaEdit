@@ -21,14 +21,14 @@ html:root[data-theme='light'] {
 	--joint: #cfe0d6;
 	--near-lit: #3f9a5c;
 	--near-shade: #2a7f48;
-	--leaf-lit: #57ad33;
-	--leaf-shade: #15803d;
-	--stem: #1b7a3c;
+	--leaf-lit: var(--og-brand-400);
+	--leaf-shade: var(--og-brand-600);
+	--stem: var(--og-brand-600);
 	--petal-lit: #ffffff;
 	--petal-shade: #93cd9b;
 	--end: #ffffff;
 	--mullion: #dcebe1;
-	--eye: #57ad33;
+	--eye: var(--og-brand-400);
 	--wilt-lit: #a9b8b0;
 	--wilt-shade: #8b9c93;
 }
@@ -53,14 +53,14 @@ html:root[data-theme='dark'] {
 	--joint: #1f2c2d;
 	--near-lit: #17402a;
 	--near-shade: #0f2e1e;
-	--leaf-lit: #73c455;
-	--leaf-shade: #16a34a;
-	--stem: #22954a;
+	--leaf-lit: var(--og-brand-300);
+	--leaf-shade: var(--og-brand-500);
+	--stem: var(--og-brand-500);
 	--petal-lit: #ffffff;
 	--petal-shade: #bfe3c4;
 	--end: #5f8777;
 	--mullion: #40605a;
-	--eye: #73c455;
+	--eye: var(--og-brand-300);
 	--wilt-lit: #78868a;
 	--wilt-shade: #5b686c;
 }

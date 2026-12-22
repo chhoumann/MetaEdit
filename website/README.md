@@ -40,7 +40,7 @@ pnpm run deploy     # build + wrangler deploy (needs a Cloudflare-authenticated 
   `<name>-light.<ext>` and `<name>-dark.<ext>`. Embed both on consecutive lines; the site
   shows the one that matches the reader's theme. They are captured from a live,
   headless Obsidian with `obsidian-e2e capture` on a sample vault whose accent color is
-  `#15803d` in light mode and `#16a34a` in dark mode (Settings -> Appearance).
+  `#377b17` in light mode and `#73c455` in dark mode (Settings -> Appearance).
 - `wrangler.jsonc` - Cloudflare Workers config (assets-only + custom domain route).
 
 Before opening a PR, run `pnpm install --frozen-lockfile`, `pnpm run check` (0 errors,

@@ -4,9 +4,9 @@ html:root[data-theme='light'] {
 	--scene-text: #33443a;
 	--btn: rgb(255 255 255 / 0.72);
 	--btn-line: rgb(16 58 33 / 0.28);
-	--label: #14532d;
-	--label-edge: #15803d;
-	--label-lit: #8fd48a;
+	--label: var(--og-brand-800);
+	--label-edge: var(--og-brand-500);
+	--label-lit: var(--og-brand-200);
 	--stage-bg: linear-gradient(180deg, #dbeae0, #eef6f0);
 	--stage-line: rgb(16 58 33 / 0.08);
 	--wire: #6f9b7f;
@@ -19,9 +19,9 @@ html:root[data-theme='light'] {
 	--ob-faint: #6e7672;
 	--ob-hover: rgb(16 40 26 / 0.06);
 	--ob-field: #ffffff;
-	--ob-accent: #15803d;
-	--ob-tag: rgb(22 163 74 / 0.08);
-	--ob-lit: rgb(22 163 74 / 0.17);
+	--ob-accent: var(--og-brand-600);
+	--ob-tag: color-mix(in srgb, var(--og-brand-500) 9%, transparent);
+	--ob-lit: color-mix(in srgb, var(--og-brand-400) 22%, transparent);
 	--ob-shadow: 0 0 0 1px rgb(16 40 26 / 0.12), 0 14px 34px -12px rgb(16 58 33 / 0.32), 0 2px 8px rgb(16 58 33 / 0.08);
 	--window-shadow: 0 0 0 1px rgb(16 58 33 / 0.14), 0 40px 70px -30px rgb(16 58 33 / 0.5), 0 10px 24px -8px rgb(16 58 33 / 0.16);
 }
@@ -29,9 +29,9 @@ html:root[data-theme='dark'] {
 	--scene-text: #dde7e3;
 	--btn: rgb(15 19 22 / 0.5);
 	--btn-line: rgb(214 235 226 / 0.34);
-	--label: #11301e;
-	--label-edge: #2fa053;
-	--label-lit: #9ad885;
+	--label: var(--og-brand-900);
+	--label-edge: var(--og-brand-500);
+	--label-lit: var(--og-brand-200);
 	--stage-bg: linear-gradient(180deg, #1a2226, #22302f);
 	--stage-line: rgb(214 235 226 / 0.07);
 	--wire: #6d8a80;
@@ -44,9 +44,9 @@ html:root[data-theme='dark'] {
 	--ob-faint: #8d9896;
 	--ob-hover: rgb(255 255 255 / 0.065);
 	--ob-field: #23292c;
-	--ob-accent: #73c98b;
-	--ob-tag: rgb(47 178 92 / 0.2);
-	--ob-lit: rgb(34 163 80 / 0.27);
+	--ob-accent: var(--og-brand-300);
+	--ob-tag: color-mix(in srgb, var(--og-brand-300) 16%, transparent);
+	--ob-lit: color-mix(in srgb, var(--og-brand-400) 27%, transparent);
 	--ob-shadow: 0 0 0 1px #42494d, 0 18px 40px -10px rgb(0 0 0 / 0.65);
 	--window-shadow: 0 0 0 1px rgb(214 235 226 / 0.16), 0 44px 80px -28px rgb(0 0 0 / 0.85), 0 12px 28px -8px rgb(0 0 0 / 0.4);
 }
@@ -171,13 +171,13 @@ section p a:not(.btn):hover {
 }
 .btn-main {
 	border-color: transparent;
-	background: #15803d;
-	color: #fff;
+	background: var(--og-accent);
+	color: var(--og-on-accent);
 	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 8px 18px -8px rgb(6 48 22 / 0.7);
 }
 .btn-main:hover {
 	border-color: transparent;
-	background: #116b32;
+	background: var(--og-accent-strong);
 }
 .cta {
 	display: flex;
@@ -715,8 +715,8 @@ section p a:not(.btn):hover {
 }
 .ob .ob-cta {
 	border-color: transparent;
-	background: #15803d;
-	color: #fff;
+	background: var(--og-accent);
+	color: var(--og-on-accent);
 }
 .ob .ob-danger {
 	border-color: transparent;
@@ -778,7 +778,7 @@ input[type='checkbox'] {
 	width: 1rem;
 	height: 1rem;
 	margin: 0;
-	accent-color: #15803d;
+	accent-color: var(--og-accent);
 }
 .ob-policy {
 	display: grid;
@@ -963,8 +963,8 @@ section.wrap + section.wrap {
 html:root .band {
 	--rib: rgb(255 255 255 / 0.055);
 	--og-ink: #fff;
-	--og-accent: #a5e08f;
-	--og-accent-line: rgb(165 224 143 / 0.5);
+	--og-accent: var(--og-brand-200);
+	--og-accent-line: color-mix(in srgb, var(--og-brand-200) 50%, transparent);
 	position: relative;
 	isolation: isolate;
 	overflow: hidden;
@@ -978,6 +978,13 @@ html:root .band {
 	width: 100%;
 	border-radius: 14px;
 	box-shadow: var(--window-shadow);
+}
+/* On the recording, not on the band. */
+.film .btn-main {
+	--og-accent: var(--og-brand-300);
+}
+html:root[data-theme='light'] .film .btn-main {
+	--og-accent: var(--og-brand-600);
 }
 .film .btn {
 	position: absolute;
@@ -1006,8 +1013,8 @@ html:root .band {
 .value {
 	padding: 0.125rem 0.75rem 0.1875rem;
 	border-radius: 6px;
-	background: #c4e9b7;
-	color: #0c3a1f;
+	background: var(--og-brand-100);
+	color: var(--og-brand-900);
 	font-weight: 580;
 }
 .value.is-old {
@@ -1087,9 +1094,9 @@ html:root[data-theme='dark'] .thicket {
 .result i {
 	position: absolute;
 	inset: 79.5% 3.5% 3% 3.5%;
-	border: 2px solid #16a34a;
+	border: 2px solid var(--og-brand-500);
 	border-radius: 8px;
-	background: rgb(22 163 74 / 0.16);
+	background: color-mix(in srgb, var(--og-brand-400) 18%, transparent);
 }
 .tally {
 	display: grid;
@@ -1206,7 +1213,7 @@ html:root[data-theme='dark'] .closing::after {
 	transform: translateY(-4px);
 }
 .recipes li a:hover::before {
-	background: #57ad33;
+	background: var(--og-brand-400);
 }
 .recipes li a:focus-visible {
 	outline-offset: 4px;

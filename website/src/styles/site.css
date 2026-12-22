@@ -14,6 +14,17 @@
 
 html:root {
 	--me-display: 'Familjen Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
+
+	/* Leaf Green, hue 138: the MetaEdit ramp the obsidian.guide hub and the icon use. */
+	--og-brand-100: #c4e9b7;
+	--og-brand-200: #9ad885;
+	--og-brand-300: #73c455;
+	--og-brand-400: #57ad33;
+	--og-brand-500: #459422;
+	--og-brand-600: #377b17;
+	--og-brand-700: #2b6310;
+	--og-brand-800: #1f4c0a;
+	--og-brand-900: #143604;
 }
 
 html:root[data-theme='light'] {
@@ -33,12 +44,13 @@ html:root[data-theme='light'] {
 	--og-line: rgb(16 40 26 / 0.1);
 	--og-line-strong: rgb(16 40 26 / 0.18);
 
-	--og-accent: #15803d;
-	--og-accent-strong: #166534;
-	--og-accent-soft: rgb(22 163 74 / 0.09);
-	--og-accent-line: rgb(21 128 61 / 0.38);
+	--og-accent: var(--og-brand-600);
+	--og-accent-strong: var(--og-brand-700);
+	--og-accent-soft: color-mix(in srgb, var(--og-brand-600) 8%, transparent);
+	--og-accent-line: color-mix(in srgb, var(--og-brand-600) 34%, transparent);
+	--og-on-accent: #ffffff;
 
-	--og-success: #15803d;
+	--og-success: var(--og-brand-600);
 	--og-caution: #8a6100;
 	--og-danger: #c23a32;
 
@@ -65,12 +77,13 @@ html:root[data-theme='dark'] {
 	--og-line: rgb(214 235 230 / 0.09);
 	--og-line-strong: rgb(214 235 230 / 0.17);
 
-	--og-accent: #5fcb80;
-	--og-accent-strong: #93dfa9;
-	--og-accent-soft: rgb(34 163 80 / 0.15);
-	--og-accent-line: rgb(95 203 128 / 0.42);
+	--og-accent: var(--og-brand-300);
+	--og-accent-strong: var(--og-brand-200);
+	--og-accent-soft: color-mix(in srgb, var(--og-brand-300) 11%, transparent);
+	--og-accent-line: color-mix(in srgb, var(--og-brand-300) 36%, transparent);
+	--og-on-accent: #0b0b0e;
 
-	--og-success: #5fcb80;
+	--og-success: var(--og-brand-300);
 	--og-caution: #d9c25a;
 	--og-danger: #f08a7e;
 
@@ -166,8 +179,8 @@ html .sl-markdown-content blockquote code:not(:where(.not-content *)) {
 	padding: 0.0625rem 0.25rem;
 	border: 0;
 	border-radius: 3px;
-	background-color: rgb(80 200 120 / 0.24);
-	color: #b8f0c6;
+	background-color: color-mix(in srgb, var(--og-brand-300) 26%, transparent);
+	color: var(--og-brand-100);
 	font-family: inherit;
 	font-size: 1em;
 	font-weight: 550;
