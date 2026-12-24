@@ -85,4 +85,7 @@ const config = createObsidianDocsConfig({
 
 config.integrations?.push(siteExtras);
 
+// Pages open on text, so a separate stylesheet request is a whole round trip before anything paints.
+config.build = { inlineStylesheets: /** @type {const} */ ('always') };
+
 export default defineConfig(config);

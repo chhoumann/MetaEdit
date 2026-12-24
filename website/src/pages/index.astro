@@ -36,7 +36,7 @@ const films = await Promise.all(
 	[
 		{ theme: 'light', src: bulkLight, still: bulkDoneLight },
 		{ theme: 'dark', src: bulkDark, still: bulkDoneDark },
-	].map(async ({ theme, src, still }) => ({ theme, src, poster: (await getImage({ src: still, width: 2240 })).src })),
+	].map(async ({ theme, src, still }) => ({ theme, src, still: (await getImage({ src: still, width: 2240 })).src })),
 );
 /** Dune's plant stands second, in the gap between the headline and the model. */
 const bed = (
@@ -215,8 +215,8 @@ const recipes = [
 				</div>
 				<figure class="film" data-film>
 					{
-						films.map(({ theme, src, poster }) => (
-							<video class={`only-${theme}`} src={src} poster={poster} width="1680" height="780" muted playsinline preload="none" aria-label="Recording of Obsidian: a table of seven books, five without a format. The Library folder is right-clicked, format is set to Ebook, and the five empty cells fill in" />
+						films.map(({ theme, src, still }) => (
+							<video class={`only-${theme}`} src={src} style={`background-image: url(${still})`} width="1680" height="780" muted playsinline preload="none" aria-label="Recording of Obsidian: a table of seven books, five without a format. The Library folder is right-clicked, format is set to Ebook, and the five empty cells fill in" />
 						))
 					}
 					<button type="button" class="btn btn-main" data-play>Play the recording</button>
