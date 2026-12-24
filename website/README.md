@@ -31,6 +31,8 @@ pnpm run deploy     # build + wrangler deploy (needs a Cloudflare-authenticated 
   landing page as Markdown, served at `/index.md`.
 - `public/icon.svg` - the MetaEdit icon, a copy of `public/assets/icons/metaedit.svg` in the
   obsidian.guide repo. The header, landing page, and favicon all use this file.
+- `public/_headers` - response headers Cloudflare applies: the hashed files in `/_astro/` are cached
+  for a year.
 - `src/styles/site.css` - MetaEdit's palette and type, layered over the shared theme.
 - `src/scripts/nav.ts` - keeps the current page in view in the sidebar.
 - `src/obsidian-guide-theme/` - the shared obsidian.guide Starlight theme. It is a synced

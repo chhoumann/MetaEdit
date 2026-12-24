@@ -974,8 +974,10 @@ html:root .band {
 .film {
 	position: relative;
 }
+/* The still is a background, not a poster: browsers load every poster up front, even a hidden theme's. */
 .film video {
 	width: 100%;
+	background-size: cover;
 	border-radius: 14px;
 	box-shadow: var(--window-shadow);
 }
