@@ -1,6 +1,6 @@
 {
 	"name": "metaedit",
-	"version": "1.12.2",
+	"version": "1.12.3",
 	"description": "MetaEdit helps you manage your metadata.",
 	"main": "main.js",
 	"repository": {
