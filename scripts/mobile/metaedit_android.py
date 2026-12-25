@@ -16,12 +16,12 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import email
 import json
 import os
 import posixpath
 import subprocess
 import sys
-import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -76,8 +76,19 @@ def forward_cdp(port: int = CDP_PORT) -> int:
 	return int(pid)
 
 
-def discover_page_ws(port: int = CDP_PORT) -> tuple[str, str]:
-	data = json.load(urllib.request.urlopen(f"http://localhost:{port}/json", timeout=10))
+async def discover_page_ws(port: int = CDP_PORT) -> tuple[str, str]:
+	# urllib would block the event loop, and with it cancellation and deadlines.
+	reader, writer = await asyncio.open_connection("127.0.0.1", port)
+	try:
+		writer.write(f"GET /json HTTP/1.1\r\nHost: localhost:{port}\r\nConnection: close\r\n\r\n".encode())
+		await writer.drain()
+		status, _, raw_headers = (await reader.readuntil(b"\r\n\r\n")).partition(b"\r\n")
+		if status.split()[1] != b"200":
+			raise RuntimeError(f"CDP target listing failed: {status.decode()}")
+		length = int(email.message_from_bytes(raw_headers)["Content-Length"])
+		data = json.loads(await reader.readexactly(length))
+	finally:
+		writer.close()
 	pages = [page for page in data if page.get("type") == "page"]
 	if not pages:
 		raise SystemExit(f"No CDP page target found. Targets: {[page.get('type') for page in data]}")
@@ -85,30 +96,32 @@ def discover_page_ws(port: int = CDP_PORT) -> tuple[str, str]:
 	return page["webSocketDebuggerUrl"], page.get("url", "")
 
 
-async def cdp_eval(expr: str, *, timeout: float = 120.0, await_promise: bool = True) -> Any:
-	ws_url, _url = discover_page_ws()
-	async with websockets.connect(ws_url, max_size=None, open_timeout=20) as ws:
-		await ws.send(json.dumps({
-			"id": 1,
-			"method": "Runtime.evaluate",
-			"params": {
-				"expression": expr,
-				"returnByValue": True,
-				"awaitPromise": await_promise,
-				"allowUnsafeEvalBlockedByCSP": True,
-				"userGesture": True,
-			},
-		}))
-		while True:
-			response = json.loads(await asyncio.wait_for(ws.recv(), timeout))
-			if response.get("id") != 1:
-				continue
+async def cdp_eval(expr: str, *, timeout: float | None = None, await_promise: bool = True) -> Any:
+	"""Evaluate `expr`. Without a timeout, wait until it settles or the operator cancels."""
+	async with asyncio.timeout(timeout):
+		ws_url, _url = await discover_page_ws()
+		async with websockets.connect(ws_url, max_size=None, open_timeout=None) as ws:
+			await ws.send(json.dumps({
+				"id": 1,
+				"method": "Runtime.evaluate",
+				"params": {
+					"expression": expr,
+					"returnByValue": True,
+					"awaitPromise": await_promise,
+					"allowUnsafeEvalBlockedByCSP": True,
+					"userGesture": True,
+				},
+			}))
+			while True:
+				response = json.loads(await ws.recv())
+				if response.get("id") != 1:
+					continue
 
-			result = response.get("result", {})
-			if "exceptionDetails" in result:
-				exception = result["exceptionDetails"]
-				raise RuntimeError(exception.get("exception", {}).get("description") or json.dumps(exception))
-			return result.get("result", {}).get("value")
+				result = response.get("result", {})
+				if "exceptionDetails" in result:
+					exception = result["exceptionDetails"]
+					raise RuntimeError(exception.get("exception", {}).get("description") or json.dumps(exception))
+				return result.get("result", {}).get("value")
 
 
 def read_eval_expression(args: argparse.Namespace) -> str:
@@ -152,7 +165,7 @@ async def runtime_state() -> dict[str, Any]:
 			loadedVersion: plugin?.manifest?.version ?? null,
 			apiReady: Boolean(plugin?.api),
 			hasRunCommand: Boolean(app?.commands?.commands?.[`${{id}}:metaEditRun`]),
-			body: document.body?.innerText?.slice(0, 500) ?? "",
+			body: document.body?.innerText ?? "",
 		}};
 	}})()""")
 
@@ -308,7 +321,7 @@ async def main() -> None:
 	p_eval = sub.add_parser("eval")
 	p_eval.add_argument("expr", nargs="?")
 	p_eval.add_argument("--file")
-	p_eval.add_argument("--timeout", type=float, default=120.0)
+	p_eval.add_argument("--timeout", type=float, help="Deadline in seconds for the whole evaluation. Default: none.")
 	p_eval.add_argument("--no-await", action="store_true")
 	p_eval.add_argument("--port", type=int, default=CDP_PORT)
 

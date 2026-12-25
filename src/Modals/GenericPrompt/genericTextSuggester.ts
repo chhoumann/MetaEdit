@@ -8,6 +8,8 @@ export class GenericTextSuggester extends AbstractInputSuggest<string> {
 		private items: string[],
 	) {
 		super(app, inputEl);
+		// Obsidian renders only the first 100 suggestions unless this is 0.
+		this.limit = 0;
 		this.onSelect((item) => this.acceptSuggestion(item));
 	}
 

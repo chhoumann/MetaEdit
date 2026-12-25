@@ -32,7 +32,7 @@ Subtasks count like any other task.
 
 ## When it updates
 
-About five seconds after you change the note. Opening a note doesn't trigger it, so notes you haven't touched since you turned this on keep their old numbers until you edit them.
+As soon as Obsidian has saved and indexed your change, usually a couple of seconds after you stop typing. Opening a note doesn't trigger it, so notes you haven't touched since you turned this on keep their old numbers until you edit them.
 
 Excalidraw drawings are skipped.
 

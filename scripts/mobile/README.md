@@ -95,6 +95,15 @@ uv run scripts/mobile/metaedit_ios.py eval --file scripts/mobile/probes/issue99_
 uv run scripts/mobile/metaedit_ios.py eval --file scripts/mobile/probes/core_smoke.js
 ```
 
+Commands wait until they finish, the device disconnects, or you press Ctrl-C. On
+iOS and Android, `eval --timeout <seconds>` sets a deadline.
+
+Run the harness unit tests, which need no device:
+
+```bash
+python3 -m unittest discover scripts/mobile
+```
+
 Stream console errors while reproducing manually:
 
 ```bash
