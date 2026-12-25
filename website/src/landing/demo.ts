@@ -118,8 +118,8 @@ function open(views: View[], focus = true, key?: string) {
 function display(key: string): View[] {
 	const prop = note.props.find((p) => p.key === key);
 	if (prop) return shown(prop);
-	const field = note.inline.find((f) => f.key === key);
-	return field ? [field.value] : [];
+	const value = note.inline.find((f) => f.key === key)?.value;
+	return value ? [value] : [];
 }
 
 function paint(changed?: string) {
