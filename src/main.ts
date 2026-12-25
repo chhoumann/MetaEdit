@@ -77,7 +77,7 @@ export default class MetaEdit extends Plugin {
 		this.api = new MetaEditApi(this).make();
 		registerCliCommands(this);
 
-		log.register(new ConsoleErrorLogger()).register(new GuiLogger(this));
+		log.register(new ConsoleErrorLogger()).register(new GuiLogger());
 
 		this.automatorManager.startAutomators();
 		this.toggleAutomators();

@@ -30,7 +30,6 @@ export default class NativePropertyPrompt extends Modal {
 	// autocomplete popover.
 	hasInitialInputFocus = false;
 
-	private readonly file: TFile;
 	private readonly property: Property;
 	private resolvePromise!: (result: NativePropertyPromptResult) => void;
 	private readonly host: NativeWidgetHost;
@@ -59,7 +58,6 @@ export default class NativePropertyPrompt extends Modal {
 
 	private constructor(app: App, file: TFile, property: Property) {
 		super(app);
-		this.file = file;
 		this.property = property;
 		this.waitForClose = new Promise<NativePropertyPromptResult>((resolve) => {
 			this.resolvePromise = resolve;

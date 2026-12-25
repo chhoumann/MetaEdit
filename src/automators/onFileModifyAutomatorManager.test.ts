@@ -18,7 +18,7 @@ const automator = (type: OnModifyAutomatorType) =>
 describe("OnFileModifyAutomatorManager.attach", () => {
 	beforeEach(() => {
 		resetLoggers();
-		log.register(new GuiLogger({} as never));
+		log.register(new GuiLogger());
 	});
 	afterEach(resetLoggers);
 
@@ -36,7 +36,7 @@ describe("OnFileModifyAutomatorManager.attach", () => {
 describe("log.logWarning", () => {
 	beforeEach(() => {
 		resetLoggers();
-		log.register(new GuiLogger({} as never));
+		log.register(new GuiLogger());
 	});
 	afterEach(resetLoggers);
 
@@ -54,7 +54,7 @@ describe("log.logWarning", () => {
 
 	it("drops registered loggers on reset, so a reloaded plugin reports once", () => {
 		log.reset();
-		log.register(new GuiLogger({} as never));
+		log.register(new GuiLogger());
 
 		log.logWarning("once");
 
@@ -175,7 +175,7 @@ describe("on-modify queue", () => {
 
 	it("keeps draining the queue after an automator fails on one file", async () => {
 		resetLoggers();
-		log.register(new GuiLogger({} as never));
+		log.register(new GuiLogger());
 		const { visit, save } = setup();
 		const a = createTFile("a.md");
 		const b = createTFile("b.md");
