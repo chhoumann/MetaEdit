@@ -7,6 +7,7 @@ import bulkLight from '../assets/media/bulk-edit-light.mp4?url';
 import { getImage } from 'astro:assets';
 import Plant from '../landing/Plant.astro';
 import Shot from '../landing/Shot.astro';
+import View from '../landing/View.astro';
 import bulkDoneDark from '../assets/media/bulk-done-dark.png';
 import bulkDoneLight from '../assets/media/bulk-done-light.png';
 import { freshNote, freshShelf, growthOf, noteView, opening, presetView } from '../landing/demo-view';
@@ -150,10 +151,10 @@ const recipes = [
 						}
 					</div>
 					<div class="ob-view" id="demo" role="tabpanel" aria-label="A working model of MetaEdit in Obsidian">
-						<div class="ob-page" data-page set:html={noteView(note, opening)} />
+						<div class="ob-page" data-page>{noteView(note, opening).map((view) => <View view={view} />)}</div>
 						<div class="ob-side">
 							<p class="ob-toast" role="status" data-toast hidden></p>
-							<div class="ob-panel" data-panel set:html={presetView('status', ['Finished'])} />
+							<div class="ob-panel" data-panel>{presetView('status', ['Finished']).map((view) => <View view={view} />)}</div>
 							<button type="button" class="ob-again" data-again data-do="again" hidden>Open the menu again</button>
 						</div>
 					</div>

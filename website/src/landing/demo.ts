@@ -1,6 +1,5 @@
 import {
 	confirmView,
-	esc,
 	freshNote,
 	freshShelf,
 	growthOf,
@@ -19,6 +18,7 @@ import {
 	type Change,
 	type Kind,
 	type Prop,
+	type View,
 } from './demo-view';
 
 type Tab = 'edit' | 'preset' | 'folder';
@@ -39,7 +39,7 @@ let note = freshNote();
 let shelf = freshShelf();
 let editing: Prop | null = null;
 /** How the property being edited looked before, for the old value in the note. */
-let before = '';
+let before: View[] = [];
 
 const values = (key: string): string[] => {
 	const value = note.props.find((p) => p.key === key)?.value ?? [];
@@ -82,9 +82,27 @@ function light(key?: string) {
 	for (const el of panel.querySelectorAll<HTMLElement>('.ob-rows li')) el.classList.toggle('is-on', el.dataset.key === key);
 }
 
+const svgTags = new Set(['svg', 'path']);
+
+/** The DOM node for a view. */
+function build(view: View): Node | string {
+	if (typeof view === 'string') return view;
+	const el = svgTags.has(view.tag)
+		? document.createElementNS('http://www.w3.org/2000/svg', view.tag)
+		: document.createElement(view.tag);
+	for (const [name, value] of Object.entries(view.attrs)) if (value !== undefined) el.setAttribute(name, value);
+	el.append(...view.children.map(build));
+	return el;
+}
+
+function render(el: Element, views: View[]) {
+	el.replaceChildren(...views.map(build));
+	el.normalize(); // Text split over several nodes is shaped differently from the same text in one.
+}
+
 /** Swap the menu. `focus` is off when nobody asked for it, so the page never jumps. */
-function open(html: string, focus = true, key?: string) {
-	panel.innerHTML = html;
+function open(views: View[], focus = true, key?: string) {
+	render(panel, views);
 	light(key);
 	panel.hidden = false;
 	again.hidden = true;
@@ -97,16 +115,18 @@ function open(html: string, focus = true, key?: string) {
 }
 
 /** The value of a property as the note shows it. */
-function display(key: string): string {
+function display(key: string): View[] {
 	const prop = note.props.find((p) => p.key === key);
-	return prop ? shown(prop) : esc(note.inline.find((f) => f.key === key)?.value ?? '');
+	if (prop) return shown(prop);
+	const value = note.inline.find((f) => f.key === key)?.value;
+	return value ? [value] : [];
 }
 
 function paint(changed?: string) {
-	const change: Change | undefined =
-		changed === undefined ? undefined : { key: changed, from: before === display(changed) ? '' : before };
-	page.innerHTML = noteView(note, change);
-	before = '';
+	const same = changed !== undefined && JSON.stringify(before) === JSON.stringify(display(changed));
+	const change: Change | undefined = changed === undefined ? undefined : { key: changed, from: same ? [] : before };
+	render(page, noteView(note, change));
+	before = [];
 	tend(changed);
 }
 
@@ -129,14 +149,14 @@ function start(next: Tab, focus: boolean) {
 	}
 	if (next === 'folder') {
 		shelf = freshShelf();
-		page.innerHTML = shelfView(shelf);
+		render(page, shelfView(shelf));
 		tend();
 		open(policyView(), focus);
 	} else {
 		note = freshNote();
 		shelf = freshShelf();
 		tend(next === 'edit' ? 'status' : 'genres');
-		page.innerHTML = noteView(note, next === 'edit' ? opening : undefined);
+		render(page, noteView(note, next === 'edit' ? opening : undefined));
 		const key = next === 'edit' ? 'status' : 'genres';
 		before = display(key);
 		open(presetView(key, values(key)), focus, key);
@@ -147,7 +167,7 @@ const kindOf = (value: string): Kind =>
 	/^\d{4}-\d{2}-\d{2}$/.test(value) ? 'date' : /^-?\d+(\.\d+)?$/.test(value) ? 'number' : 'text';
 
 function edit(key: string) {
-	before = key === '#' ? '' : display(key);
+	before = key === '#' ? [] : display(key);
 	if (key === '#') return open(promptView(`Rename #${note.tag} to`, '#', note.tag), true, key);
 	if (presets[key] && note.props.some((p) => p.key === key)) return open(presetView(key, values(key)), true, key);
 	const prop = note.props.find((p) => p.key === key);
@@ -160,7 +180,7 @@ function edit(key: string) {
 }
 
 function move(key: string) {
-	before = '';
+	before = [];
 	const prop = note.props.find((p) => p.key === key);
 	if (prop && note.inline.some((f) => f.key === key)) {
 		toast.textContent = `MetaEdit could not transform '${key}': An inline field with this name already exists.`;
@@ -188,7 +208,7 @@ function bulk(policy: string) {
 		row.format = policy === 'merge' ? [...row.format, 'Ebook'] : ['Ebook'];
 		changed.push(row.name);
 	}
-	page.innerHTML = shelfView(shelf, changed);
+	render(page, shelfView(shelf, changed));
 	tend();
 	done();
 	const rest = policy === 'skip' ? 'skipped' : policy === 'merge' ? 'merged' : 'overwritten';
@@ -241,7 +261,7 @@ function save(form: HTMLFormElement) {
 const actions: Record<string, (el: HTMLElement) => void> = {
 	edit: (el) => edit(el.dataset.key!),
 	delete: (el) => {
-		before = '';
+		before = [];
 		note.props = note.props.filter((p) => p.key !== el.dataset.key);
 		note.inline = note.inline.filter((f) => f.key !== el.dataset.key);
 		done();
@@ -292,7 +312,7 @@ panel.addEventListener('input', (event) => {
 		for (const li of panel.querySelectorAll<HTMLElement>('.ob-rows li'))
 			li.hidden = !(li.dataset.key === '#' ? `#${note.tag}` : li.dataset.key!).toLowerCase().includes(q);
 	}
-	if (el.matches('[data-pick]')) panel.querySelector('[data-options]')!.innerHTML = optionRows('status', el.value, values('status')[0]);
+	if (el.matches('[data-pick]')) render(panel.querySelector('[data-options]')!, optionRows('status', el.value, values('status')[0]));
 });
 
 panel.addEventListener('keydown', (event) => {
