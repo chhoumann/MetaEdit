@@ -17,7 +17,7 @@ permissions:
 
 jobs:
     changes:
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-slim
         outputs:
             plugin: ${{ steps.diff.outputs.plugin }}
         steps:
@@ -97,6 +97,7 @@ jobs:
                   echo "OBSIDIAN_APP=$dir/obsidian" >> "$GITHUB_ENV"
                   echo "OBSIDIAN_CLI=$dir/obsidian-cli" >> "$GITHUB_ENV"
             - name: Run E2E suite
+              shell: bash
               run: |
                   pnpm install --frozen-lockfile
                   # Build + Lint already typechecks the same commit.
@@ -115,7 +116,7 @@ jobs:
         name: Test
         needs: [changes, ci, e2e]
         if: always()
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-slim
         permissions: {}
         steps:
             - name: Verify the selected checks
