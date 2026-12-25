@@ -591,7 +591,7 @@ describe("KanbanHelper updates linked file properties", () => {
 		const { helper, plugin, boardFile } = setupBoard(board, {
 			Note: { status: undefined }, // note exists but has no status property
 		});
-		log.register(new GuiLogger({} as any));
+		log.register(new GuiLogger());
 
 		await helper.onFileModify(boardFile);
 
