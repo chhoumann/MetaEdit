@@ -1,0 +1,8 @@
+---
+import type { View } from './demo-view';
+
+const { view } = Astro.props as { view: View };
+const Tag = typeof view === 'string' ? '' : view.tag;
+---
+
+{typeof view === 'string' ? view : <Tag {...view.attrs}>{view.children.map((child) => <Astro.self view={child} />)}</Tag>}

@@ -27,7 +27,9 @@ pnpm run deploy     # build + wrangler deploy (needs a Cloudflare-authenticated 
   page's folder doesn't have to match its section.
 - `src/pages/index.astro` and `src/landing/` - the landing page. `garden.ts` draws the
   glasshouse and its plants, and `garden.css` colors them for each theme. `demo-view.ts`
-  holds the markup of the working model in the hero and `demo.ts` its behavior. `home.md` is the
+  describes the working model in the hero as plain data: `View.astro` renders its first frame
+  and `demo.ts` builds the rest with DOM APIs and holds its behavior. Obsidian's directory
+  review scans this folder too and fails a release on any `innerHTML` write. `home.md` is the
   landing page as Markdown, served at `/index.md`.
 - `public/icon.svg` - the MetaEdit icon, a copy of `public/assets/icons/metaedit.svg` in the
   obsidian.guide repo. The header, landing page, and favicon all use this file.
