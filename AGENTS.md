@@ -49,13 +49,9 @@ hand-written, committed release asset.
 - `pnpm run obsidian:e2e -- <command>`: run an `obsidian` CLI command against an
   isolated, auto-provisioned worktree instance (see below).
 
-Before opening a PR, run the CI-equivalent checks locally:
-
-```bash
-pnpm run lint
-pnpm run build
-pnpm run test
-```
+Run the checks affected by your change locally (for example, the relevant Vitest
+file for a logic change). CI runs the full lint, build and test suite on every PR,
+so a full local run is not required before opening one.
 
 ## Coding Style & Naming Conventions
 Tab indentation, LF endings, UTF-8 (see `.editorconfig`). Use camelCase for
@@ -74,8 +70,7 @@ Vitest runs in the `node` environment and aliases `obsidian` to
 production code so Obsidian dependencies sit behind interfaces; unit tests target
 pure logic (parser, controller helpers, queues, the Kanban helper) and swap in
 adapters or the stub. Co-locate specs with their source or group them under a
-feature folder. Add regression coverage for every bug fix, and ensure
-`pnpm run test` passes before pushing.
+feature folder. Add regression coverage for every bug fix.
 
 When a bug depends on real Obsidian runtime behavior - frontmatter position,
 metadata cache, file writes, settings migration, the link menu, or the Kanban
@@ -156,8 +151,7 @@ Keep changes scoped - do not mix unrelated formatting, dependency churn, or
 generated-artifact changes into a feature or bug-fix commit.
 
 ## Agent Playbook
-Scripted or automated work should rerun `pnpm run lint`, `pnpm run build`, and
-`pnpm run test` to keep the tree green, and surface disruptive operations in the
-PR description. Treat unexpected diffs in `main.js`, `manifest.json`, or
+Scripted or automated work should run the affected checks, rely on CI for the
+rest, and surface disruptive operations in the PR description. Treat unexpected diffs in `main.js`, `manifest.json`, or
 `versions.json` as blockers until a maintainer approves. For runtime-affecting
 changes, attach evidence from the isolated Obsidian E2E harness.

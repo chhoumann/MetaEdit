@@ -32,7 +32,7 @@ Go down this list. The first two are the usual ones.
 1. **The note doesn't have the property.** MetaEdit only updates properties that are there. Add it with any value.
 2. **The name doesn't match.** `Total` and `total` are different.
 3. **The feature is off.** Look under **Automation** in the settings.
-4. **It hasn't been five seconds.** MetaEdit waits a moment after you change a note.
+4. **Obsidian hasn't saved the change yet.** MetaEdit updates after Obsidian saves and indexes the note, usually a couple of seconds after you stop typing.
 5. **The note has no properties at the top.** It needs at least one, even if you keep the count in an inline field.
 
 ### The Kanban helper updates the wrong note

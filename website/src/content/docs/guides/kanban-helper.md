@@ -25,7 +25,7 @@ This works with boards from the community [Kanban](https://obsidian.md/plugins?i
 ![The Boards page in the settings, with the board Editorial calendar, its lanes, and the property status](../../../assets/media/kanban-helper-panel-light.png)
 ![The Boards page in the settings, with the board Editorial calendar, its lanes, and the property status](../../../assets/media/kanban-helper-panel-dark.png)
 
-Now move a card and give it about five seconds. The property gets the name of the lane, so name your lanes the way you want them to read in your notes.
+Now move a card. Once Obsidian saves the board, the property gets the name of the lane, so name your lanes the way you want them to read in your notes.
 
 The property can be at the top of the note or an inline field in the text. MetaEdit updates whichever one it finds.
 

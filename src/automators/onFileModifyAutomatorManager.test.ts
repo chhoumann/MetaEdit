@@ -63,63 +63,114 @@ describe("log.logWarning", () => {
 });
 
 describe("on-modify queue", () => {
-	beforeEach(() => {
-		vi.useFakeTimers();
-	});
-	afterEach(() => {
-		vi.restoreAllMocks();
-		vi.useRealTimers();
-	});
+	type Listener = (...args: unknown[]) => void;
 
 	function setup() {
-		const cachedRead = vi.fn(async () => "first");
-		const app = { vault: { cachedRead }, metadataCache: { getFileCache: () => ({ frontmatter: {} }) } };
-		const manager = new OnFileModifyAutomatorManager({ app } as never);
+		const listeners: Record<string, Listener> = {};
+		const on = (name: string, listener: Listener) => {
+			listeners[name] = listener;
+		};
+		const app = { vault: { on }, metadataCache: { on } };
+		const manager = new OnFileModifyAutomatorManager({ app, registerEvent: () => {} } as never);
 		const visit = vi.fn(async (_file: TFile) => {});
 		manager.attach({ type: OnModifyAutomatorType.ProgressProperties, onFileModify: visit });
-		const save = (file: TFile) => manager["onFileModify"](file);
-		return { manager, cachedRead, visit, save };
+		manager.startAutomators();
+
+		const modify = (file: TFile) => listeners.modify(file);
+		const index = (file: TFile, content: string, frontmatter: object | null = {}) =>
+			listeners.changed(file, content, { frontmatter });
+		const save = (file: TFile, content: string) => {
+			modify(file);
+			index(file, content);
+		};
+		return { manager, visit, modify, index, save };
 	}
 
-	it("ignores external Markdown before reading or scheduling automation", async () => {
-		const { cachedRead, visit, save } = setup();
-		await save(createExternalFile("outside.md"));
-		await vi.runAllTimersAsync();
-		expect(cachedRead).not.toHaveBeenCalled();
+	// Long enough for queued microtasks, and far below the old five second delay.
+	const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+	it("runs as soon as a modified file is indexed, not before", async () => {
+		const { visit, modify, index } = setup();
+		const a = createTFile("a.md");
+
+		modify(a);
+		await settle();
+		expect(visit).not.toHaveBeenCalled();
+
+		index(a, "first");
+		await settle();
+		expect(visit.mock.calls).toEqual([[a]]);
+	});
+
+	it("ignores new and initially indexed files, external files, drawings and notes without frontmatter", async () => {
+		const { visit, modify, index, save } = setup();
+		const drawing = createTFile("drawing.md");
+		const plain = createTFile("plain.md");
+
+		index(createTFile("new.md"), "first");
+		save(createExternalFile("outside.md"), "first");
+		modify(drawing);
+		index(drawing, "first", { "excalidraw-plugin": "parsed" });
+		modify(plain);
+		index(plain, "first", null);
+		await settle();
+
 		expect(visit).not.toHaveBeenCalled();
 	});
 
-	it("drains in insertion order, without moving or rescheduling a file on repeated saves", async () => {
-		const { cachedRead, visit, save } = setup();
+	it("runs once per file for a batch of saves, in insertion order, and skips unchanged content", async () => {
+		const { visit, save } = setup();
 		const a = createTFile("a.md");
 		const b = createTFile("b.md");
-		// The test kit's debounce uses zero-delay timers. The live test measures the actual delay.
-		const schedule = vi.spyOn(globalThis, "setTimeout");
-		await save(a);
-		await save(b);
-		cachedRead.mockResolvedValue("changed");
-		await save(a);
-		expect(schedule).toHaveBeenCalledTimes(2);
-		expect(visit).not.toHaveBeenCalled();
-		await vi.runAllTimersAsync();
+		save(a, "first");
+		save(b, "first");
+		save(a, "changed");
+		await settle();
 		expect(visit.mock.calls).toEqual([[a], [b]]);
 
-		await save(a);
-		expect(vi.getTimerCount()).toBe(0);
+		save(a, "changed");
+		await settle();
+		expect(visit).toHaveBeenCalledTimes(2);
+	});
+
+	it("handles a second save that is indexed after the first", async () => {
+		const { visit, modify, index } = setup();
+		const a = createTFile("a.md");
+		modify(a);
+		modify(a);
+		index(a, "first");
+		await settle();
+		index(a, "second");
+		await settle();
+		expect(visit.mock.calls).toEqual([[a], [a]]);
 	});
 
 	it("allows a changed file to rejoin at the tail while it is being processed", async () => {
-		const { cachedRead, visit, save } = setup();
+		const { visit, save } = setup();
 		const a = createTFile("a.md");
 		const b = createTFile("b.md");
-		visit.mockImplementationOnce(async (file) => {
-			cachedRead.mockResolvedValue("changed");
-			await save(file);
-		});
-		await save(a);
-		await save(b);
-		await vi.runAllTimersAsync();
+		visit.mockImplementationOnce(async (file) => save(file, "changed"));
+		save(a, "first");
+		save(b, "first");
+		await settle();
 		expect(visit.mock.calls).toEqual([[a], [b], [a]]);
+	});
+
+	it("never runs automators concurrently", async () => {
+		const { visit, save } = setup();
+		const a = createTFile("a.md");
+		const b = createTFile("b.md");
+		let finishFirst = () => {};
+		visit.mockReturnValueOnce(new Promise<void>((resolve) => (finishFirst = resolve)));
+		save(a, "first");
+		await settle();
+		save(b, "first");
+		await settle();
+		expect(visit.mock.calls).toEqual([[a]]);
+
+		finishFirst();
+		await settle();
+		expect(visit.mock.calls).toEqual([[a], [b]]);
 	});
 
 	it("keeps draining the queue after an automator fails on one file", async () => {
@@ -130,24 +181,21 @@ describe("on-modify queue", () => {
 		const b = createTFile("b.md");
 		visit.mockRejectedValueOnce(new Error("bad YAML"));
 
-		await save(a);
-		await save(b);
-		await vi.runAllTimersAsync();
+		save(a, "first");
+		save(b, "first");
+		await settle();
 
 		expect(visit.mock.calls).toEqual([[a], [b]]);
 		expect(Notice.messages).toEqual(["MetaEdit: (ERROR) ProgressProperties could not update 'a.md': bad YAML"]);
 		resetLoggers();
 	});
 
-	it("cancels the timer and prevents a pending read from scheduling work after unload", async () => {
+	it("drops queued work on unload and ignores files indexed afterwards", async () => {
 		const { manager, visit, save } = setup();
-		await save(createTFile("a.md"));
-		expect(vi.getTimerCount()).toBe(1);
-		const reading = save(createTFile("b.md"));
+		save(createTFile("a.md"), "first");
 		manager.stopAutomators();
-		await reading;
-		expect(vi.getTimerCount()).toBe(0);
-		await vi.runAllTimersAsync();
+		save(createTFile("b.md"), "first");
+		await settle();
 		expect(visit).not.toHaveBeenCalled();
 	});
 });

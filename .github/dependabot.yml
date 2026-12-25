@@ -30,7 +30,6 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 10
     # Keep the plugin compatible with the minimum Node major in package.json.
     ignore:
       - dependency-name: "@types/node"
@@ -60,7 +59,6 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 10
     # Mirrors minimumReleaseAge in website/pnpm-workspace.yaml.
     cooldown:
       default-days: 7

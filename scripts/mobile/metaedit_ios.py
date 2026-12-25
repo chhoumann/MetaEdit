@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import base64
 import hashlib
 import json
 import logging
@@ -28,22 +27,19 @@ import os
 import posixpath
 import re
 import sys
+from collections.abc import Coroutine
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from pymobiledevice3.lockdown import create_using_usbmux
 from pymobiledevice3.services.house_arrest import HouseArrestService
-from pymobiledevice3.services.webinspector import WebinspectorService
+from pymobiledevice3.services.webinspector import ApplicationPage, WebinspectorService
 
 OBSIDIAN_BUNDLE = "md.obsidian"
 PLUGIN_ID = "metaedit"
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_VAULT = "notes"
-TOKEN = "__metaedit_ios_debug_result"
-SOURCE_TOKEN = "__metaedit_ios_debug_source"
-INSPECTOR_CALL_TIMEOUT = 10.0
-EVAL_CHUNK_SIZE = 768
 
 LOCAL_FILES = {
 	"main.js": REPO / "main.js",
@@ -118,84 +114,92 @@ async def afc_find_vault(afc: HouseArrestService, prefer: str | None) -> tuple[s
 	raise SystemExit("No Obsidian vault with a .obsidian folder was found under /Documents.")
 
 
-async def open_session(inspector: WebinspectorService) -> tuple[Any, Any]:
-	pages = await inspector.get_open_application_pages(timeout=3)
-	target = next(
-		(
-			page for page in pages
-			if page.application.bundle == OBSIDIAN_BUNDLE
-			or "obsidian" in (page.application.name or "").lower()
-		),
-		None,
-	)
-	if target is None:
-		raise SystemExit(
-			"No Obsidian page found. Unlock the phone, open Obsidian, and enable "
-			"Settings > Apps > Safari > Advanced > Web Inspector.\n"
-			f"Inspectable pages seen: {[str(page) for page in pages]}"
-		)
-
-	session = await inspector.inspector_session(target.application, target.page)
-	await session.runtime_enable()
-	return target, session
-
-
-async def runtime_evaluate(
-	session: Any,
-	expression: str,
-	*,
-	return_by_value: bool = True,
-	timeout: float = INSPECTOR_CALL_TIMEOUT,
-) -> Any:
+async def while_connected(inspector: WebinspectorService, work: Coroutine[Any, Any, Any]) -> Any:
+	"""Await `work`, failing if the device disconnects: pymobiledevice3 would wait forever."""
+	task = asyncio.ensure_future(work)
+	inspector.on_connection_lost = task.cancel
+	if not inspector.is_connected:
+		task.cancel()
 	try:
-		return await asyncio.wait_for(
-			session.runtime_evaluate(expression, return_by_value=return_by_value),
-			timeout=timeout,
-		)
-	except TimeoutError as exc:
-		raise TimeoutError(
-			f"Web Inspector Runtime.evaluate timed out after {timeout}s: {expression[:120]}"
-		) from exc
+		return await task
+	except asyncio.CancelledError:
+		if inspector.is_connected:
+			raise
+		raise ConnectionError("Lost the Web Inspector connection to the device.") from None
+	finally:
+		inspector.on_connection_lost = None
 
 
-async def ev(session: Any, expr: str, timeout: float = 30.0) -> Any:
-	encoded = base64.b64encode(expr.encode("utf-8")).decode("ascii")
-	await runtime_evaluate(session, f"window.{SOURCE_TOKEN}='';0")
-	for index in range(0, len(encoded), EVAL_CHUNK_SIZE):
-		await runtime_evaluate(
-			session,
-			f"window.{SOURCE_TOKEN}+={js(encoded[index:index + EVAL_CHUNK_SIZE])};0",
-		)
+async def find_obsidian_page(inspector: WebinspectorService) -> Any:
+	listings = inspector.subscribe_listings()
+	try:
+		# This only requests the listings. They arrive through the subscription.
+		pages = await inspector.get_open_application_pages(timeout=0)
+		hinted = False
+		while True:
+			for page in pages:
+				if (
+					page.application.bundle == OBSIDIAN_BUNDLE
+					or "obsidian" in (page.application.name or "").lower()
+				):
+					return page
+			if not hinted:
+				hinted = True
+				print(
+					"Waiting for an inspectable Obsidian page. Unlock the phone, open Obsidian, and enable "
+					"Settings > Apps > Safari > Advanced > Web Inspector. Press Ctrl-C to stop.",
+					file=sys.stderr,
+				)
+			await listings.get()
+			pages = [
+				ApplicationPage(application, page)
+				for app_id, application in inspector.connected_application.items()
+				for page in inspector.application_pages.get(app_id, {}).values()
+			]
+	finally:
+		inspector.unsubscribe_listings(listings)
 
-	kickoff = (
-		f"(()=>{{const __bytes=Uint8Array.from(atob(window.{SOURCE_TOKEN}),c=>c.charCodeAt(0));"
-		f"const __source=new TextDecoder('utf-8').decode(__bytes);"
-		f"window.{TOKEN}=undefined;"
-		f"const __formatError=e=>String(e&&e.message?e.message+'\\n'+(e.stack||''):(e&&e.stack)||e);"
-		f"(async()=>{{try{{const __runner=new Function('return (async()=>{{return await ('+__source+');}})()');"
-		f"window.{TOKEN}={{ok:JSON.stringify(await __runner())}}}}"
-		f"catch(e){{window.{TOKEN}={{err:__formatError(e)}}}}}})();return 0}})()"
+
+async def open_session(inspector: WebinspectorService) -> tuple[Any, Any]:
+	async def attach() -> tuple[Any, Any]:
+		target = await find_obsidian_page(inspector)
+		session = await inspector.inspector_session(target.application, target.page)
+		await session.runtime_enable()
+		return target, session
+
+	return await while_connected(inspector, attach())
+
+
+async def send_runtime(session: Any, method: str, **params: Any) -> dict[str, Any]:
+	response = await session.send_and_receive({"method": f"Runtime.{method}", "params": params})
+	message = response if session.target_id is None else json.loads(response["params"]["message"])
+	if "error" in message:
+		raise RuntimeError(message["error"]["message"])
+	return message["result"]["result"]
+
+
+async def ev(session: Any, expr: str) -> Any:
+	"""Evaluate `expr`, waiting until it settles, the device disconnects or the caller cancels."""
+	source = js(f"return (async()=>{{return await ({expr});}})()")
+	expression = (
+		"(async()=>{"
+		f"try{{return JSON.stringify({{ok:await new Function({source})()}})}}"
+		"catch(e){return JSON.stringify("
+		"{err:String(e&&e.message?e.message+'\\n'+(e.stack||''):(e&&e.stack)||e)})}"
+		"})()"
 	)
-	await runtime_evaluate(session, kickoff)
 
-	waited = 0.0
-	poll = f"JSON.stringify(window.{TOKEN}===undefined?null:window.{TOKEN})"
-	while waited < timeout:
-		result = await runtime_evaluate(session, poll)
-		if result and result != "null":
-			obj = json.loads(result)
-			if "err" in obj:
-				raise RuntimeError(obj["err"])
-			value = obj.get("ok")
-			if value is None:
-				return None
-			try:
-				return json.loads(value)
-			except (TypeError, json.JSONDecodeError):
-				return value
-		await asyncio.sleep(0.1)
-		waited += 0.1
-	raise TimeoutError(f"eval timed out after {timeout}s: {expr[:120]}")
+	async def evaluate() -> dict[str, Any]:
+		# WebKit has no awaitPromise option on Runtime.evaluate, only this separate command.
+		promise = await send_runtime(session, "evaluate", expression=expression)
+		return await send_runtime(
+			session, "awaitPromise", promiseObjectId=promise["objectId"], returnByValue=True
+		)
+
+	result = json.loads((await while_connected(session.protocol.inspector, evaluate()))["value"])
+	if "err" in result:
+		raise RuntimeError(result["err"])
+	return result.get("ok")
 
 
 async def read_plugin_state(session: Any) -> dict[str, Any]:
@@ -567,14 +571,19 @@ def read_eval_expression(args: argparse.Namespace) -> str:
 
 async def cmd_eval(lockdown: Any, args: argparse.Namespace) -> None:
 	expr = read_eval_expression(args)
-	inspector = WebinspectorService(lockdown=lockdown)
-	await inspector.connect()
-	try:
-		async with inspector:
-			_, session = await open_session(inspector)
-			print(json.dumps(await ev(session, expr, timeout=args.timeout), indent=2, ensure_ascii=False))
-	finally:
-		await inspector.close()
+
+	async def evaluate() -> Any:
+		inspector = WebinspectorService(lockdown=lockdown)
+		await inspector.connect()
+		try:
+			async with inspector:
+				_, session = await open_session(inspector)
+				return await ev(session, expr)
+		finally:
+			await inspector.close()
+
+	result = await asyncio.wait_for(evaluate(), args.timeout)
+	print(json.dumps(result, indent=2, ensure_ascii=False))
 
 
 async def cmd_logs(lockdown: Any, args: argparse.Namespace) -> None:
@@ -598,7 +607,7 @@ async def cmd_logs(lockdown: Any, args: argparse.Namespace) -> None:
 				));
 				return "hooked";
 			})(window)""")
-			await session.console_enable()
+			await while_connected(inspector, session.console_enable())
 			logging.getLogger("webinspector.console").setLevel(logging.DEBUG)
 			print(f"-- streaming Obsidian console/errors for {args.seconds}s --")
 			await asyncio.sleep(args.seconds)
@@ -645,7 +654,7 @@ async def async_main() -> None:
 	p_eval = sub.add_parser("eval", help="Evaluate JavaScript in the Obsidian iOS WebView.")
 	p_eval.add_argument("expr", nargs="?", help="JavaScript expression. Wrap statements in an async IIFE.")
 	p_eval.add_argument("--file", help="Read the JavaScript expression from a file.")
-	p_eval.add_argument("--timeout", type=float, default=120.0, help="Evaluation timeout in seconds.")
+	p_eval.add_argument("--timeout", type=float, help="Deadline in seconds for the whole evaluation. Default: none.")
 
 	p_logs = sub.add_parser("logs", help="Stream console output and uncaught errors from the Obsidian WebView.")
 	p_logs.add_argument("--seconds", type=int, default=60)

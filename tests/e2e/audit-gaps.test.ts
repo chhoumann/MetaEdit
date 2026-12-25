@@ -82,7 +82,7 @@ describe("MetaEdit audit gap coverage", () => {
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});
 
-	test("PROG-04: coalesces rapid saves after five seconds, skipping Excalidraw and unloaded work", async () => {
+	test("PROG-04: updates promptly after rapid saves, skipping Excalidraw and unloaded work", async () => {
 		const { obsidian, sandbox } = getContext();
 		const drawing = "drawing.excalidraw.md";
 		const pending = "pending.md";
@@ -109,8 +109,9 @@ describe("MetaEdit audit gap coverage", () => {
 				const old = enableProgress();
 				const pending = app.vault.getFileByPath(${JSON.stringify(sandbox.path(pending))});
 				await app.vault.append(pending, "- [x] two\\n");
-				// Wait for the handler's cachedRead before unloading the real plugin.
-				await old.automatorManager.onFileModify(pending);
+				// Queue the file as indexed, then unload the real plugin before the queue drains.
+				old.automatorManager.modifiedFiles.add(pending);
+				old.automatorManager.onFileIndexed(pending, "changed", { frontmatter: { taskCount: 0 } });
 				await app.plugins.disablePlugin("${PLUGIN_ID}");
 				await app.plugins.enablePlugin("${PLUGIN_ID}");
 				const plugin = enableProgress();
@@ -126,14 +127,15 @@ describe("MetaEdit audit gap coverage", () => {
 					visits.push(file.name);
 					if (file === control) elapsed = performance.now() - started;
 					await handle.call(this, props, file);
-					if (file === control) finished.resolve();
+					// The two saves may be indexed, and so handled, separately.
+					if (file === control && (await app.vault.read(file)).includes("taskCount: 3")) finished.resolve();
 				};
 				try {
 					await app.vault.append(drawing, "- [x] two\\n");
 					started = performance.now();
 					await app.vault.append(control, "- [x] two\\n");
 					await app.vault.append(control, "- [ ] three\\n");
-					const timeout = setTimeout(() => finished.reject(new Error("No debounced progress update")), ${WAIT_OPTS.timeoutMs});
+					const timeout = setTimeout(() => finished.reject(new Error("No progress update")), ${WAIT_OPTS.timeoutMs});
 					try {
 						await finished.promise;
 					} finally {
@@ -148,8 +150,8 @@ describe("MetaEdit audit gap coverage", () => {
 			})()
 			`,
 		);
-		expect(result.visits).toEqual([control]);
-		expect(Math.ceil(result.elapsed)).toBeGreaterThanOrEqual(5000);
+		expect(new Set(result.visits)).toEqual(new Set([control]));
+		expect(result.elapsed).toBeLessThan(5000);
 		expect(await sandbox.read(control)).toContain("taskCount: 3\n");
 		expect(await sandbox.read(drawing)).toContain("taskCount: 0");
 		expect(await sandbox.read(pending), "unloaded plugin must not write queued progress").toContain("taskCount: 0");

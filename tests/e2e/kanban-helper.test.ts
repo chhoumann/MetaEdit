@@ -104,6 +104,29 @@ describe("KanbanHelper live board behavior", () => {
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});
 
+	test("follows a card to another lane and back again", async () => {
+		const { obsidian, sandbox } = getContext();
+		await enableBoard(obsidian, "Shuttle", "status");
+		const board = (lane: string) =>
+			[
+				...FRONTMATTER,
+				...["Backlog", "Done"].flatMap((name) => [
+					`## ${name}`,
+					"",
+					...(name === lane ? ["- [ ] [[Project S]]", ""] : []),
+				]),
+			].join("\n");
+		await writeLiveFile(obsidian, sandbox.path("Project S.md"), note("Backlog"));
+		await writeLiveFile(obsidian, sandbox.path("Shuttle.md"), board("Backlog"));
+
+		// Restoring earlier content must trigger the helper too.
+		for (const lane of ["Done", "Backlog", "Done"]) {
+			await modifyLiveFile(obsidian, sandbox.path("Shuttle.md"), board(lane));
+			await sandbox.waitForContent("Project S.md", (value) => statusOf(value) === lane, WAIT);
+		}
+		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
+	});
+
 	test("keeps updating later cards when an earlier card link is unresolvable", async () => {
 		const { obsidian, sandbox } = getContext();
 		await enableBoard(obsidian, "Sprint", "status");

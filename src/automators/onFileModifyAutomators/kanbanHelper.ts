@@ -90,8 +90,8 @@ export class KanbanHelper extends OnFileModifyAutomator {
 	// position with its recorded text; on a mismatch (the card moved or changed since
 	// the cache was built) the link is skipped rather than acted on with stale data.
 	// This validates the link's own identity only; it does not reconcile a lane
-	// heading that was renamed in place while the cache lagged (a transient state the
-	// 5s modify debounce makes negligible and that self-corrects on the next edit).
+	// heading that was renamed in place while the cache lagged (a transient state that
+	// self-corrects when Obsidian finishes indexing the edit and the helper runs again).
 	private isCardLink(link: LinkCache, boardLines: string[]): boolean {
 		const start = link.position?.start;
 		if (!start) return false;

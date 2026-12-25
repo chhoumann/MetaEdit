@@ -15,6 +15,8 @@ export class NativeWikilinkSuggester extends AbstractInputSuggest<LinkSuggestion
 		private readonly sourcePath: string,
 	) {
 		super(app, inputEl);
+		// Obsidian renders only the first 100 suggestions unless this is 0.
+		this.limit = 0;
 		this.onSelect((suggestion) => this.acceptSuggestion(suggestion));
 	}
 
@@ -23,13 +25,11 @@ export class NativeWikilinkSuggester extends AbstractInputSuggest<LinkSuggestion
 		if (!match) return [];
 
 		const normalized = (match[1] ?? "").toLowerCase();
-		return this.readLinkSuggestions()
-			.filter((suggestion) => {
-				const path = suggestion.path ?? suggestion.file?.basename ?? "";
-				const alias = suggestion.alias ?? "";
-				return path.toLowerCase().includes(normalized) || alias.toLowerCase().includes(normalized);
-			})
-			.slice(0, 50);
+		return this.readLinkSuggestions().filter((suggestion) => {
+			const path = suggestion.path ?? suggestion.file?.basename ?? "";
+			const alias = suggestion.alias ?? "";
+			return path.toLowerCase().includes(normalized) || alias.toLowerCase().includes(normalized);
+		});
 	}
 
 	renderSuggestion(value: LinkSuggestion, el: HTMLElement): void {

@@ -128,7 +128,7 @@ describe("MetaEdit fluid property creation", () => {
 				${FLUID_HELPERS}
 				const plugin = app.plugins.plugins.${PLUGIN_ID};
 				const file = app.vault.getAbstractFileByPath(${JSON.stringify(notePath)});
-				const names = Array.from({length: 30}, (_, i) => "layoutProbeKey" + i);
+				const names = Array.from({length: 150}, (_, i) => "layoutProbeKey" + i);
 				const promise = plugin.controller.createNewYamlPropertyFluid(file, names, new Set());
 				const modal = await waitFor(".metaedit-fluid-create");
 				const row = modal.querySelector(".metaedit-fluid-create-row");
@@ -169,7 +169,7 @@ describe("MetaEdit fluid property creation", () => {
 		expect(result.rowOverflowX).toBe(false);
 		expect(result.hostRightWithinModal).toBe(true);
 		expect(result.gapRowToButtons).toBeLessThan(80); // compact: no big reserved gap
-		expect(result.dropdownItems).toBeGreaterThan(0); // dropdown actually opened
+		expect(result.dropdownItems).toBe(150); // beyond Obsidian's default limit of 100
 		expect(result.dropdownHeight).toBeLessThanOrEqual(200); // capped (~6-7 rows + scroll)
 		expect(result.coversAdd).toBe(false); // floating dropdown never covers the buttons
 		expect(result.coversCancel).toBe(false);

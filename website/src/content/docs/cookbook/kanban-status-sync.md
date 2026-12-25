@@ -41,7 +41,7 @@ Your lanes should be listed under the board's name.
 
 ## 4. Try it
 
-Drag "Website relaunch" to "In Progress" and wait about five seconds. Open the note, and its status is `In Progress`.
+Drag "Website relaunch" to "In Progress" and wait for Obsidian to save the board. Open the note, and its status is `In Progress`.
 
 If nothing happened, see [if a note doesn't change](/guides/kanban-helper/#if-a-note-doesnt-change).
 

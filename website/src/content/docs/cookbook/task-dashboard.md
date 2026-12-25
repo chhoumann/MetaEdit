@@ -115,7 +115,7 @@ A few seconds after you change the note, the counts read `Total: 4`, `Complete: 
 ![A Website relaunch note whose Total, Complete, and Incomplete properties were updated to 4, 2, and 2 by Progress Properties, above its four-item checklist](../../../assets/media/task-dashboard-note-counts-dark.png)
 
 :::caution[Rules to remember]
-The note needs YAML frontmatter, and names match exactly. Only `[x]` and `[X]` count as complete; `[/]` and `[-]` count as incomplete. Updates run about 5 seconds after a change.
+The note needs YAML frontmatter, and names match exactly. Only `[x]` and `[X]` count as complete; `[/]` and `[-]` count as incomplete. Updates run once Obsidian has saved and indexed a change.
 :::
 
 The [Progress Properties guide](/guides/progress-properties/) has the full rules.
