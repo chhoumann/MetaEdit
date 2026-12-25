@@ -1,3 +1,4 @@
+import { basename } from "node:path";
 import { defineConfig } from "vitest/config";
 import { BaseSequencer, type TestSpecification } from "vitest/node";
 
@@ -24,13 +25,7 @@ class E2ESequencer extends BaseSequencer {
 		const shards = Array.from({ length: count }, () => ({ duration: 0, files: [] as TestSpecification[] }));
 		const weighted = files.map((file) => ({
 			file,
-			duration:
-				seconds[
-					file.moduleId
-						.split("/")
-						.pop()
-						.replace(/\.test\.ts$/, "")
-				] ?? 2,
+			duration: seconds[basename(file.moduleId, ".test.ts")] ?? 2,
 		}));
 		weighted.sort((a, b) => b.duration - a.duration || a.file.moduleId.localeCompare(b.file.moduleId));
 		for (const { file, duration } of weighted) {
