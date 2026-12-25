@@ -59,6 +59,10 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    # astro check rejects TypeScript 7. Remove once the docs move off it or it supports 7.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     # Mirrors minimumReleaseAge in website/pnpm-workspace.yaml.
     cooldown:
       default-days: 7
