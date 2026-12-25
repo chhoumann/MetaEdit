@@ -14,19 +14,18 @@ const HELPERS = `
 		}
 		throw new Error("Timed out waiting for " + selector);
 	};
-	const openTab = async () => {
+	// The first setting item can render before Obsidian finishes opening the tab.
+	// Match audit-settings' settling period, then find the live, visible target.
+	const openPage = async (name) => {
 		app.setting.close(); await sleep(200);
 		app.setting.open(); app.setting.openTabById("${PLUGIN_ID}");
-		for (let i = 0; i < 50; i++) {
-			await sleep(80);
-			if (app.setting.activeTab?.id === "${PLUGIN_ID}" && app.setting.activeTab.containerEl?.querySelector(".setting-item")) break;
-		}
-		return app.setting.activeTab.containerEl;
-	};
-	const itemByName = (root, name) => Array.from(root.querySelectorAll(".setting-item"))
-		.find((el) => el.querySelector(".setting-item-name")?.textContent.trim() === name);
-	const openPage = async (root, name) => {
-		itemByName(root, name).click();
+		await sleep(500);
+		const item = await waitFor(".setting-item", (el) =>
+			app.setting.activeTab?.id === "${PLUGIN_ID}" &&
+			app.setting.activeTab.containerEl.contains(el) &&
+			el.offsetParent !== null &&
+			el.querySelector(".setting-item-name")?.textContent.trim() === name);
+		item.click();
 		const title = await waitFor(".setting-page-title", (el) => el.textContent.trim() === name);
 		return title.closest(".setting-page").querySelector(".setting-page-content");
 	};
@@ -124,8 +123,7 @@ describe("MetaEdit modal + kanban flows", () => {
 				let afterAdd;
 				let afterRemove;
 				try {
-					const root = await openTab();
-					const page = await openPage(root, "Tracked task counts");
+					const page = await openPage("Tracked task counts");
 					page.querySelector("[aria-label='Add property']").click();
 					const input = await waitFor(".metaEditPromptInput");
 					input.value = "auditProg";
@@ -241,8 +239,7 @@ describe("MetaEdit modal + kanban flows", () => {
 				plugin.settings.KanbanHelper.enabled = true;
 				try {
 					plugin.settings.KanbanHelper.boards = [];
-					const root = await openTab();
-					const page = await openPage(root, "Boards");
+					const page = await openPage("Boards");
 					page.querySelector("[aria-label='Add board']").click();
 					// The board file is offered (getFilesWithProperty kanban-plugin).
 					const option = await waitFor(".suggestion-item", (el) => el.textContent.trim() === "board");
