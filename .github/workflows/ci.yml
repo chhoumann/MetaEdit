@@ -1,7 +1,6 @@
 name: CI
 
 on:
-    # Run every check even on docs-only PRs.
     push:
         branches: [master]
     pull_request:
@@ -17,12 +16,44 @@ permissions:
     contents: read
 
 jobs:
+    changes:
+        runs-on: ubuntu-latest
+        outputs:
+            plugin: ${{ steps.diff.outputs.plugin }}
+        steps:
+            - if: github.event_name == 'pull_request'
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+                  fetch-depth: 2
+                  sparse-checkout: .github/workflows
+            - id: diff
+              env:
+                  EVENT: ${{ github.event_name }}
+              run: |
+                  # Compare the tested merge with its base, counting both sides of renames.
+                  # Pushes (including release preparation) and manual runs always test everything.
+                  plugin=true
+                  if [[ "$EVENT" == pull_request ]]; then
+                      if git diff --quiet --no-renames HEAD^1 HEAD -- . \
+                          ':(exclude)docs/' ':(exclude)website/' ':(exclude,top,glob)*.md'; then
+                          plugin=false
+                      else
+                          test "$?" = 1
+                      fi
+                  fi
+                  echo "plugin=$plugin" >> "$GITHUB_OUTPUT"
+
     ci:
+        needs: changes
+        if: needs.changes.outputs.plugin == 'true'
         uses: chhoumann/obsidian-plugin-workflows/.github/workflows/ci.yml@5e721525775ffc0461c9628e0ad05c50315356af # v5.2.0
         with:
             lint-command: pnpm run lint
 
     e2e:
+        needs: changes
+        if: needs.changes.outputs.plugin == 'true'
         uses: chhoumann/obsidian-plugin-workflows/.github/workflows/obsidian-e2e.yml@5e721525775ffc0461c9628e0ad05c50315356af # v5.2.0
         with:
             # Minimum supported app version and stable release, respectively.
@@ -32,36 +63,33 @@ jobs:
                     {"version": "1.15.1", "sha256": "09074f0635ecf366307d808d0fec06c01a87a0bcc66da6d34126ceece0eb8519"}
                 ]
             e2e-command: |
-                pnpm run build
-                # The runner removes its log on stop, before the failure artifact upload.
-                save_log() {
-                    for log in /tmp/metaedit-obsidian-e2e/*/obsidian.log; do
-                        if [[ -f "$log" ]]; then
-                            mkdir -p .obsidian-e2e-artifacts
-                            cp "$log" .obsidian-e2e-artifacts/
-                        fi
-                    done
-                }
-                trap save_log ERR
-                trap 'pnpm run --silent stop:e2e-obsidian' EXIT
-                pnpm run --silent start:e2e-obsidian -- \
-                    --obsidian-app "$OBSIDIAN_APP" \
-                    --obsidian-bin "$OBSIDIAN_CLI" \
-                    --print-env > "$RUNNER_TEMP/e2e-env.sh"
-                . "$RUNNER_TEMP/e2e-env.sh"
-                HOME="$OBSIDIAN_E2E_OBSIDIAN_HOME" ./node_modules/.bin/vitest run --config vitest.e2e.config.mts
+                # Build + Lint already typechecks the same commit.
+                pnpm exec vite build
+                shards=5
+                seq "$shards" | xargs -P "$shards" -n 1 bash scripts/ci-e2e-shard.sh "$shards"
             artifact-paths: .obsidian-e2e-artifacts/
 
     # Keep the required Test check stable across reusable job and matrix names.
     test:
         name: Test
-        needs: [ci, e2e]
+        needs: [changes, ci, e2e]
         if: always()
         runs-on: ubuntu-latest
         permissions: {}
         steps:
-            - name: Require CI and both desktop versions to pass
+            - name: Verify the selected checks
               env:
+                  CHANGES_RESULT: ${{ needs.changes.result }}
+                  PLUGIN: ${{ needs.changes.outputs.plugin }}
+                  EVENT: ${{ github.event_name }}
                   CI_RESULT: ${{ needs.ci.result }}
                   E2E_RESULT: ${{ needs.e2e.result }}
-              run: test "$CI_RESULT" = success && test "$E2E_RESULT" = success
+              run: |
+                  test "$CHANGES_RESULT" = success
+                  if [[ "$EVENT" == pull_request && "$PLUGIN" == false ]]; then
+                      test "$CI_RESULT" = skipped
+                      test "$E2E_RESULT" = skipped
+                  else
+                      test "$CI_RESULT" = success
+                      test "$E2E_RESULT" = success
+                  fi
