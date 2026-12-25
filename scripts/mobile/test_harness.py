@@ -136,16 +136,35 @@ class AndroidTest(unittest.IsolatedAsyncioTestCase):
 
 		connection = mock.MagicMock()
 		connection.__aenter__.return_value = SimpleNamespace(send=mock.AsyncMock(), recv=recv)
-		targets = mock.Mock(return_value=("ws://page", ""))
+		targets = mock.AsyncMock(return_value=("ws://page", ""))
 		with (
 			mock.patch.object(android.websockets, "connect", return_value=connection) as connect,
 			mock.patch.object(android, "discover_page_ws", targets),
 		):
 			self.assertEqual(await android.cdp_eval("1"), "done")
-			targets.assert_called_with(timeout=None)
 			self.assertIsNone(connect.call_args.kwargs["open_timeout"])
 			with self.assertRaises(TimeoutError):
 				await android.cdp_eval("1", timeout=0.01)
+
+	async def test_discovers_the_page_and_can_be_cancelled_while_the_listing_stalls(self) -> None:
+		body = json.dumps([{"type": "page", "webSocketDebuggerUrl": "ws://page", "url": "app://é"}]).encode()
+		stalled = True
+
+		async def serve(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+			await reader.readuntil(b"\r\n\r\n")
+			writer.write(b"HTTP/1.1 200 OK\r\nContent-Length:%d\r\n\r\n" % len(body) + body[:5])
+			if stalled:
+				await reader.read()
+			else:
+				writer.write(body[5:])
+			writer.close()
+
+		async with await asyncio.start_server(serve, "127.0.0.1", 0) as server:
+			port = server.sockets[0].getsockname()[1]
+			with self.assertRaises(TimeoutError):
+				await asyncio.wait_for(android.discover_page_ws(port), 0.05)
+			stalled = False
+			self.assertEqual(await android.discover_page_ws(port), ("ws://page", "app://é"))
 
 
 if __name__ == "__main__":

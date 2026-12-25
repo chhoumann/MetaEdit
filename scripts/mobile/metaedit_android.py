@@ -16,12 +16,12 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import email
 import json
 import os
 import posixpath
 import subprocess
 import sys
-import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -76,8 +76,19 @@ def forward_cdp(port: int = CDP_PORT) -> int:
 	return int(pid)
 
 
-def discover_page_ws(port: int = CDP_PORT, *, timeout: float | None = None) -> tuple[str, str]:
-	data = json.load(urllib.request.urlopen(f"http://localhost:{port}/json", timeout=timeout))
+async def discover_page_ws(port: int = CDP_PORT) -> tuple[str, str]:
+	# urllib would block the event loop, and with it cancellation and deadlines.
+	reader, writer = await asyncio.open_connection("127.0.0.1", port)
+	try:
+		writer.write(f"GET /json HTTP/1.1\r\nHost: localhost:{port}\r\nConnection: close\r\n\r\n".encode())
+		await writer.drain()
+		status, _, raw_headers = (await reader.readuntil(b"\r\n\r\n")).partition(b"\r\n")
+		if status.split()[1] != b"200":
+			raise RuntimeError(f"CDP target listing failed: {status.decode()}")
+		length = int(email.message_from_bytes(raw_headers)["Content-Length"])
+		data = json.loads(await reader.readexactly(length))
+	finally:
+		writer.close()
 	pages = [page for page in data if page.get("type") == "page"]
 	if not pages:
 		raise SystemExit(f"No CDP page target found. Targets: {[page.get('type') for page in data]}")
@@ -88,7 +99,7 @@ def discover_page_ws(port: int = CDP_PORT, *, timeout: float | None = None) -> t
 async def cdp_eval(expr: str, *, timeout: float | None = None, await_promise: bool = True) -> Any:
 	"""Evaluate `expr`. Without a timeout, wait until it settles or the operator cancels."""
 	async with asyncio.timeout(timeout):
-		ws_url, _url = discover_page_ws(timeout=timeout)
+		ws_url, _url = await discover_page_ws()
 		async with websockets.connect(ws_url, max_size=None, open_timeout=None) as ws:
 			await ws.send(json.dumps({
 				"id": 1,
