@@ -4,7 +4,7 @@ import { MetaType } from "../Types/metaType";
 import { isTagsKey } from "../tagEditing";
 import { isPlainYamlObject, isYamlParentContainerValue } from "../yamlPath";
 
-export const STANDARD_NATIVE_PROPERTY_TYPES = [
+const STANDARD_NATIVE_PROPERTY_TYPES = [
 	"text",
 	"multitext",
 	"number",
@@ -76,7 +76,7 @@ export interface NativePropertyWidget {
 	reservedKeys?: unknown;
 }
 
-export interface NativePropertyWidgetContext {
+interface NativePropertyWidgetContext {
 	app: App;
 	key: string;
 	sourcePath: string;

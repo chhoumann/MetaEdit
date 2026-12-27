@@ -42,6 +42,8 @@ hand-written, committed release asset.
 - `pnpm run build`: typecheck, then build the production CommonJS bundle with Vite.
   Keep `emptyOutDir: false` because `main.js` and its map go in the repo root.
 - `pnpm run lint`: Oxlint, svelte-policy, svelte-check and Oxfmt. Warnings fail CI.
+- `pnpm run knip`: fails on unused files, exports, types and dependencies. Public API
+  types in `src/IMetaEditApi.ts` count as used.
 - `pnpm run test`: Vitest unit suite (jsdom-free, `node` environment).
 - `pnpm run test:e2e`: build, then run the live Obsidian E2E suite (`tests/e2e/`).
   CI's `E2E (Obsidian)` job runs the same suite headless under Xvfb against the
