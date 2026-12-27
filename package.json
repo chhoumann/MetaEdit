@@ -35,7 +35,7 @@
 		"@types/node": "22.20.8",
 		"knip": "6.57.0",
 		"obsidian": "1.16.0",
-		"obsidian-e2e": "^0.19.1",
+		"obsidian-e2e": "^0.19.3",
 		"obsidian-policy": "^0.3.0",
 		"obsidian-test-kit": "^0.5.0",
 		"oxfmt": "^0.83.0",
