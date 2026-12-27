@@ -42,9 +42,10 @@ export default defineConfig({
 		sequence: { sequencer: E2ESequencer },
 		include: ["tests/e2e/**/*.test.ts"],
 		environment: "node",
-		// 0 disables Vitest's own 5s/10s defaults. The harness waits carry their own deadlines.
-		testTimeout: 0,
-		hookTimeout: 0,
+		// obsidian-e2e has no limits of its own, so these stop a stuck step while the CI job
+		// (10 minutes) can still upload failure artifacts. The whole suite takes about a minute.
+		testTimeout: 90_000,
+		hookTimeout: 90_000,
 		fileParallelism: false,
 		maxWorkers: 1,
 	},

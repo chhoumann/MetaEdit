@@ -20,7 +20,7 @@ trap cleanup EXIT
 
 "$runner" start --vault "$vault" --profile-root "/tmp/$vault" \
     --obsidian-app "$OBSIDIAN_APP" --obsidian-bin "$OBSIDIAN_CLI" \
-    --print-env > "$env_file"
+    --timeout 90000 --print-env > "$env_file"
 source "$env_file"
 HOME="$OBSIDIAN_E2E_OBSIDIAN_HOME" ./node_modules/.bin/vitest run \
     --config vitest.e2e.config.mts --shard="$index/$count" --no-cache
