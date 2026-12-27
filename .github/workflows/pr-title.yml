@@ -2,8 +2,7 @@ name: PR Title
 
 # Releases are driven from the squash-merge commit, which is the PR title.
 # Validate it as a Conventional Commit so a bad title can't produce a wrong (or
-# missing) release. `release` is allowed so the shared release pipeline's standing
-# PR (`release(version): Release <version>`) passes this check.
+# missing) release. Any type is allowed.
 on:
     pull_request_target:
         types: [opened, edited, synchronize, reopened]
@@ -13,4 +12,4 @@ permissions:
 
 jobs:
     validate:
-        uses: chhoumann/obsidian-plugin-workflows/.github/workflows/pr-title.yml@5e721525775ffc0461c9628e0ad05c50315356af # v5.2.0
+        uses: chhoumann/obsidian-plugin-workflows/.github/workflows/pr-title.yml@39952f61cf127991b526f3773b817f28699836a9 # v6.0.1
