@@ -1,0 +1,5 @@
+{
+	"$schema": "./node_modules/knip/schema.json",
+	"entry": ["obsidian-e2e.config.mjs", "src/IMetaEditApi.ts"],
+	"project": ["**/*.{js,mjs,cjs,ts,mts,cts,svelte}", "!audit/**", "!scripts/mobile/**", "!website/**"]
+}

@@ -21,6 +21,7 @@ MetaEdit uses `pnpm` for local development tasks.
 
 ```bash
 pnpm run lint
+pnpm run knip
 pnpm run test
 pnpm run build
 ```

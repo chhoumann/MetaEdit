@@ -148,7 +148,7 @@ function wrapScalar(rawValue: string, wrapInArray: boolean): unknown {
 }
 
 /** A YAML mapping. Dates and other class instances are scalars. */
-export function isPlainObject(value: unknown): boolean {
+function isPlainObject(value: unknown): boolean {
 	if (typeof value !== "object" || value === null) return false;
 	const prototype: unknown = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null;

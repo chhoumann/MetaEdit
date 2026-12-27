@@ -19,7 +19,7 @@ export function applyEdits(content: string, edits: FileEdits): string {
 	return edits.frontmatter ? updateFrontmatter(edited, edits.frontmatter) : edited;
 }
 
-export function reservedKeyError(key: string): Error {
+function reservedKeyError(key: string): Error {
 	return new Error(`"${key}" is a reserved property name and cannot be written to frontmatter.`);
 }
 
