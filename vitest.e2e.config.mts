@@ -42,8 +42,8 @@ export default defineConfig({
 		sequence: { sequencer: E2ESequencer },
 		include: ["tests/e2e/**/*.test.ts"],
 		environment: "node",
-		// obsidian-e2e has no limits of its own, so these stop a stuck step while the CI job
-		// (10 minutes) can still upload failure artifacts. The whole suite takes about a minute.
+		// obsidian-e2e has no limits of its own, so these fail a single stuck test or hook.
+		// scripts/ci-e2e-shard.sh bounds the whole shard, since these limits add up across tests.
 		testTimeout: 90_000,
 		hookTimeout: 90_000,
 		fileParallelism: false,
