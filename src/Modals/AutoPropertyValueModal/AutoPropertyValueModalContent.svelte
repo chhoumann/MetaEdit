@@ -185,9 +185,10 @@
 		<div class="metaedit-ap-prompt-list" role="listbox">
 			{#each singleItems as item, i (item.kind + item.value)}
 				<button
-					class="metaedit-ap-prompt-row"
-					class:is-selected={i === highlight}
-					class:metaedit-ap-prompt-action={item.kind !== "choice"}
+					class={[
+						"metaedit-ap-prompt-row",
+						{ "is-selected": i === highlight, "metaedit-ap-prompt-action": item.kind !== "choice" },
+					]}
 					onclick={() => chooseSingle(item)}
 					onmouseenter={() => (highlight = i)}
 				>

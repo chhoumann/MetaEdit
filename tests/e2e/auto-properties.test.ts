@@ -167,6 +167,55 @@ describe("Auto Properties value prompt", () => {
 		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
 	});
 
+	test("arrow keys move the highlight, and Enter picks the highlighted row", async () => {
+		const { obsidian, sandbox } = getContext();
+
+		const result = await runAutoPropertyEdit(obsidian, {
+			notePath: sandbox.path("ap-keyboard.md"),
+			noteBody: "---\nstatus: todo\n---\n",
+			property: "status",
+			autoProperties: [{ name: "status", choices: ["todo", "done"], type: "Single" }],
+			interact: `
+				const input = modal.querySelector(".metaedit-ap-prompt-input");
+				const press = (key) => input.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+				const expectRows = async (when, expected) => {
+					await dom.sleep(100);
+					const actual = Array.from(modal.querySelectorAll(".metaedit-ap-prompt-list > button"), (row) => [
+						row.textContent.trim(),
+						...["metaedit-ap-prompt-row", "metaedit-ap-prompt-action", "is-selected"].filter((c) => row.classList.contains(c)),
+					].join(" | "));
+					if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+						throw new Error("Wrong rows " + when + ": " + JSON.stringify(actual));
+					}
+				};
+
+				input.value = "do";
+				input.dispatchEvent(new Event("input", { bubbles: true }));
+				await expectRows("after typing", [
+					"todo | metaedit-ap-prompt-row | is-selected",
+					"done | metaedit-ap-prompt-row",
+					'Use "do" | metaedit-ap-prompt-row | metaedit-ap-prompt-action',
+					'Save "do" as a choice | metaedit-ap-prompt-row | metaedit-ap-prompt-action',
+				]);
+
+				press("ArrowDown");
+				press("ArrowDown");
+				await expectRows("after moving down", [
+					"todo | metaedit-ap-prompt-row",
+					"done | metaedit-ap-prompt-row",
+					'Use "do" | metaedit-ap-prompt-row | metaedit-ap-prompt-action | is-selected',
+					'Save "do" as a choice | metaedit-ap-prompt-row | metaedit-ap-prompt-action',
+				]);
+
+				press("Enter");
+			`,
+		});
+
+		expect(result.content).toContain("status: do\n");
+		expect(result.choices).toEqual(["todo", "done"]);
+		expect(await obsidian.dev.runtimeErrors()).toEqual([]);
+	});
+
 	test("multi type writes a YAML list and overrides AllSingle EditMode (#40)", async () => {
 		const { obsidian, sandbox } = getContext();
 

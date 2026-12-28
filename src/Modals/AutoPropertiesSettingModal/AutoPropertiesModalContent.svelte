@@ -145,7 +145,7 @@
 	{/if}
 
 	{#each autoProperties as entry, propertyIndex (entry.id)}
-		{@const property = entry.property}
+		{const property = $derived(entry.property)}
 		<div class="metaedit-ap-card">
 			<div class="metaedit-ap-header">
 				<input
